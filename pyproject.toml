@@ -38,10 +38,10 @@ dependencies = [
     "pydantic==2.14.4",
     "pydantic-settings==2.16.3",
     "pyjwt>=2.12,<3",
-    "passlib[bcrypt]==1.7.4",
-    "redis==8.1.0",
+    "passlib[bcrypt]==1.9.5",
+    "redis==8.2.0",
     "slowapi==0.1.10",
-    "httpx==0.28.1",
+    "httpx==0.29.0",
     # Monitoring
     "evidently==0.7.23",
     "prometheus-client==0.26.0",
@@ -61,7 +61,7 @@ dependencies = [
     "python-dotenv==1.2.4",
     "loguru==0.8.0",
     "rich==15.0.0",
-    "typer==0.29.2",
+    "typer==0.29.3",
     "onnxscript>=0.6.2",
 ]
 
