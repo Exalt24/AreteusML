@@ -226,6 +226,12 @@ The latencies are CPU wall-clock means over 100 test-split texts, one request at
 
 ONNX export of ModernBERT failed through `optimum` (LayerNorm), so the export calls `torch.onnx.export` directly with opset 18. INT8 quantization then failed on the exported graph until I cleared its `value_info` entries, because the stale shape information broke shape inference. Details are in `docs/PROJECT_WALKTHROUGH.md`.
 
+## GPU inference on RunPod
+
+A script creates a RunPod GPU pod, runs the inference benchmark on it and always terminates the pod. [`runpod/run_gpu_inference.py`](runpod/run_gpu_inference.py) picks the cheapest listed NVIDIA GPU through the RunPod API, starts a `runpod/pytorch` pod, ships [`runpod/pod_benchmark.py`](runpod/pod_benchmark.py) to it, reads the result back, then terminates the pod in a `finally` block and lists the account's pods to check none are left. The trained weights are not in the repo, so the benchmark loads ModernBERT-base with a fresh 77-class head and times the same tokenize, forward pass and softmax steps as the PyTorch path in the API on 3,080 Banking77 test queries; it measures speed only and reports no accuracy.
+
+On the run of 2026-12-10 (an RTX 3080 at $0.17 per hour, pod alive for 228 seconds, about one cent) a single request took 10.5 ms at p50 and 13.0 ms at p95 in fp32, and batches of 128 ran at 1,236 queries per second in fp32 and 2,328 in fp16. The full output is in [`runpod/results/2026-12-10-run.txt`](runpod/results/2026-12-10-run.txt). To repeat it, set `RUNPOD_API_KEY` and run `python runpod/run_gpu_inference.py`; the script stops before creating anything if the account balance is under 2 dollars. The numbers come from that one run; two reruns after a later lint cleanup of the script did not get a working GPU, and the script terminated those pods too (see the note at the top of the results file).
+
 ## Tech Stack
 
 | Category | Tools |

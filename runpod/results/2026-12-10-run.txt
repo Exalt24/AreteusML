@@ -1,0 +1,42 @@
+AreteusML GPU inference on RunPod, run of 2026-12-10
+
+Note added when the results were committed: this is the one successful run of 2026-12-10. After it, the script got lint-only edits (the repo is cloned on the pod with subprocess instead of os.system, an unused import was dropped, AMD GPUs are skipped). Two reruns of the edited script the same day produced no result: a V100 pod and a 4090 pod reported no CUDA device, a 3090 pod never started within the 14 minute limit, and every pod was terminated by the script. The account balance fell from $4.8101 to $4.7358 over the whole day, about 7 cents including the successful run.
+
+GPU: NVIDIA GeForce RTX 3080 (9.6 GB)
+Pod price: $0.17/hr (COMMUNITY cloud), image runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04
+Account balance before: $4.8101, after: $4.8049
+Pod lifetime: 228 s, estimated cost $0.011
+Pods on the account after termination: 0
+
+Model: answerdotai/ModernBERT-base (base model with a freshly initialised 77-class head (trained weights are not in the repo))
+Software: torch 2.8.0.dev20250319+cu128, CUDA 12.8, transformers 5.27.0, Python 3.11.11
+Queries: Banking77 test split, 3080 queries, max length 64
+Peak GPU memory: 864 MB
+
+Single request path (batch 1, fp32, tokenize + forward + softmax + argmax, 200 requests after warmup):
+  p50 10.51 ms, p95 12.98 ms, mean 10.8 ms
+
+Batched inference, fp32 (30 timed batches per size):
+  batch   p50 ms    p95 ms   queries/s
+      1    10.45     10.56        96.4
+      8    12.08     12.77       657.2
+     32     19.3     37.43      1429.2
+    128    99.92    138.89      1236.1
+
+Batched inference, fp16 (30 timed batches per size):
+  batch   p50 ms    p95 ms   queries/s
+      1    11.55     11.71        86.5
+      8    13.12     13.87       606.2
+     32    14.02     21.34      2100.0
+    128     55.0     72.98      2328.1
+
+Run log:
+  [+    0s] account balance $4.81
+  [+    3s] cheapest options: NVIDIA GeForce RTX 3080 $0.17/hr, NVIDIA RTX A4000 $0.17/hr, NVIDIA RTX A4500 $0.19/hr, NVIDIA RTX 4000 Ada Generation $0.2/hr
+  [+    3s] creating pod on NVIDIA GeForce RTX 3080 at $0.17/hr (COMMUNITY)
+  [+    4s] pod created, $0.17/hr
+  [+  197s] pod phase: loading model
+  [+  219s] pod phase: batch 128 fp32
+  [+  230s] pod phase: done
+  terminate requested (attempt 1), pod status was RUNNING
+  [+  240s] terminated, pods named areteusml-gpu-bench left: 0
