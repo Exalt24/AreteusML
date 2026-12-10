@@ -1,0 +1,29 @@
+AreteusML GPU inference on a local GPU, run of 2026-12-10
+
+Run on this machine's own GPU, not on RunPod. The same pod_benchmark.py is what the RunPod launcher ships
+to a pod and what runpod/Dockerfile packages.
+GPU: NVIDIA GeForce RTX 5070 Ti (15.9 GB)
+Wall time of the whole script including model download: 128 s
+
+Model: answerdotai/ModernBERT-base (base model with a freshly initialised 77-class head (trained weights are not in the repo))
+Software: torch 2.11.0+cu128, CUDA 12.8, transformers 5.27.0, Python 3.12.13
+Queries: Banking77 test split, 3080 queries, max length 64
+Peak GPU memory: 865 MB
+
+Single request path (batch 1, fp32, tokenize + forward + softmax + argmax, 200 requests after warmup):
+  p50 12.14 ms, p95 17.68 ms, mean 12.03 ms
+
+Batched inference, fp32 (30 timed batches per size):
+  batch   p50 ms    p95 ms   queries/s
+      1     8.84     14.92       103.8
+      8    11.71     20.32       647.9
+     32    19.48     31.75      1600.7
+    128    83.23     121.5      1483.3
+
+Batched inference, fp16 (30 timed batches per size):
+  batch   p50 ms    p95 ms   queries/s
+      1    10.66     12.24        91.9
+      8    13.66     16.54       574.4
+     32    14.74     17.62      2179.9
+    128    35.43     54.01      3444.4
+

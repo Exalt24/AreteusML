@@ -87,3 +87,5 @@ CLAUDE_PROMPT.txt
 .claude/
 /data
 /artifacts
+
+runpod/.local_out/

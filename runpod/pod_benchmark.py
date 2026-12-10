@@ -1,9 +1,14 @@
-"""Runs on the RunPod pod: times the ModernBERT classifier on the GPU.
+"""Times the ModernBERT classifier on the GPU it runs on.
 
-run_gpu_inference.py ships this file to the pod and reads /out/result.json
-back over the pod's HTTP proxy. The repo is cloned onto the pod so the label
-list, the test-split URL and the 64 token limit come from the repo itself
-(ml/training/labels.py, ml/data/load_data.py, ml/training/train.py).
+It runs in three places with no change: on a RunPod pod (run_gpu_inference.py
+ships this file there and reads /out/result.json back over the pod's HTTP
+proxy), inside the container built from runpod/Dockerfile, and directly on a
+local GPU (run_gpu_inference.py --local). BENCH_OUT sets the output folder
+(default /out) and BENCH_REPO the repo folder (default /workspace/AreteusML);
+if that folder already holds the repo it is used as is, otherwise the repo is
+cloned there. The label list, the test-split URL and the 64 token limit come
+from the repo itself (ml/training/labels.py, ml/data/load_data.py,
+ml/training/train.py).
 
 The trained weights are DVC-tracked and not in the repo, so the classifier
 head here is freshly initialised on top of answerdotai/ModernBERT-base. The
@@ -20,8 +25,8 @@ import sys
 import time
 import traceback
 
-OUT = "/out"
-REPO_DIR = "/workspace/AreteusML"
+OUT = os.environ.get("BENCH_OUT", "/out")
+REPO_DIR = os.environ.get("BENCH_REPO", "/workspace/AreteusML")
 MODEL_NAME = "answerdotai/ModernBERT-base"  # same as ml/training/train.py
 MAX_LENGTH = 64  # same as ml/training/train.py
 SINGLE_REQUESTS = 200
@@ -51,14 +56,15 @@ def summarize(ms: list[float]) -> dict:
 
 
 def main() -> None:
-    status("cloning repo")
-    with open(os.path.join(OUT, "clone.log"), "w") as clone_log:
-        subprocess.run(  # noqa: S603
-            ["git", "clone", "--depth", "1", "https://github.com/Exalt24/AreteusML", REPO_DIR],  # noqa: S607
-            stdout=clone_log,
-            stderr=subprocess.STDOUT,
-            check=True,
-        )
+    if not os.path.isdir(os.path.join(REPO_DIR, "ml")):
+        status("cloning repo")
+        with open(os.path.join(OUT, "clone.log"), "w") as clone_log:
+            subprocess.run(  # noqa: S603
+                ["git", "clone", "--depth", "1", "https://github.com/Exalt24/AreteusML", REPO_DIR],  # noqa: S607
+                stdout=clone_log,
+                stderr=subprocess.STDOUT,
+                check=True,
+            )
     sys.path.insert(0, REPO_DIR)
 
     status("importing")
@@ -71,7 +77,7 @@ def main() -> None:
     from ml.training.labels import LABEL_NAMES
 
     if not torch.cuda.is_available():
-        raise RuntimeError("CUDA is not available on this pod")
+        raise RuntimeError("CUDA is not available on this machine")
     device = torch.device("cuda")
     props = torch.cuda.get_device_properties(0)
 

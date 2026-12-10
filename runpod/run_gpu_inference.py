@@ -2,6 +2,7 @@
 
 Usage:
     RUNPOD_API_KEY=... python runpod/run_gpu_inference.py [--max-price 0.8] [--dry-run]
+    python runpod/run_gpu_inference.py --local     # same benchmark on this machine's CUDA GPU, no pod
 
 The key is read from the RUNPOD_API_KEY environment variable, or from the file
 named in RUNPOD_KEY_FILE (a NAME=value file). It is never printed or written.
@@ -19,6 +20,7 @@ import base64
 import datetime as dt
 import json
 import os
+import subprocess
 import sys
 import time
 import urllib.error
@@ -156,25 +158,7 @@ def render(result: dict | None, meta: dict, log: list[str], pod_log: str) -> str
         "",
     ]
     if result:
-        lines += [
-            f"Model: {result['model']} ({result['weights']})",
-            f"Software: torch {result['torch']}, CUDA {result['cuda']}, transformers {result['transformers']}, "
-            f"Python {result['python']}",
-            f"Queries: {result['query_source']}, max length {result['max_length']}",
-            f"Peak GPU memory: {result['peak_gpu_memory_mb']} MB",
-            "",
-            "Single request path (batch 1, fp32, tokenize + forward + softmax + argmax, 200 requests after warmup):",
-            "  p50 {p50_ms} ms, p95 {p95_ms} ms, mean {mean_ms} ms".format(**result["single_request_fp32"]),
-            "",
-        ]
-        for dtype in ("fp32", "fp16"):
-            lines.append(f"Batched inference, {dtype} (30 timed batches per size):")
-            lines.append("  batch   p50 ms    p95 ms   queries/s")
-            for row in result[f"batches_{dtype}"]:
-                lines.append(
-                    f"  {row['batch_size']:>5}  {row['p50_ms']:>7}  {row['p95_ms']:>8}  {row['queries_per_sec']:>10}"
-                )
-            lines.append("")
+        lines += result_lines(result)
     else:
         lines += ["No benchmark result was produced. Pod log tail:", pod_log[-1500:], ""]
     lines.append("Run log:")
@@ -182,11 +166,72 @@ def render(result: dict | None, meta: dict, log: list[str], pod_log: str) -> str
     return "\n".join(lines) + "\n"
 
 
+def result_lines(result: dict) -> list[str]:
+    lines = [
+        f"Model: {result['model']} ({result['weights']})",
+        f"Software: torch {result['torch']}, CUDA {result['cuda']}, transformers {result['transformers']}, "
+        f"Python {result['python']}",
+        f"Queries: {result['query_source']}, max length {result['max_length']}",
+        f"Peak GPU memory: {result['peak_gpu_memory_mb']} MB",
+        "",
+        "Single request path (batch 1, fp32, tokenize + forward + softmax + argmax, 200 requests after warmup):",
+        "  p50 {p50_ms} ms, p95 {p95_ms} ms, mean {mean_ms} ms".format(**result["single_request_fp32"]),
+        "",
+    ]
+    for dtype in ("fp32", "fp16"):
+        lines.append(f"Batched inference, {dtype} (30 timed batches per size):")
+        lines.append("  batch   p50 ms    p95 ms   queries/s")
+        for row in result[f"batches_{dtype}"]:
+            lines.append(
+                f"  {row['batch_size']:>5}  {row['p50_ms']:>7}  {row['p95_ms']:>8}  {row['queries_per_sec']:>10}"
+            )
+        lines.append("")
+    return lines
+
+
+def run_local() -> int:
+    """Run pod_benchmark.py on this machine's GPU (no RunPod account needed) and save the output."""
+    out_dir = HERE / "results"
+    out_dir.mkdir(exist_ok=True)
+    work = HERE / ".local_out"
+    work.mkdir(exist_ok=True)
+    env = {**os.environ, "BENCH_OUT": str(work), "BENCH_REPO": str(HERE.parent)}
+    start = time.time()
+    proc = subprocess.run(  # noqa: S603
+        [sys.executable, str(HERE / "pod_benchmark.py")], env=env, capture_output=True, text=True, check=False
+    )
+    seconds = int(time.time() - start)
+    result_path = work / "result.json"
+    result = json.loads(result_path.read_text()) if result_path.exists() else None
+    date = dt.date.today().isoformat()
+    lines = [
+        f"AreteusML GPU inference on a local GPU, run of {date}",
+        "",
+        "Run on this machine's own GPU, not on RunPod. The same pod_benchmark.py is what the RunPod launcher ships",
+        "to a pod and what runpod/Dockerfile packages.",
+        f"GPU: {result['gpu_name']} ({result['gpu_memory_gb']} GB)" if result else "GPU: none found",
+        f"Wall time of the whole script including model download: {seconds} s",
+        "",
+    ]
+    lines += (
+        result_lines(result)
+        if result
+        else ["No result was produced. Output tail:", (proc.stdout + proc.stderr)[-1500:]]
+    )
+    path = out_dir / f"{date}-local-run.txt"
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"wrote {path}")  # noqa: T201
+    return 0 if result else 4
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--max-price", type=float, default=0.8, help="highest acceptable $/hr (default 0.8)")
     parser.add_argument("--dry-run", action="store_true", help="check balance and list GPU options, create nothing")
+    parser.add_argument("--local", action="store_true", help="run the benchmark on this machine's GPU, no pod")
     args = parser.parse_args()
+    if args.local:
+        return run_local()
 
     api = RunPod(load_key())
     t0 = time.time()
