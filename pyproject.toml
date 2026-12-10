@@ -20,7 +20,7 @@ dependencies = [
     "optuna==5.1.0",
     "shap==0.51.0",
     # Data
-    "pandas==3.1.1",
+    "pandas==3.1.2",
     "numpy==2.4.6",
     "pandera==0.36.0",
     "dvc>=3.59,<4",
@@ -34,11 +34,11 @@ dependencies = [
     "optimum>=2.2.0,<3",
     # API
     "fastapi>=0.139.0,<1",
-    "uvicorn[standard]==0.54.0",
+    "uvicorn[standard]==0.55.0",
     "pydantic==2.14.4",
-    "pydantic-settings==2.16.3",
+    "pydantic-settings==2.16.4",
     "pyjwt>=2.12,<3",
-    "passlib[bcrypt]==1.9.5",
+    "passlib[bcrypt]==1.9.6",
     "redis==8.2.0",
     "slowapi==0.1.10",
     "httpx==0.29.0",
@@ -47,7 +47,7 @@ dependencies = [
     "prometheus-client==0.26.0",
     # Dashboard
     "streamlit>=1.54.0,<2",
-    "streamlit-shadcn-ui==1.5.0",
+    "streamlit-shadcn-ui==1.6.0",
     "streamlit-elements==0.1.0",
     "plotly>=5.10.0,<6",
     # Orchestration
@@ -72,7 +72,7 @@ dev = [
     "pytest-cov==7.1.0",
     "ruff==0.17.6",
     "pre-commit==4.7.0",
-    "locust==2.47.0",
+    "locust==2.48.0",
     "ipykernel==7.4.0",
     "jupyter==1.1.1",
     "matplotlib==3.11.2",
