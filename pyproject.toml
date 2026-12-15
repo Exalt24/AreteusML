@@ -79,6 +79,10 @@ dev = [
     "seaborn==0.13.2",
 ]
 
+tf = [
+    "tensorflow-cpu>=2.20,<3",
+]
+
 labeling = [
     "argilla==2.8.0",
 ]

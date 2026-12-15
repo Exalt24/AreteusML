@@ -26,6 +26,9 @@ train-baseline:
 train:
 	uv run python -m ml.training.train
 
+mlops-run:
+	uv run --extra tf python -m ml.mlops.run --out docs/mlops/results.json
+
 train-fewshot:
 	uv run python -m ml.training.train_fewshot
 

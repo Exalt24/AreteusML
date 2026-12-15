@@ -38,6 +38,7 @@ artifacts/
 *.pkl
 mlruns/
 mlartifacts/
+mlops_store/
 
 # DVC
 /ml/data/raw/*.csv
