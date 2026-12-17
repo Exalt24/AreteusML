@@ -34,7 +34,7 @@ dependencies = [
     "optimum>=2.2.0,<3",
     # API
     "fastapi>=0.139.0,<1",
-    "uvicorn[standard]==0.55.0",
+    "uvicorn[standard]==0.56.0",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
     "pyjwt>=2.12,<3",
@@ -54,7 +54,7 @@ dependencies = [
     "dagster>=1.13.1,<2",
     "dagster-webserver>=1.13.1,<2",
     # Database
-    "sqlalchemy==2.1.9",
+    "sqlalchemy==2.1.10",
     "psycopg2-binary==2.9.13",
     "alembic==1.20.1",
     # Utilities
@@ -70,7 +70,7 @@ dev = [
     "pytest>=9.0.3,<10",
     "pytest-asyncio>=1.0.0,<2",
     "pytest-cov==7.1.0",
-    "ruff==0.17.6",
+    "ruff==0.17.7",
     "pre-commit==4.7.0",
     "locust==2.48.0",
     "ipykernel==7.4.0",
