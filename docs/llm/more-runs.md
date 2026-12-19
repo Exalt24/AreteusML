@@ -1,0 +1,142 @@
+# More LLM runs: DPO, SGLang, TensorRT-LLM, distillation, a mixture of experts and receipts
+
+Seven more runs on top of the QLoRA fine-tune in [README.md](README.md), all on 2026-12-19 on the same local RTX 5070 Ti (16 GB, Windows with Docker Desktop), all scored by `llm/evaluate.py` on the same 1,963 Banking77 test rows (stratified 70/15/15 split, seed 42) with the same prompt. An answer that is not one of the 77 intent names counts as wrong and is counted on its own. Each section has the table row, the exact commands and the limits. One run of each, so a gap of a point or two between rows is inside what a rerun can move.
+
+| Run | Model | Accuracy | F1 macro | Not an intent name | Requests per second |
+|-----|-------|----------|----------|--------------------|---------------------|
+| Reference | Qwen2.5-1.5B-Instruct, base | 42.1% | 41.6% | 226 | 29.8 |
+| Reference | Same, QLoRA adapter merged | 70.2% | 71.0% | 70 | 31.1 |
+| DPO, plain | Base plus DPO adapter | 5.9% | 6.5% | 1,711 | 16.9 |
+| DPO with a likelihood term | Base plus adapter | 62.5% | 60.3% | 27 | 29.4 |
+| DPO with a likelihood term | Tuned model plus adapter | 67.6% | 66.2% | 3 | 28.4 |
+| SGLang, bf16 | Merged model, second run | 71.1% | 71.0% | 9 | 206.7 |
+| SGLang, fp8 weights | Merged model, second run | 71.0% | 70.9% | 9 | 197.6 |
+| TensorRT-LLM, PyTorch backend | Merged model, second run | 70.9% | 70.7% | 8 | 286.8 |
+| vLLM, same session | Merged model, second run | VLLM2_ACC | VLLM2_F1 | VLLM2_INV | VLLM2_RPS |
+| Distillation, student 0.5B | Trained on 2,302 synthetic rows only | 52.5% | 52.1% | 41 | 58.0 |
+| Student control | Same 0.5B, 1,000 real rows | 57.9% | 56.3% | 45 | 54.8 |
+| Student base | Qwen2.5-0.5B-Instruct, no training | 19.3% | 19.9% | 857 | 61.8 |
+| Teacher | Qwen3 14B through Ollama, zero shot, 300 rows | 64.7% | not computed | 3 | not measured |
+| Mixture of experts | OLMoE-1B-7B-Instruct, 4-bit, zero shot | 1.6% | 1.9% | 1,794 | 1.7 |
+| Mixture of experts | Same, 10 worked examples, 500 rows | 42.4% | 39.0% | 67 | 2.9 |
+
+The Transformers rows use 16 client threads, the SGLang, TensorRT-LLM and vLLM rows 32, as in the first write-up, so throughput is comparable inside each group and only roughly across them.
+
+## 1. Preference optimisation (DPO)
+
+`llm/prefs.py` runs a model over 4,000 training rows (never the 1,000 the QLoRA run used, never validation or test rows) and turns every wrong answer into a pair: chosen is the gold intent name, rejected is what the model said, kept as it came out. The base model was right on 42.4% of those rows and gave 2,303 pairs; the tuned model was right on 70.3% and gave 1,188. [`train_dpo.py`](../../llm/train_dpo.py) trains a rank 16 LoRA adapter on 1,000 pairs in a plain PyTorch loop: the policy is the model with the adapter on, the reference is the same weights with the adapter switched off, beta 0.1, learning rate 5e-5, 125 steps of 8 pairs, 219 seconds and 4.2 GB of GPU memory ([`train_log_dpo_base.json`](train_log_dpo_base.json), [`train_log_dpo_tuned.json`](train_log_dpo_tuned.json)). The pairs are in [`preferences-base-model-errors.jsonl`](preferences-base-model-errors.jsonl) and [`preferences-tuned-model-errors.jsonl`](preferences-tuned-model-errors.jsonl).
+
+- Plain DPO broke the model: 5.9% accuracy, and 1,711 of 1,963 answers were not an intent name ([`results-dpo-base-plain.json`](results-dpo-base-plain.json)). The model names a label and then keeps writing more labels. DPO lowers the probability of the rejected sequence, and the end token after a wrong label is part of that sequence, so the model stopped stopping. Training had reported a clean loss (0.14 at step 120) and 97.5% of pairs preferred over the reference, which is why the held-out score is the number to read ([`train_log_dpo_plain.json`](train_log_dpo_plain.json)).
+- Adding the length-normalised log likelihood of the chosen answer to the loss (`--sft-alpha 1.0`, the RPO loss) fixed that: the base model went from 42.1% to 62.5% with 27 invalid answers.
+- On top of the already tuned model the same recipe gave 67.6%, below the 70.2% it started from, though invalid answers fell from 70 to 3. I did not tune beta, the learning rate or the pair count, so I read this as "preference pairs from the model's own mistakes did not beat more supervised data here" and nothing wider.
+
+```
+python -m llm.prefs --base Qwen/Qwen2.5-1.5B-Instruct --out out/prefs-base.jsonl --rows 4000
+python -m llm.train_dpo --base Qwen/Qwen2.5-1.5B-Instruct --prefs out/prefs-base.jsonl --out out/dpo-base            # add --sft-alpha 0 for plain DPO
+python -m llm.serve --base Qwen/Qwen2.5-1.5B-Instruct --adapter out/dpo-base --port 8000
+python -m llm.evaluate --url http://127.0.0.1:8000 --model dpo-base --out docs/llm/results-dpo-base.json --workers 16
+# on the tuned model: the same with --base out/merged for prefs, train_dpo and serve (no --adapter change needed there)
+```
+
+Limits: one run per setting, 1,000 pairs, no reward model and no online sampling, so this is offline DPO and not an RL loop. The plain DPO row came from the loop before the likelihood term was added, which is the same loop with `--sft-alpha 0`.
+
+## 2. SGLang, fp8 weights and TensorRT-LLM
+
+The merged tuned model from `llm.merge` served three ways from official Docker images on the same GPU, each scored twice on the same server. The second run on each server was the faster one, which I read as warm-up (graph capture and kernel compilation on the first requests); the second run is the one in the summary table and both are kept in this folder.
+
+| Server | Run | Accuracy | Requests per second | p50 / p95 latency | Weights in GPU memory |
+|--------|-----|----------|---------------------|-------------------|-----------------------|
+| SGLang bf16 | first | 70.8% | 131.1 | 0.153 s / 0.282 s | 3.03 GB |
+| SGLang bf16 | second | 71.1% | 206.7 | 0.151 s / 0.256 s | |
+| SGLang fp8 | first | 70.4% | 125.0 | 0.166 s / 0.292 s | 1.76 GB |
+| SGLang fp8 | second | 71.0% | 197.6 | 0.157 s / 0.265 s | |
+| TensorRT-LLM | first | 71.0% | 173.1 | 0.140 s / 0.535 s | |
+| TensorRT-LLM | second | 70.9% | 286.8 | 0.105 s / 0.174 s | |
+| vLLM | first | VLLM1_ACC | VLLM1_RPS | VLLM1_LAT | |
+| vLLM | second | VLLM2_ACC | VLLM2_RPS | VLLM2_LAT | |
+
+The files are `results-finetuned-sglang.json`, `results-finetuned-sglang-run2.json`, `results-finetuned-sglang-fp8.json`, `results-finetuned-sglang-fp8-run2.json`, `results-finetuned-trtllm.json`, `results-finetuned-trtllm-run2.json` and the vLLM files; start-up logs are in [`logs/`](logs/).
+
+- SGLang is `lmsysorg/sglang:latest` (60 GB), FlashInfer attention, started with `--dtype bfloat16 --context-length 2048 --mem-fraction-static 0.6`. It ran on the Blackwell card without changes.
+- The quantisation comparison is SGLang's own `--quantization fp8` flag on the same merged model, which stores the weights in 8 bits at load time. The weights take 1.76 GB against 3.03 GB and accuracy moved by 0.1 points, inside run to run noise. Speed did not improve (197.6 against 206.7 requests per second) because a 1.5B model on a 16 GB card is not limited by weight memory at this load. I did not compare AWQ or GPTQ.
+- TensorRT-LLM is NVIDIA's `nvcr.io/nvidia/tensorrt-llm/release:1.3.0rc29` (54 GB) running `trtllm-serve /model --backend pytorch`. That is the PyTorch backend of TensorRT-LLM 1.3, which compiled its FlashInfer sampling kernels for the card on first start (about two minutes in the log). I did not build a separate TensorRT engine with `trtllm-build`, so this row is TensorRT-LLM's runtime and not an ahead-of-time engine. It ran on the RTX 5070 Ti and answered all 1,963 requests.
+- Accuracy is about the same across servers (70.4% to 71.1%) and the count of answers that are not an intent name is 7 to 9 on SGLang and TensorRT-LLM against 70 for the earlier vLLM and Transformers runs; I did not find out why, so I do not draw anything from it.
+- VLLM_SENTENCE
+
+```
+docker run --rm --name sglang --gpus all --ipc=host -p 8031:30000 -v ./out/merged:/model:ro lmsysorg/sglang:latest python3 -m sglang.launch_server --model-path /model --host 0.0.0.0 --port 30000 --served-model-name finetuned-sglang --dtype bfloat16 --context-length 2048 --mem-fraction-static 0.6
+python -m llm.evaluate --url http://127.0.0.1:8031 --model finetuned-sglang --out docs/llm/results-finetuned-sglang.json --workers 32
+# fp8 weights: the same command with --quantization fp8
+docker run --rm --name trtllm --gpus all --ipc host --ulimit memlock=-1 --ulimit stack=67108864 -p 8061:8000 -v ./out/merged:/model:ro nvcr.io/nvidia/tensorrt-llm/release:1.3.0rc29 trtllm-serve /model --host 0.0.0.0 --port 8000 --backend pytorch
+python -m llm.evaluate --url http://127.0.0.1:8061 --model /model --out docs/llm/results-finetuned-trtllm.json --workers 32
+```
+
+Limits: one GPU, one model size, a short prompt with a 24 token answer and no streaming, so these numbers say how the three servers batch short classification requests on this card and not how they compare on long generations. Multi-GPU inference needs a second GPU and I have not run it.
+
+## 3. Distillation and synthetic training data
+
+A larger teacher writes the training rows and a smaller student learns from them. [`synth.py`](../../llm/synth.py) asks Qwen3 14B (Ollama, thinking off, temperature 0.8) for 10 customer messages per call, three styles per intent (short and casual, detailed, typo-ridden), 77 intents, and keeps the JSON it gets back. The teacher is told only the intent name turned into words, never a real Banking77 row, so the student sees no real training text. That gave 2,302 distinct messages after dropping duplicates and malformed replies, in 741 seconds ([`synthetic-banking77.jsonl`](synthetic-banking77.jsonl)). The student is Qwen2.5-0.5B-Instruct, QLoRA with the same recipe as the 1.5B run (`llm/train_qlora.py --data`), one epoch, 288 steps, 1,032 seconds. Scored on the real test rows:
+
+| Model | Training rows | Accuracy | F1 macro | Not an intent name |
+|-------|---------------|----------|----------|--------------------|
+| Qwen2.5-0.5B-Instruct, no training | none | 19.3% | 19.9% | 857 |
+| Student | 2,302 synthetic rows from the teacher | 52.5% | 52.1% | 41 |
+| Control | 1,000 real Banking77 rows | 57.9% | 56.3% | 45 |
+| Teacher, Qwen3 14B zero shot | none (300 test rows) | 64.7% | not computed | 3 |
+
+Synthetic text from a name alone took the 0.5B model from 19.3% to 52.5% on real messages, 5.4 points under the same model trained on 1,000 real rows, and 12.2 points under its own teacher. The files are [`results-student-synthetic.json`](results-student-synthetic.json), [`results-student-real.json`](results-student-real.json), [`results-base-0.5b.json`](results-base-0.5b.json) and [`results-teacher-qwen3-14b.json`](results-teacher-qwen3-14b.json).
+
+```
+python -m llm.synth --model qwen3:14b --per-style 10 --styles 3 --out out/synth.jsonl
+python -m llm.synth --model qwen3:14b --score-teacher 300 --out docs/llm/results-teacher-qwen3-14b.json
+python -m llm.train_qlora --base Qwen/Qwen2.5-0.5B-Instruct --data docs/llm/synthetic-banking77.jsonl --out out/student-synth --bs 4 --accum 2
+python -m llm.serve --base Qwen/Qwen2.5-0.5B-Instruct --adapter out/student-synth --port 8000
+python -m llm.evaluate --url http://127.0.0.1:8000 --model student-synth --out docs/llm/results-student-synthetic.json --workers 16
+```
+
+Limits: the student has 2.3 times as many rows as the control, so this is not a matched comparison of synthetic against real text. The teacher's labels are the intent it was asked to write about, with no second pass to check that a message really belongs to it, so some rows are probably mislabelled; I did not measure how many. The teacher score is on a 300 row sample (seed 42) and not the full test set. The student copies the teacher's labels and not its probabilities, so this is data distillation and not logit distillation.
+
+## 4. A mixture of experts model
+
+OLMoE-1B-7B-0924-Instruct has 64 experts per layer and sends each token to 8. [`moe_stats.py`](../../llm/moe_stats.py) counts parameters on the meta device: 6,919,161,856 in total, of which 6,442,450,944 sit in experts, so about 1,282,017,280 are active for each token (18.5%) ([`moe-stats-olmoe.json`](moe-stats-olmoe.json)). The bf16 weights are about 14 GB, so I loaded it in 4-bit NF4 and served it with the same Transformers server (`llm.serve --load-4bit`), same prompt, zero shot.
+
+- On all 1,963 rows: 1.6% accuracy, 1,794 answers not an intent name, 1.7 requests per second, 9.5 s median latency ([`results-olmoe.json`](results-olmoe.json)). The model explains instead of answering with a name, for example "To link the new card, you can use the card_linking intent".
+- On a 500 row sample (seed 42), scoring the first intent name found anywhere in the reply gave 14.6% ([`results-olmoe-500-zeroshot.json`](results-olmoe-500-zeroshot.json)). With 10 worked examples before the question (one per intent, taken from training rows) strict accuracy was 42.4% and the lenient figure 42.8%, with 67 answers not an intent name ([`results-olmoe-500-10shot.json`](results-olmoe-500-10shot.json)).
+- Speed: 1.7 to 2.9 requests per second against 29 to 33 for the dense 1.5B models on the same server code. That gap comes from the Hugging Face implementation looping over experts and from 4-bit dequantising, not from the architecture, and I did not run OLMoE on a kernel built for experts.
+
+```
+python -m llm.moe_stats allenai/OLMoE-1B-7B-0924-Instruct
+python -m llm.serve --base allenai/OLMoE-1B-7B-0924-Instruct --load-4bit --port 8000
+python -m llm.evaluate --url http://127.0.0.1:8000 --model olmoe --out docs/llm/results-olmoe.json --workers 16
+python -m llm.evaluate --url http://127.0.0.1:8000 --model olmoe --out docs/llm/results-olmoe-500-10shot.json --limit 500 --lenient --shots 10 --workers 16
+```
+
+Limits: one MoE model, not fine-tuned, and the few-shot rows are a 500 row sample, so they are not comparable to the full-set rows above them. The prompt is the dense models' prompt, not one tuned for OLMoE.
+
+## 5. Document understanding with a vision language model
+
+[`receipts.py`](../../llm/receipts.py) gives Qwen2-VL-2B-Instruct (bf16, about 2.2B parameters) a photographed receipt and asks for JSON with the total, subtotal, tax and the line items. The documents are a seeded sample of 50 from the CORD v2 test split (`naver-clova-ix/cord-v2`, CC BY 4.0), real receipts with labelled fields. A field is scored only on receipts whose labels contain it; numbers are compared as digit strings (1,591,600 equals 1591600), item names as lower case letters and digits. An answer that is not valid JSON scores as wrong on every field.
+
+| Field | Receipts that have it | Exactly right | Accuracy |
+|-------|-----------------------|---------------|----------|
+| Total | 47 | 39 | 83.0% |
+| Subtotal | 32 | 26 | 81.3% |
+| Tax | 23 | 8 | 34.8% |
+| Number of line items | 50 | 44 | 88.0% |
+| First item price | 49 | 43 | 87.8% |
+| First item name | 50 | 31 | 62.0% |
+
+Valid JSON on 47 of 50 receipts, 3.0 seconds per receipt on the GPU, and 27 receipts with every amount present in the labels (total, subtotal, tax) exactly right. The full output is [`results-receipts.json`](results-receipts.json) and the log is [`logs/receipts.log`](logs/receipts.log).
+
+```
+pip install pillow torchvision huggingface_hub     # on top of the packages above
+python -m llm.receipts --docs 50 --out docs/llm/results-receipts.json
+```
+
+Limits: 50 receipts from one dataset, from Indonesian shops and restaurants, with one prompt and no tuning. I did not look into why tax is the weakest field, so I cannot say how much is the model and how much is the labels. Nothing here is fine-tuned.
+
+## 6. Not run
+
+- Distributed training and multi-GPU inference need a second GPU. This machine has one, and I have not rented a node, so neither has been run.
+- Quantisation beyond the fp8 weights above (AWQ, GPTQ, vLLM's own fp8) and a 7B base model were not run.
+- Axolotl and a second MoE model were not run.

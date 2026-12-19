@@ -1,0 +1,57 @@
+{
+ "model": "olmoe-1b-7b-4bit",
+ "rows": 500,
+ "accuracy": 0.012,
+ "f1_macro": 0.0129,
+ "not_an_intent_name": 454,
+ "wall_seconds": 296.5,
+ "requests_per_second": 1.69,
+ "completion_tokens_per_second": 37.2,
+ "latency_p50_s": 8.744,
+ "latency_p95_s": 11.363,
+ "workers": 16,
+ "shots": 0,
+ "accuracy_lenient": 0.146,
+ "examples_wrong": [
+  {
+   "text": "How do I set a new pin?",
+   "gold": "change_pin",
+   "answer": "To set a new PIN (Personal Identification Number), you can follow these steps:\n\n1. Log in to your"
+  },
+  {
+   "text": "How much does it cost to get a new card?  Mine is almost expired.  How fast does it come?",
+   "gold": "card_about_to_expire",
+   "answer": "activate_my_card\n\nThis intent name refers to the process of activating a new or renewed card. The cost"
+  },
+  {
+   "text": "In what countries do you do business?",
+   "gold": "country_support",
+   "answer": "To answer your question, I will look for the \"country_support\" intent from the list of customer messages sent to"
+  },
+  {
+   "text": "Since my pin is blocked, would you help me unblock it?",
+   "gold": "pin_blocked",
+   "answer": "unblock_pin\n\nTo unblock your pin, you can follow these steps:\n\n1. Contact the"
+  },
+  {
+   "text": "I have double-checked all of my recipient details but for some reason all of my transfers keep getting declined. I have no clue as to why.",
+   "gold": "declined_transfer",
+   "answer": "The intent that best fits your situation is \"failed_transfer.\" This intent is related to issues with transfers being declined,"
+  },
+  {
+   "text": "They charged me wrong for a currency exchange on a purchase.",
+   "gold": "card_payment_wrong_exchange_rate",
+   "answer": "wrong_exchange_rate_for_cash_withdrawal intent"
+  },
+  {
+   "text": "I can't get the card itself to work.",
+   "gold": "card_not_working",
+   "answer": "The intent that best fits your message is \"card_payment_not_recognised\". This intent refers to situations where"
+  },
+  {
+   "text": "How can I get the cash deposit to show up on my account?",
+   "gold": "balance_not_updated_after_cheque_or_cash_deposit",
+   "answer": "The intent name for this message is \"top_up_by_bank_transfer_charge\" or \"top_"
+  }
+ ]
+}

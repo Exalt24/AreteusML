@@ -1,0 +1,57 @@
+{
+ "model": "olmoe-1b-7b-4bit",
+ "rows": 500,
+ "accuracy": 0.424,
+ "f1_macro": 0.3897,
+ "not_an_intent_name": 67,
+ "wall_seconds": 172.2,
+ "requests_per_second": 2.9,
+ "completion_tokens_per_second": 20.7,
+ "latency_p50_s": 5.567,
+ "latency_p95_s": 9.517,
+ "workers": 16,
+ "shots": 10,
+ "accuracy_lenient": 0.428,
+ "examples_wrong": [
+  {
+   "text": "How do I set a new pin?",
+   "gold": "change_pin",
+   "answer": "pin_blocked"
+  },
+  {
+   "text": "How much does it cost to get a new card?  Mine is almost expired.  How fast does it come?",
+   "gold": "card_about_to_expire",
+   "answer": "cost_of_reissuing_card\n\nThe cost and delivery time for a new card may vary depending on"
+  },
+  {
+   "text": "I have double-checked all of my recipient details but for some reason all of my transfers keep getting declined. I have no clue as to why.",
+   "gold": "declined_transfer",
+   "answer": "declined_cash_withdrawal"
+  },
+  {
+   "text": "They charged me wrong for a currency exchange on a purchase.",
+   "gold": "card_payment_wrong_exchange_rate",
+   "answer": "wrong_exchange_rate_for_cash_withdrawal"
+  },
+  {
+   "text": "How can I get the cash deposit to show up on my account?",
+   "gold": "balance_not_updated_after_cheque_or_cash_deposit",
+   "answer": "top_up_by_cash_or_cheque"
+  },
+  {
+   "text": "Could I get a mastercard if that's reasonable?",
+   "gold": "visa_or_mastercard",
+   "answer": "supported_cards_and_currencies"
+  },
+  {
+   "text": "I was charged the wrong exchange rate on a purchase",
+   "gold": "card_payment_wrong_exchange_rate",
+   "answer": "wrong_exchange_rate_for_cash_withdrawal"
+  },
+  {
+   "text": "How can I transfer funds from my bank to my top up account?",
+   "gold": "transfer_into_account",
+   "answer": "top_up_by_bank_transfer_charge"
+  }
+ ]
+}

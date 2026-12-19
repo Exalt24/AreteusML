@@ -1,0 +1,1188 @@
+{"text": "Hi, I tried to withdraw some money from an ATM and the machine was broken.  It says that the transaction is still in progress.  Can you double check to see what's happening? I don't want to be charged since I was not able to withdraw the money.", "chosen": "pending_cash_withdrawal", "rejected": "declined_cash_withdrawal"}
+{"text": "Can i get a single use virtual card", "chosen": "get_disposable_virtual_card", "rejected": "getting_virtual_card"}
+{"text": "Can i deposit my salary to this account?", "chosen": "receiving_money", "rejected": "deposit_salary_to_account"}
+{"text": "how long should i wait ti activate my card", "chosen": "activate_my_card", "rejected": "card_delivery_estimate"}
+{"text": "someone is using my account", "chosen": "compromised_card", "rejected": "account_uses_my_card"}
+{"text": "I can't find my password", "chosen": "passcode_forgotten", "rejected": "forgot_password"}
+{"text": "Do I have to do an identity check?", "chosen": "why_verify_identity", "rejected": "verify_my_identity"}
+{"text": "I know I didn't make this payment showing up on my card, I don't remember this person at all.", "chosen": "card_payment_not_recognised", "rejected": "reverted_card_payment?"}
+{"text": "I hope you can help me. My account has been compromised from a different town that I haven't been to. Can you please place a hold on my account until I can make it to the bank?", "chosen": "cash_withdrawal_not_recognised", "rejected": "compromised_card"}
+{"text": "A mortgage payment I'm making is giving me an error message.  This is the first time I'm making this payment and want to know what's wrong.", "chosen": "failed_transfer", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "Why hasn't my transfer been made?", "chosen": "failed_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "still need to get card pin", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "Someone has taken my money and I don't know who", "chosen": "direct_debit_payment_not_recognised", "rejected": "cash_withdrawal_not_recognised"}
+{"text": "Why is my cash withdrawal from the ATM still not yet showing as confirmed in my account?", "chosen": "pending_cash_withdrawal", "rejected": "declined_cash_withdrawal"}
+{"text": "How long will it take to activate my new card?", "chosen": "activate_my_card", "rejected": "card_delivery_estimate"}
+{"text": "Could I raise a dispute for a large payment that i found out was not done by me in my couple of last statements? I am aware its delayed now. Please help me out.", "chosen": "direct_debit_payment_not_recognised", "rejected": "request_refund"}
+{"text": "I really need to top-up my card today urgently but my card keeps getting declined!! Can you please help me with this problem or let me know if you have any alternatives", "chosen": "top_up_failed", "rejected": "declined_card_payment"}
+{"text": "I had a payment reverted and would like to figure out why.", "chosen": "reverted_card_payment?", "rejected": "reverting_card_payment?"}
+{"text": "Where is the money I topped off with?", "chosen": "pending_top_up", "rejected": "topping_up_by_card"}
+{"text": "wheres my pin", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "I'd prefer to use my American Express when putting funds into my account.", "chosen": "supported_cards_and_currencies", "rejected": "visa_or_mastercard"}
+{"text": "I sent payment with EU transfer and they still haven't received it. How long does it take?", "chosen": "pending_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Is my card payment reverted?", "chosen": "reverted_card_payment?", "rejected": "reverting_card_payment"}
+{"text": "I need my card now!", "chosen": "card_delivery_estimate", "rejected": "card_arrival"}
+{"text": "Can I open a bank account for my newborn baby?", "chosen": "age_limit", "rejected": "baby_newborn"}
+{"text": "When I was in a restaurant today my card was declined and payment wouldn't go through and I need help. Can you fix this?", "chosen": "card_not_working", "rejected": "declined_card_payment"}
+{"text": "Can a friend top up my account", "chosen": "topping_up_by_card", "rejected": "top_up_by_card"}
+{"text": "I need to cancel a transaction on my debit card.", "chosen": "direct_debit_payment_not_recognised", "rejected": "cancel_transfer"}
+{"text": "I have some transactions on my account I did not make. Can you cancel my card and prevent further use.", "chosen": "compromised_card", "rejected": "cancel_transfer"}
+{"text": "Why was the price higher when I paid with my card?", "chosen": "card_payment_fee_charged", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "HOW LONG THE CARD VALIDITY", "chosen": "card_not_working", "rejected": "card_about_to_expire"}
+{"text": "I wasn't charged the correct amount for an item I purchased, how can I fix this?", "chosen": "request_refund", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "I'm looking in the App and can't find my PIN, where should I look?", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "Is there extra fees for making a withdraw in a different country at a cash machine.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "cash_withdrawal_charge"}
+{"text": "I'm getting an error when trying to make a payment. I want to purchase a flat but my mortgage payment needs to go through. Can you help me?", "chosen": "failed_transfer", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "I was wondering if there were any discounts offered for frequent currency exchanges?", "chosen": "exchange_charge", "rejected": "exchange_rate"}
+{"text": "My cash withdrawal charged me the wrong exchange rate", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "I was issued a new card a week ago but still haven't received it. How long will it be until I receive it?", "chosen": "card_arrival", "rejected": "card_delivery_estimate"}
+{"text": "Is there any way I could open an account for my daughter?", "chosen": "age_limit", "rejected": "create_account_for_another_person"}
+{"text": "My card payment was not successful.", "chosen": "declined_card_payment", "rejected": "card_payment_not_recognised"}
+{"text": "Am I able to use my account if the identity verification is not complete?", "chosen": "why_verify_identity", "rejected": "unable_to_verify_identity"}
+{"text": "How long will it be  before the person I sent money to is able to see it?", "chosen": "transfer_not_received_by_recipient", "rejected": "transfer_timing"}
+{"text": "Is a bank transfer acceptable for topping up my account?", "chosen": "transfer_into_account", "rejected": "top_up_by_bank_transfer_charge"}
+{"text": "How long does it take for a top up to be approved?", "chosen": "pending_top_up", "rejected": "top_up_reverted"}
+{"text": "I tried to transfer money but it said it wasn't possible? I've done this before and it worked why isn't it working now?", "chosen": "beneficiary_not_allowed", "rejected": "failed_transfer"}
+{"text": "Can you explain the virtual cards limit?", "chosen": "disposable_card_limits", "rejected": "virtual_card_not_working"}
+{"text": "A random charge got added to my card", "chosen": "card_payment_not_recognised", "rejected": "card_payment_fee_charged"}
+{"text": "The see the rate applied to my transaction was wrong at the atm.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "My package is taking too long to arrive and I don't want it anymore. Can I get a refund?", "chosen": "request_refund", "rejected": "refund_not_showing_up"}
+{"text": "I need to order a new card.", "chosen": "order_physical_card", "rejected": "getting_spare_card"}
+{"text": "there is a charge i dont recognize", "chosen": "card_payment_not_recognised", "rejected": "top_up_by_card_charge"}
+{"text": "Is there a way my new card can be renewed?", "chosen": "activate_my_card", "rejected": "card_arrival"}
+{"text": "A WD was just made on my account, but it was not me and I still have my card.  What to do?", "chosen": "cash_withdrawal_not_recognised", "rejected": "verify_source_of_funds"}
+{"text": "Is it possible to track the card you sent me?", "chosen": "card_arrival", "rejected": "card_linking"}
+{"text": "How do I unblock my card?", "chosen": "pin_blocked", "rejected": "card_not_working"}
+{"text": "I have a payment that I didn't make.", "chosen": "card_payment_not_recognised", "rejected": "pending_card_payment"}
+{"text": "How long will the transfer take?", "chosen": "pending_transfer", "rejected": "transfer_timing"}
+{"text": "My credit card seems to have been declined for top up. Why is it not going through? Can you tell me what's going on?", "chosen": "top_up_failed", "rejected": "declined_top_up"}
+{"text": "How can I get my card back out?", "chosen": "card_swallowed", "rejected": "card_arrival"}
+{"text": "Can I transfer money to my credit card?", "chosen": "topping_up_by_card", "rejected": "transfer_into_account"}
+{"text": "I want a refund because my package has been taking too long to arrive. How do I go about doing that?", "chosen": "request_refund", "rejected": "refund_not_showing_up"}
+{"text": "I show another charge on my card from when I used it, why?", "chosen": "card_payment_fee_charged", "rejected": "transaction_charged_twice"}
+{"text": "There is a payment showing that I know I didn't make. I didn't use my card that day and I'm sure of it. Can you please cancel that transaction and return my money? Thankyou", "chosen": "direct_debit_payment_not_recognised", "rejected": "cancel_transfer"}
+{"text": "can i go into my app to find my pin", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "I accidentally made a payment from the wrong account yesterday. It's my rent payment, and it's very large, so the account I paid from won't be able to cover the amount. It's really important that the payment be made from the right account?", "chosen": "cancel_transfer", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "I am having trouble with the app recognizing me.", "chosen": "unable_to_verify_identity", "rejected": "verify_my_identity"}
+{"text": "While abroad, I got cash, and the exchange rate applied is wrong.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "Are there any fees for adding money with an international card?", "chosen": "top_up_by_card_charge", "rejected": "international_card_charge"}
+{"text": "Is there a few for exchanging foreign currencies?", "chosen": "exchange_charge", "rejected": "exchange_via_app"}
+{"text": "I was the victim of someone stealing my wallet.  My card is being used and it isn't me.  What should I do?", "chosen": "cash_withdrawal_not_recognised", "rejected": "compromised_card"}
+{"text": "If I don't have all my documents can they still verify my identity?", "chosen": "verify_my_identity", "rejected": "unable_to_verify_identity"}
+{"text": "As my kids get older are they able to get set up with their own accounts?", "chosen": "age_limit", "rejected": "beneficiary_not_allowed"}
+{"text": "How many cards can I have?", "chosen": "getting_spare_card", "rejected": "card_limit"}
+{"text": "What do I do if I notice a strange withdrawl in my statement?", "chosen": "cash_withdrawal_not_recognised", "rejected": "pending_cash_withdrawal"}
+{"text": "I want to use my American Express for adding money into my account.", "chosen": "supported_cards_and_currencies", "rejected": "visa_or_mastercard"}
+{"text": "Is there anywhere  In the  Eu  this card can not be delivered in", "chosen": "country_support", "rejected": "card_delivery_estimate"}
+{"text": "Why was my cash withdrawal given the wrong exchange rate?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "I am paid by my employer in GBP; do I need to do anything in the app to indicate this?", "chosen": "receiving_money", "rejected": "exchange_via_app"}
+{"text": "Can I top up using an international card", "chosen": "top_up_by_card_charge", "rejected": "visa_or_mastercard"}
+{"text": "My card payment didn't work", "chosen": "declined_card_payment", "rejected": "card_payment_not_recognised"}
+{"text": "I expected a higher exchange rate when I withdrew money. Can you tell me current exchange rates?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "exchange_rate"}
+{"text": "My app shows some cash I didn't get.", "chosen": "cash_withdrawal_not_recognised", "rejected": "wrong_amount_of_cash_received"}
+{"text": "My card payment was cancelled.  Why?", "chosen": "reverted_card_payment?", "rejected": "cancelled_card_payment"}
+{"text": "My rate is not right when I used my card in a different country's money.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "Please check payments on my card. There is a duplicate and I only bought it once.", "chosen": "transaction_charged_twice", "rejected": "duplicate_transaction"}
+{"text": "I believed crypto top up with something you offered. This does not seem to be working. The money has been removed from my account though so what's going on?", "chosen": "top_up_reverted", "rejected": "crypto_topup_failed"}
+{"text": "How can I change currency type?", "chosen": "exchange_via_app", "rejected": "exchange_rate"}
+{"text": "Could you please recommend what I should do if my card keeps getting declined?  I planned to top-up today but I am unable to get it to work.  I need a fast solution to this problem.", "chosen": "top_up_failed", "rejected": "declined_card_payment"}
+{"text": "I did a transfer to my account but it doesn't show up", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I forgot my pin and am blocked now. Can I reset it somewhere?", "chosen": "pin_blocked", "rejected": "change_pin"}
+{"text": "How long does the \"pending\" period of a transfer take?", "chosen": "pending_transfer", "rejected": "transfer_timing"}
+{"text": "Why isn't my disposable virtual card working?", "chosen": "virtual_card_not_working", "rejected": "disposable_card_limits"}
+{"text": "I've already topped up, but I cannot see the funds being available. What happened?", "chosen": "pending_top_up", "rejected": "top_up_failed"}
+{"text": "Am I able to order a new card and have it sent to me in China?", "chosen": "card_about_to_expire", "rejected": "card_delivery_estimate"}
+{"text": "How do I contact customer support about a transfer?", "chosen": "declined_transfer", "rejected": "cancel_transfer"}
+{"text": "It looks like someone else withdrew cash from my account, can you help?", "chosen": "cash_withdrawal_not_recognised", "rejected": "wrong_amount_of_cash_received"}
+{"text": "What is the cost and time frame of getting a new card?", "chosen": "card_about_to_expire", "rejected": "card_delivery_estimate"}
+{"text": "Where will I find my card?", "chosen": "order_physical_card", "rejected": "card_arrival"}
+{"text": "I can't see my Google Pay top up. Is it not working correctly?", "chosen": "apple_pay_or_google_pay", "rejected": "google_pay_or_apple_pay"}
+{"text": "My transaction is on the wrong account.", "chosen": "cancel_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I need someone to alert me as to what's going on. I had transferred an amount but the receiver is saying that the amount is somewhat less than what I sent over. I now have to make another transfer to make up the difference.", "chosen": "transfer_fee_charged", "rejected": "transfer_not_received_by_recipient"}
+{"text": "My disposable virtual card was rejected.", "chosen": "virtual_card_not_working", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "How do i set up my credit card to send transfers?", "chosen": "topping_up_by_card", "rejected": "automatic_top_up"}
+{"text": "My statement shows charges for things I never purchased. Were my account details stolen?", "chosen": "compromised_card", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "Account topping up bank transfers to my account assistance please?", "chosen": "transfer_into_account", "rejected": "top_up_by_bank_transfer_charge"}
+{"text": "How do I open an account for my children?", "chosen": "age_limit", "rejected": "create_child_account"}
+{"text": "Do you receive SWIFT transfers?", "chosen": "top_up_by_bank_transfer_charge", "rejected": "bank_transfer_support"}
+{"text": "Can I still use my account without verifying my identity?", "chosen": "why_verify_identity", "rejected": "unable_to_verify_identity"}
+{"text": "WHAT CAN I DO AFTER THE CARD MISSING", "chosen": "activate_my_card", "rejected": "lost_or_stolen_card"}
+{"text": "Where is the tracking number for the card you sent me?", "chosen": "card_arrival", "rejected": "card_delivery_estimate"}
+{"text": "My wallet was taken and I see that someone is using my card!   Please help me!", "chosen": "cash_withdrawal_not_recognised", "rejected": "compromised_card"}
+{"text": "new customer and filling gas today, it's not working, the thing shows pending half an hour!", "chosen": "pending_top_up", "rejected": "pending_cash_withdrawal"}
+{"text": "I put money into my account for the minimum balance but the application didn't accept.", "chosen": "top_up_reverted", "rejected": "balance_not_updated_after_bank_transfer"}
+{"text": "What should I do if my card payment was cancelled?", "chosen": "reverted_card_payment?", "rejected": "reverting_card_payment"}
+{"text": "what steps do i do to get a real card", "chosen": "order_physical_card", "rejected": "getting_physical_card"}
+{"text": "why couldn't I use my card at a store?", "chosen": "declined_card_payment", "rejected": "card_not_working"}
+{"text": "what is the word?", "chosen": "direct_debit_payment_not_recognised", "rejected": "verify_my_identity"}
+{"text": "Is there an issue with my card payment as it has not gone through.", "chosen": "declined_card_payment", "rejected": "card_payment_not_recognised"}
+{"text": "Am I able to have a card sent to China?", "chosen": "card_about_to_expire", "rejected": "card_acceptance"}
+{"text": "How can I fund another account with my American Express?", "chosen": "supported_cards_and_currencies", "rejected": "american_express"}
+{"text": "Can you transfer money to your card by bank transfer?", "chosen": "transfer_into_account", "rejected": "bank_transfer"}
+{"text": "I've use this account all the time, including over this past month, to pay for things from my new place abroad. I'm a really good customer, so why do I suddenly have new fees? I should be rewarded instead of charged more fees.", "chosen": "transfer_fee_charged", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "How long do transfers typically take? Is there a way of speeding the process up? My friend needs the money I sent her desperately.", "chosen": "transfer_not_received_by_recipient", "rejected": "transfer_timing"}
+{"text": "My latest transfer seems to be missing.", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "How long until my transfer will be available to me", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_timing"}
+{"text": "ATM still has my card", "chosen": "card_swallowed", "rejected": "atm_support"}
+{"text": "What extra charges are there?", "chosen": "transfer_fee_charged", "rejected": "extra_charge_on_statement"}
+{"text": "I must have entered my PIN wrong.", "chosen": "pin_blocked", "rejected": "change_pin"}
+{"text": "My account shows that I made a cash withdrawal but I cannot remember doing so!", "chosen": "cash_withdrawal_not_recognised", "rejected": "wrong_amount_of_cash_received"}
+{"text": "There was an extra charge when I used my card", "chosen": "card_payment_fee_charged", "rejected": "extra_charge_on_statement"}
+{"text": "If I exchange currencies frequently, is there a discount?", "chosen": "exchange_charge", "rejected": "exchange_rate"}
+{"text": "i am not a premium customer but i want a virtual card, how do i get it", "chosen": "disposable_card_limits", "rejected": "get_virtual_card"}
+{"text": "What other currencies are available to change to?", "chosen": "exchange_via_app", "rejected": "fiat_currency_support"}
+{"text": "Can I possibly change my currency to another?", "chosen": "exchange_via_app", "rejected": "fiat_currency_support"}
+{"text": "Why was I charged a fee? I thought shopping was free?", "chosen": "card_payment_fee_charged", "rejected": "top_up_by_card_charge"}
+{"text": "I inadvertently completed a transaction on a wrong account.", "chosen": "cancel_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "What is the process for using my credit card to transfer money?", "chosen": "topping_up_by_card", "rejected": "transfer_into_account"}
+{"text": "What is the reason my payment was not accepted?", "chosen": "declined_card_payment", "rejected": "card_payment_not_recognised"}
+{"text": "How long does it take to verify a person's identity?", "chosen": "unable_to_verify_identity", "rejected": "why_verify_identity"}
+{"text": "cash from this morning has not deposited", "chosen": "balance_not_updated_after_cheque_or_cash_deposit", "rejected": "cash_withdrawal_not_recognised"}
+{"text": "Is it okay to use a bank card to top up", "chosen": "top_up_by_card_charge", "rejected": "topping_up_by_card"}
+{"text": "I tried to buy something online yesterday and was told declined. I got the same error today after trying again. What is the problem?", "chosen": "declined_transfer", "rejected": "declined_card_payment"}
+{"text": "I can't find my PIN anywhere.", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "Someone withdrew money from my account, and it wasn't me.", "chosen": "cash_withdrawal_not_recognised", "rejected": "wrong_amount_of_cash_received"}
+{"text": "Does it cost anything to buy something from another country? Like is there going to be hidden transfer fees or currency conversion fees?", "chosen": "transfer_fee_charged", "rejected": "exchange_charge"}
+{"text": "Shopping on line I was declined when trying to buy something.", "chosen": "declined_transfer", "rejected": "declined_card_payment"}
+{"text": "Hi need your help for getting the refund or cancel the payment of an item, i have ordered but still have not received it.", "chosen": "request_refund", "rejected": "refund_not_showing_up"}
+{"text": "How can I get my money back on an order. I haven't gotten the item yet, so I want to cancel the order. How?", "chosen": "request_refund", "rejected": "refund_not_showing_up"}
+{"text": "How long does it take for a new purchase to stop being considered pending?", "chosen": "pending_card_payment", "rejected": "pending_top_up"}
+{"text": "My money I had was gone and I could not get gas!", "chosen": "topping_up_by_card", "rejected": "declined_cash_withdrawal"}
+{"text": "I can't find the virtual card", "chosen": "getting_virtual_card", "rejected": "virtual_card_not_working"}
+{"text": "HELP. My account has been deducted already and the Seller says they haven't received the money yet? When can they expect it?", "chosen": "reverted_card_payment?", "rejected": "transfer_not_received_by_recipient"}
+{"text": "how come when i got cash the exchange rate was different than it should be", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "Should I complete my security verification before I can use my account?", "chosen": "why_verify_identity", "rejected": "verify_my_identity"}
+{"text": "I would like to cancel a payment. I purchased something several days ago and i still have not received it.", "chosen": "request_refund", "rejected": "pending_card_payment"}
+{"text": "How can I transfer money using my credit card?", "chosen": "topping_up_by_card", "rejected": "transfer_into_account"}
+{"text": "I'm expecting a large refund from a store I returned merchandise to recently.  They say they have sent the money but I don't see it in my account, can you help.", "chosen": "Refund_not_showing_up", "rejected": "refund_not_showing_up"}
+{"text": "My card would not work at a shop.", "chosen": "declined_card_payment", "rejected": "card_not_working"}
+{"text": "How long does a transfer from the UK account usually take? After completing the transfer it is not showing up. I need to know that everything I actually went okay.", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Three months ago I bought a new house for my cat, fluffy.  Unfortunately Fluffy was not a fan of the house and it had to be returned to Pet Smart last week.  They said they have sent a refund but it's not there, can you tell me where it is?", "chosen": "Refund_not_showing_up", "rejected": "refund_not_showing_up"}
+{"text": "Hi, In morning, i was trying to withdraw money from my card, but it got declined. So far it was working fine. Could you please check my card.", "chosen": "declined_cash_withdrawal", "rejected": "declined_card_payment"}
+{"text": "I used the wrong account number!", "chosen": "cancel_transfer", "rejected": "incorrect_account_number"}
+{"text": "When do I set up my card PIN?", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "Which type of card will I receive?", "chosen": "visa_or_mastercard", "rejected": "card_acceptance"}
+{"text": "Can I use a credit card from the US to top up?", "chosen": "supported_cards_and_currencies", "rejected": "visa_or_mastercard"}
+{"text": "I topped up but it isn't in my account", "chosen": "pending_top_up", "rejected": "top_up_failed"}
+{"text": "can i get a virtual card online", "chosen": "get_disposable_virtual_card", "rejected": "getting_virtual_card"}
+{"text": "How can I use my credit card to transfer money?", "chosen": "topping_up_by_card", "rejected": "transfer_into_account"}
+{"text": "Canceling my order is what I need to do right now.", "chosen": "request_refund", "rejected": "cancel_order"}
+{"text": "How is the PIN delivered?", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "Hello, I found the card I misplaced and I need to reactive it, how do I do that?", "chosen": "card_linking", "rejected": "lost_or_stolen_card"}
+{"text": "Hello there, I tried using crypto top up today but it's not working for me, might it be due to the kind of bank I'm using or the country that I'm from?Money is also missing from my account", "chosen": "top_up_reverted", "rejected": "crypto_top_up_not_working"}
+{"text": "How do I turn on my new card?", "chosen": "activate_my_card", "rejected": "card_linking"}
+{"text": "I am worried about the amount of my cheque, which should be credited to my account few days before. As i have already sent you the cheque.", "chosen": "balance_not_updated_after_cheque_or_cash_deposit", "rejected": "cheque_or_cash_deposit"}
+{"text": "Trouble transferring transaction contact for help", "chosen": "declined_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "My account has a weird withdrawal.", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "How long before a bank transfer shows up in the account?", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_timing"}
+{"text": "There's a $200 withdrawal on my statement that seems fishy to me.", "chosen": "cash_withdrawal_not_recognised", "rejected": "wrong_amount_of_cash_received"}
+{"text": "I deposited cash this morning and I am still waiting", "chosen": "balance_not_updated_after_cheque_or_cash_deposit", "rejected": "pending_cash_withdrawal"}
+{"text": "There is a missing transfer on my account", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "It's been some time since refilled the top-up.", "chosen": "pending_top_up", "rejected": "top_up_reverted"}
+{"text": "Why did my top-up not go through?", "chosen": "top_up_reverted", "rejected": "top_up_failed"}
+{"text": "Why is my money gone right when I attempted to top up", "chosen": "topping_up_by_card", "rejected": "top_up_failed"}
+{"text": "What should I do if I think there are unauthorized transactions?", "chosen": "compromised_card", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "I would like to track the card you sent to me.", "chosen": "card_arrival", "rejected": "card_linking"}
+{"text": "Can I transfer money using a different currency?", "chosen": "receiving_money", "rejected": "fiat_currency_support"}
+{"text": "I tried to take out some money from an ATM earlier today and it was declined. Looking on my screen now, I still see that it's pending for that amount. I didn't actually get that money, so I don't want it processed on my account.", "chosen": "pending_cash_withdrawal", "rejected": "declined_cash_withdrawal"}
+{"text": "There seems to be a couple of payments listed in the app I know weren't made by me. Is there a possibility someone has access to my card? Can you find out what's going on?", "chosen": "card_payment_not_recognised", "rejected": "compromised_card"}
+{"text": "How much do I need to pay for a transfer?", "chosen": "top_up_by_bank_transfer_charge", "rejected": "transfer_fee_charged"}
+{"text": "Where can I withdrawal my money?", "chosen": "atm_support", "rejected": "cash_withdrawal_not_recognised"}
+{"text": "can i use my mastercard to add money to my account", "chosen": "supported_cards_and_currencies", "rejected": "visa_or_mastercard"}
+{"text": "My top-up was rejected by an app.", "chosen": "top_up_failed", "rejected": "top_up_reverted"}
+{"text": "i put in money for vacation and its not showing. i need that money today, how long will it take", "chosen": "pending_transfer", "rejected": "pending_top_up"}
+{"text": "Why was the exchange rate different when I withdrew my cash?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "I did not get the right exchange rate while getting my cash out.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "Two days ago I did a transfer to another account within the country.  It doesn't appear the transfer went through.  I have verified the account number several times.  Could you please check on this for me?", "chosen": "transfer_not_received_by_recipient", "rejected": "verify_top_up"}
+{"text": "If my top-up didn't transfer, what went wrong?", "chosen": "top_up_reverted", "rejected": "top_up_failed"}
+{"text": "There is an error, the app says I made an ATM withdrawal and I didn't.", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "I believe my credit card was stolen.", "chosen": "lost_or_stolen_card", "rejected": "compromised_card"}
+{"text": "Hi,  Is there any problem with app? As i am facing some issues with the exchange of crypto currency. I am extremely interested in buying.", "chosen": "beneficiary_not_allowed", "rejected": "exchange_via_app"}
+{"text": "I am still waiting for verification.  Can I use my account before I am verified?", "chosen": "why_verify_identity", "rejected": "verify_my_identity"}
+{"text": "I'm not sure what is going on here. I've received payment back into my account  for an item I've already received, from about 2 weeks ago.", "chosen": "reverted_card_payment?", "rejected": "refunded_card_payment"}
+{"text": "Why hasn't my money transfer shown up yet?", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Why does my card continually get declined? I thought I had enough money in there but I've tried several times now and it still isn't working.", "chosen": "declined_transfer", "rejected": "declined_card_payment"}
+{"text": "I made a transfer and according to the receiver \"they haven't received the right amount\" Its lesser than it should be.Now I have to transfer more money to make up for the missing amount . Can you please help me about this,what should be done", "chosen": "transfer_fee_charged", "rejected": "transfer_not_received_by_recipient"}
+{"text": "what is my monthly spending limit because i was refused my money at an atm", "chosen": "declined_cash_withdrawal", "rejected": "cash_withdrawal_not_recognised"}
+{"text": "I'm not recognizing the card payment.", "chosen": "card_payment_not_recognised", "rejected": "declined_card_payment"}
+{"text": "I was using foreign currency at an ATM, but the rate was typed in wrong.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "Someone stole my account, there's a withdrawal but it wasn't me, can we put a stop to it please?", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "I have a card that was deactivated can I reactivate it?", "chosen": "card_linking", "rejected": "activate_my_card"}
+{"text": "My salary is in GBP; how can I note this in the app?", "chosen": "receiving_money", "rejected": "exchange_rate"}
+{"text": "I can't use the app because I got mugged yesterday and they took everything. Please help.", "chosen": "lost_or_stolen_phone", "rejected": "compromised_card"}
+{"text": "What happens if a merchant doesn't accept a payment?", "chosen": "reverted_card_payment?", "rejected": "declined_card_payment"}
+{"text": "my top up isnt there yet where do i find it", "chosen": "topping_up_by_card", "rejected": "pending_top_up"}
+{"text": "I need assistance completing a transfer. I'm trying to purchase a flat and need the money for the initial mortgage payment. I keep getting an error and the transfer is not going through. What is going on here?", "chosen": "failed_transfer", "rejected": "transfer_into_account"}
+{"text": "I want to use a payment card to top up my account. How can I do this?", "chosen": "supported_cards_and_currencies", "rejected": "topping_up_by_card"}
+{"text": "Do you have info about the card on delivery?", "chosen": "card_arrival", "rejected": "card_delivery_estimate"}
+{"text": "I've made a transfer from France two days ago but I was wondering if international transfers take longer to arrive because it hasn't made it yet.", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "How long until my friend receives my transaction?", "chosen": "transfer_not_received_by_recipient", "rejected": "transfer_timing"}
+{"text": "I was checking my statement and I think one of my card payments has reverted", "chosen": "reverted_card_payment?", "rejected": "reverting_card_payment?"}
+{"text": "i needed money for a night out with the girls but i was declined, why?", "chosen": "declined_cash_withdrawal", "rejected": "declined_card_payment"}
+{"text": "I found the exchange rate for my cash withdrawal is wrong", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "Hi, I would like to file a claim for an inquiry. I am a frequent customer of the company in question and have never had any issue with my purchases, payments, or otherwise. However, the price deducted for an item I purchased a couple of weeks ago has been returned to my checking account. Was there an issue with my payment? The item has already been delivered to me.", "chosen": "reverted_card_payment?", "rejected": "refund_not_showing_up"}
+{"text": "I need to cancel a purchase I made.", "chosen": "request_refund", "rejected": "cancel_transfer"}
+{"text": "Can you help me transfer money into my friend's bank account? I tried to do it but it keeps rejecting me. I need to get the money in there asap. I have enough and all the account info is correct.", "chosen": "failed_transfer", "rejected": "transfer_into_account"}
+{"text": "Hi, during online shopping payment is getting declined yesterday and today as well. Please check the issue.", "chosen": "declined_transfer", "rejected": "declined_card_payment"}
+{"text": "Why don't I see my top up in my wallet?", "chosen": "topping_up_by_card", "rejected": "top_up_reverted"}
+{"text": "I requested a virtual card but it is not showing up. Why?", "chosen": "getting_virtual_card", "rejected": "virtual_card_not_working"}
+{"text": "Is there a reason a payment is showing complete on my side but the person who is receiving it has not gotten it?", "chosen": "transfer_not_received_by_recipient", "rejected": "pending_transfer"}
+{"text": "I accidentally exceeded my PIN tries.  Please advise.", "chosen": "pin_blocked", "rejected": "passcode_forgotten"}
+{"text": "While I was drunk, I goofed my PIN number and your machine ate my card. How can I get it back?", "chosen": "pin_blocked", "rejected": "card_swallowed"}
+{"text": "how long should i expect to wait when i add money", "chosen": "pending_top_up", "rejected": "top_up_by_card_charge"}
+{"text": "My statement shows a 1\u00a3 purchase pending. I do not remember making this purchase, please let me know what this is about.", "chosen": "extra_charge_on_statement", "rejected": "pending_card_payment"}
+{"text": "I want to know about your refund policy.", "chosen": "request_refund", "rejected": "Refund_not_showing_up"}
+{"text": "Can I exchange my money for EUR?", "chosen": "fiat_currency_support", "rejected": "exchange_via_app"}
+{"text": "Hi something is going on with the app.  I see some payments I didn't make?", "chosen": "card_payment_not_recognised", "rejected": "pending_card_payment"}
+{"text": "what is the exchange rate when i get cash", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "exchange_rate"}
+{"text": "Please help!  There was an extra fee when I got cash.", "chosen": "cash_withdrawal_charge", "rejected": "extra_charge_on_statement"}
+{"text": "what is the matter?", "chosen": "direct_debit_payment_not_recognised", "rejected": "why_verify_identity"}
+{"text": "Why can't I transfer my money into someone else's account? I should be able to do so right? Why does it keep rejecting my transfer? There's no reason, all my info is correct and the money is there.", "chosen": "failed_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "What is the fee if I use a European bank for a top up?", "chosen": "top_up_by_card_charge", "rejected": "top_up_by_bank_transfer_charge"}
+{"text": "what is the price of a transfer?", "chosen": "top_up_by_bank_transfer_charge", "rejected": "transfer_fee_charged"}
+{"text": "It's been a few days since I've tried to pay a seller but the funds aren't going through. What is happening?", "chosen": "pending_card_payment", "rejected": "pending_transfer"}
+{"text": "Can I top up?", "chosen": "top_up_limits", "rejected": "topping_up_by_card"}
+{"text": "How can I withdraw money?", "chosen": "atm_support", "rejected": "cash_withdrawal_not_recognised"}
+{"text": "Do you accept other currencies besides US Dollars?", "chosen": "supported_cards_and_currencies", "rejected": "fiat_currency_support"}
+{"text": "There's a weird payment showing in my app that I definitely haven't made myself, as I haven't used the card at all that day. Please cancel that and return my money.", "chosen": "direct_debit_payment_not_recognised", "rejected": "cancel_transfer"}
+{"text": "I need to top-up my card today urgently but my card keeps getting declined!! Can you please resolve this problem or let me know if you have any alternatives", "chosen": "top_up_failed", "rejected": "declined_card_payment"}
+{"text": "My card payments have stopped.", "chosen": "reverted_card_payment?", "rejected": "card_payment_not_recognised"}
+{"text": "I'm cancelling this charge. I still have not received what I bought from these people a while ago.", "chosen": "request_refund", "rejected": "cancel_transfer"}
+{"text": "How do I set-up my PIN for the new card?", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "pending transaction?", "chosen": "pending_card_payment", "rejected": "pending_transfer"}
+{"text": "How much would I be charged for a transfer?", "chosen": "top_up_by_bank_transfer_charge", "rejected": "transfer_fee_charged"}
+{"text": "Which credit card top-ups do you accept?", "chosen": "supported_cards_and_currencies", "rejected": "topping_up_by_card"}
+{"text": "The amount of cash I requested to withdrawal did not match what I received when exchanged", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "wrong_amount_of_cash_received"}
+{"text": "Hello,  In my most recent ATM transaction, I didn't receive nearly as much cash as I thought I would - what is your exchange rate policy?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "I had the wrong exchange rate applied to some cash I got abroad.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "Questionable transactions on my account.", "chosen": "compromised_card", "rejected": "verify_source_of_funds"}
+{"text": "I need an accurate exchange rate, when I make my withdrawals.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "exchange_rate"}
+{"text": "Why can't I make a transfer?", "chosen": "failed_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I would like a refund on the extra pound I was charged.", "chosen": "extra_charge_on_statement", "rejected": "Refund_not_showing_up"}
+{"text": "Can you tell me what the transfer policy is?", "chosen": "top_up_by_bank_transfer_charge", "rejected": "transfer_policy"}
+{"text": "I want to top my account by using a bank transfer. How would that work?", "chosen": "transfer_into_account", "rejected": "top_up_by_bank_transfer_charge"}
+{"text": "Hello, Please look into this matter urgently. As i have lost my wallet and i can see one withdrawal, now i do not want to loose more money.", "chosen": "cash_withdrawal_not_recognised", "rejected": "pending_cash_withdrawal"}
+{"text": "Is the 1 pound charge going to be reimbursed on my card?", "chosen": "extra_charge_on_statement", "rejected": "cash_withdrawal_charge"}
+{"text": "I am perplexed. Why is it that I received an extremely wrong rate when I tried to use an ATM using a foreign currency?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "If I order a new card, how much will it be and how long will it take me to get it?", "chosen": "card_about_to_expire", "rejected": "getting_spare_card"}
+{"text": "What limits are there on the virtual cards?", "chosen": "disposable_card_limits", "rejected": "virtual_card_not_working"}
+{"text": "When will my transfer come through?", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_timing"}
+{"text": "What are the available cards?", "chosen": "visa_or_mastercard", "rejected": "supported_cards_and_currencies"}
+{"text": "I am seeing a weird payment showing up that I know I did not make, how can I get it cancelled?", "chosen": "direct_debit_payment_not_recognised", "rejected": "cancelled_transfer"}
+{"text": "The rate of exchange for my cash withdrawal is wrong.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "Where is the money that I transferred.", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I believe you charged me too much to exchange my money", "chosen": "card_payment_wrong_exchange_rate", "rejected": "card_payment_fee_charged"}
+{"text": "I couldn't transfer money to my bank, why not?", "chosen": "beneficiary_not_allowed", "rejected": "failed_transfer"}
+{"text": "What is this $1 charge on my account?", "chosen": "extra_charge_on_statement", "rejected": "cash_withdrawal_charge"}
+{"text": "I think my card payment was reverted", "chosen": "reverted_card_payment?", "rejected": "reverting_card_payment"}
+{"text": "What do I do if I can't access the app?", "chosen": "lost_or_stolen_phone", "rejected": "apple_pay_or_google_pay"}
+{"text": "I do not remember the code, what should I do?", "chosen": "passcode_forgotten", "rejected": "change_pin"}
+{"text": "I sent a payment but now it's not showing up.", "chosen": "reverted_card_payment?", "rejected": "pending_card_payment"}
+{"text": "Can I add other people to my account, so they can top up?", "chosen": "topping_up_by_card", "rejected": "beneficiary_not_allowed"}
+{"text": "I paid my rent into the wrong account, could you please pay it into the right account, it needs to be done by tomorrow.", "chosen": "cancel_transfer", "rejected": "transfer_into_account"}
+{"text": "my payment was rejected", "chosen": "declined_card_payment", "rejected": "rejected_card_payment"}
+{"text": "the exchange rate was different than expected", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "Am I free to top-up as much as I want?", "chosen": "top_up_limits", "rejected": "top_up_by_card_charge"}
+{"text": "When will my deposit be processed?", "chosen": "balance_not_updated_after_cheque_or_cash_deposit", "rejected": "deposit_processing_time"}
+{"text": "Can I top-up as much as I want?", "chosen": "top_up_limits", "rejected": "top_up_by_card_charge"}
+{"text": "I need a new PIN number.", "chosen": "pin_blocked", "rejected": "change_pin"}
+{"text": "I don't see my top up in my wallet.", "chosen": "topping_up_by_card", "rejected": "top_up_failed"}
+{"text": "Where are you cards supported?", "chosen": "country_support", "rejected": "card_acceptance"}
+{"text": "How do I check security settings on my card?", "chosen": "card_not_working", "rejected": "card_linking"}
+{"text": "How do I make sure my transfer isn't goin to an unsupported merchant?", "chosen": "declined_transfer", "rejected": "beneficiary_not_allowed"}
+{"text": "I have been overcharged.", "chosen": "transaction_charged_twice", "rejected": "card_payment_fee_charged"}
+{"text": "Hello - I'm on the app and trying to purchase crypto. It's not going through. What am I doing wrong?", "chosen": "beneficiary_not_allowed", "rejected": "card_payment_not_recognised"}
+{"text": "What would the approximate delivery date be if I transferred something urgently to China?", "chosen": "transfer_timing", "rejected": "card_delivery_estimate"}
+{"text": "Help! I think someone has made a cash withdrawal with my card!", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "How many different cards can I have for my account?", "chosen": "getting_spare_card", "rejected": "disposable_card_limits"}
+{"text": "Why was a transfer to an account not allowed?", "chosen": "beneficiary_not_allowed", "rejected": "transfer_not_received_by_recipient"}
+{"text": "How long will my transaction take?", "chosen": "transfer_not_received_by_recipient", "rejected": "transfer_timing"}
+{"text": "Do you not accept crypto transfers from certain places? Because when I tried to do a top up the money just disappeared. Im not sure what to do or what I'm doing wrong, please help.", "chosen": "top_up_reverted", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Hi, i was checking my old statements and found a discrepancy with a large amount transaction. I am sure it was not done by me. Please let me know if i could raise a dispute as its very late.", "chosen": "direct_debit_payment_not_recognised", "rejected": "request_refund"}
+{"text": "I have my card here with me and someone has just made a withdrawal for 500. Please help!", "chosen": "cash_withdrawal_not_recognised", "rejected": "withdrawn_cash_not_recognised"}
+{"text": "I still haven't gotten my new card.  When will it get here?", "chosen": "card_arrival", "rejected": "card_delivery_estimate"}
+{"text": "What do I need to do for a PIN?", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "I've used my account frequently over the last month to manage my payments from abroad for my new place. I noticed that my fees have suddenly increased. As a frequent customer, shouldn't I be rewarded rather than suddenly being subject to a new fee?", "chosen": "transfer_fee_charged", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "i withdrew cash and dont see it reflected on the balance", "chosen": "pending_cash_withdrawal", "rejected": "declined_cash_withdrawal"}
+{"text": "I noticed the exchange rate for cash withdrawal isn't right.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "I would like a virtual card- where can I purchase one?", "chosen": "getting_virtual_card", "rejected": "get_virtual_card"}
+{"text": "why do you charge for transfers?", "chosen": "top_up_by_bank_transfer_charge", "rejected": "transfer_fee_charged"}
+{"text": "If I can't choose my card type will I be able to use it everywhere?", "chosen": "visa_or_mastercard", "rejected": "card_acceptance"}
+{"text": "Errors keep showing up every time I try to make this transfer and I am on a time crunch,  could you please help.", "chosen": "failed_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Can you find out why my credit card didn't process payment? It was declined for top up so what's the deal?", "chosen": "top_up_failed", "rejected": "declined_card_payment"}
+{"text": "I'd like to open an account for my children. How can I do that?", "chosen": "age_limit", "rejected": "create_child_account"}
+{"text": "I'm pretty frustrated about a pound charge that keeps  showing up in my account statement. It's listed in the app as \"pending\", it never changes, and now I'm thinking someone's hacked my account!", "chosen": "extra_charge_on_statement", "rejected": "card_payment_fee_charged"}
+{"text": "How do I cancel my card? There are charges on my account that I didn't make.", "chosen": "cash_withdrawal_not_recognised", "rejected": "cancel_transfer"}
+{"text": "Why does it still charge me even though I was unable to withdraw money from the ATM?", "chosen": "pending_cash_withdrawal", "rejected": "declined_cash_withdrawal"}
+{"text": "I want to cancel my purchase", "chosen": "request_refund", "rejected": "cancel_transfer"}
+{"text": "I would like to use one of my cards for a family member. Is that allowed?", "chosen": "getting_spare_card", "rejected": "beneficiary_not_allowed"}
+{"text": "Someone might have access to my card!  There are some strange payments showing up on my account.  What do I do?", "chosen": "card_payment_not_recognised", "rejected": "compromised_card"}
+{"text": "I still don't have a card. How do I get one?", "chosen": "order_physical_card", "rejected": "getting_spare_card"}
+{"text": "I believe I got a wrong exchange rate when I got cash.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "Why do you need my name and ID", "chosen": "why_verify_identity", "rejected": "verify_my_identity"}
+{"text": "Someone is using my card to purchase flights to New York it's not me because I'm not going to New York, please can you cancel the card and refund the money?", "chosen": "cash_withdrawal_not_recognised", "rejected": "cancel_transfer"}
+{"text": "Help me verify my identify?", "chosen": "unable_to_verify_identity", "rejected": "verify_my_identity"}
+{"text": "I would like to cancel my order.", "chosen": "request_refund", "rejected": "cancel_order"}
+{"text": "Is USD free to top up with a US card?", "chosen": "top_up_by_card_charge", "rejected": "fiat_currency_support"}
+{"text": "I tried to use my card today in the restaurant but it didn't work and just got declined. What's wrong?", "chosen": "card_not_working", "rejected": "declined_card_payment"}
+{"text": "I received an extra charge for using the card. Why?", "chosen": "card_payment_fee_charged", "rejected": "extra_charge_on_statement"}
+{"text": "I was trying to purchase some crypto and the app won't allow me to do it. What's the deal with this? I really wanted to complete the exchange.", "chosen": "beneficiary_not_allowed", "rejected": "card_payment_not_recognised"}
+{"text": "What's the time frame normally for a UK account transfer? I just made one and it's not showing up anywhere. I want to be sure that everything is good.", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "The $1.00 has still not been reverted as indicated in the previous email.", "chosen": "extra_charge_on_statement", "rejected": "refunded_card_payment"}
+{"text": "Why did the disposable virtual card which I used to pay a gym subscription get denied?", "chosen": "virtual_card_not_working", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "There are some strange charges on my card that I didn't make from a few days ago.  Is my card stolen and if so should I cancel it?  Will I get refunded the charges?", "chosen": "card_payment_not_recognised", "rejected": "compromised_card"}
+{"text": "What are your policies for card transfers?", "chosen": "failed_transfer", "rejected": "automatic_top_up"}
+{"text": "After looking at the app I noticed a couple of payments I know I did not make. Is it possible someone has accessed my card? What is actually going on?", "chosen": "card_payment_not_recognised", "rejected": "compromised_card"}
+{"text": "Is there a strict timeline regarding disputing transactions made on my account? I just noticed a fraudulent charge on a statement from a couple months ago.", "chosen": "direct_debit_payment_not_recognised", "rejected": "verify_source_of_funds"}
+{"text": "What about my children?", "chosen": "age_limit", "rejected": "beneficiary_not_allowed"}
+{"text": "WHERE IS MY MONEY I WAS USING MY CARD AND IT DISAPPEARED", "chosen": "topping_up_by_card", "rejected": "card_swallowed"}
+{"text": "how do i get a new card", "chosen": "order_physical_card", "rejected": "getting_spare_card"}
+{"text": "Why wasn't my payment accepted by the app", "chosen": "reverted_card_payment?", "rejected": "card_payment_not_recognised"}
+{"text": "How can I get a card sent to China?", "chosen": "card_about_to_expire", "rejected": "card_acceptance"}
+{"text": "Why do I need to verify my account?", "chosen": "why_verify_identity", "rejected": "verify_my_identity"}
+{"text": "I withdrew cash abroad and the exchange rate applied is wrong.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "Can i receive transfers from my employer to this account?", "chosen": "receiving_money", "rejected": "transfer_into_account"}
+{"text": "What happened to my top-up? It was all done and now it's gone! Are you having problems with your system?", "chosen": "top_up_reverted", "rejected": "top_up_failed"}
+{"text": "I don't know what to do. Should I transfer funds. My account is out of money.", "chosen": "transfer_into_account", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Why is there extra cash in my account?", "chosen": "cash_withdrawal_not_recognised", "rejected": "extra_charge_on_statement"}
+{"text": "A transfer I sent was received in less than the full amount I originally sent, and now I have to send additional funds to cover the full amount. What happened?", "chosen": "transfer_fee_charged", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Why did you give me so little currency?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "wrong_amount_of_cash_received"}
+{"text": "My top up is not showing up in my wallet!", "chosen": "topping_up_by_card", "rejected": "top_up_failed"}
+{"text": "There is a withdrawal that isn't mind in the app.", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "I made a transaction this morning but I need to revert it now.", "chosen": "cancel_transfer", "rejected": "reverting_transaction"}
+{"text": "Can my daughter make an account?", "chosen": "age_limit", "rejected": "create_account_for_another_person"}
+{"text": "How do I go about transferring money using my credit card?", "chosen": "topping_up_by_card", "rejected": "transfer_into_account"}
+{"text": "Can I transfer something urgently from China? How long does it take?", "chosen": "transfer_timing", "rejected": "transfer_into_account"}
+{"text": "What is the refund policy?", "chosen": "request_refund", "rejected": "Refund_not_showing_up"}
+{"text": "I did not get the item I ordered.  How should I go about this?  Should I just cancel my order or my payment?  Please help me.", "chosen": "request_refund", "rejected": "getting_spare_card"}
+{"text": "Why was I unable to do a transfer?", "chosen": "declined_transfer", "rejected": "failed_transfer"}
+{"text": "i accidentally entered in my retailers information, what should i do next", "chosen": "transfer_not_received_by_recipient", "rejected": "verify_source_of_funds"}
+{"text": "Are SWIFT transfers supported?", "chosen": "top_up_by_bank_transfer_charge", "rejected": "bank_transfer_supported"}
+{"text": "I can't remember my app code, can you reset it?", "chosen": "passcode_forgotten", "rejected": "reset_passcode"}
+{"text": "I did a top-up, but I'm not seeing it in my wallet yet.", "chosen": "topping_up_by_card", "rejected": "top_up_failed"}
+{"text": "Why isn't my top up showing on my wallet?", "chosen": "topping_up_by_card", "rejected": "top_up_failed"}
+{"text": "Do I have to manually top up once I'm too low?", "chosen": "automatic_top_up", "rejected": "top_up_by_card_charge"}
+{"text": "what happens to the funds if a merchant refuses the payment", "chosen": "reverted_card_payment?", "rejected": "declined_card_payment"}
+{"text": "Is there places where I can't withdraw money?", "chosen": "atm_support", "rejected": "declined_cash_withdrawal"}
+{"text": "I don't think I was supposed to be charged so much.", "chosen": "transfer_fee_charged", "rejected": "card_payment_fee_charged"}
+{"text": "Can I have money transferred into my account at different intervals along my trip?", "chosen": "automatic_top_up", "rejected": "transfer_timing"}
+{"text": "I have a second credit card from the US. Will you take it?", "chosen": "supported_cards_and_currencies", "rejected": "apple_pay_or_google_pay"}
+{"text": "Is a SWIFT transfer okay?", "chosen": "top_up_by_bank_transfer_charge", "rejected": "bank_transfer"}
+{"text": "I have a cryptocurrency exchange that won't go through. Please help me process it.", "chosen": "beneficiary_not_allowed", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "What options do I have in regards to payment?", "chosen": "supported_cards_and_currencies", "rejected": "payment_options"}
+{"text": "Am I allowed to give my daughter one of my cards to use?", "chosen": "getting_spare_card", "rejected": "card_linking"}
+{"text": "I deactivated my card but would like to reactivate it.", "chosen": "card_linking", "rejected": "activate_my_card"}
+{"text": "Is my PIN the same thing as my passcode?", "chosen": "get_physical_card", "rejected": "passcode_forgotten"}
+{"text": "Can I have a card after my first one?", "chosen": "getting_spare_card", "rejected": "card_about_to_expire"}
+{"text": "Causes of top-up cancellation", "chosen": "top_up_reverted", "rejected": "topup_reverted"}
+{"text": "Can you tell me my code to get into the app?", "chosen": "passcode_forgotten", "rejected": "get_physical_card"}
+{"text": "My top-up has not posted.", "chosen": "pending_top_up", "rejected": "top_up_failed"}
+{"text": "What is the process for setting up and account for my child?", "chosen": "age_limit", "rejected": "create_child_account"}
+{"text": "I topped up last night but don't have any funds, why not?", "chosen": "pending_top_up", "rejected": "top_up_failed"}
+{"text": "Tell me why my card payment would be reverted.", "chosen": "reverted_card_payment?", "rejected": "reverting_card_payment"}
+{"text": "I want a card. What is the procedure?", "chosen": "order_physical_card", "rejected": "card_linking"}
+{"text": "How can I Use thereto-top option?", "chosen": "automatic_top_up", "rejected": "topping_up_by_card"}
+{"text": "There are a couple payments with my card shown in the app that i really didn't make myself. What's going on with this, does someone has access to my card?!", "chosen": "card_payment_not_recognised", "rejected": "compromised_card"}
+{"text": "Can my salary be received and transferred to my current currency in my country?", "chosen": "receiving_money", "rejected": "fiat_currency_support"}
+{"text": "Why is there a pending hold on one pound on my statement?", "chosen": "extra_charge_on_statement", "rejected": "pending_top_up"}
+{"text": "There is an ATM withdrawl in the app I don't recognize.", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "I have a new email.", "chosen": "edit_personal_details", "rejected": "verify_my_identity"}
+{"text": "My money transfer hasn't appeared yet.", "chosen": "pending_transfer", "rejected": "balance_not_updated_after_bank_transfer"}
+{"text": "Can cards be delivered? Where?", "chosen": "order_physical_card", "rejected": "card_delivery_estimate"}
+{"text": "Can I freeze my card right now?", "chosen": "compromised_card", "rejected": "freeze_card"}
+{"text": "what is this charge i didnt do it what can i do", "chosen": "direct_debit_payment_not_recognised", "rejected": "top_up_by_bank_transfer_charge"}
+{"text": "The app shows a withdrawal that I did not make or authorize.", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "Can I top-up any amount I wish on any given day?", "chosen": "top_up_limits", "rejected": "top_up_by_card_charge"}
+{"text": "Can you tell me exactly what fees I will expect to see in regards to your cards?", "chosen": "order_physical_card", "rejected": "card_payment_fee_charged"}
+{"text": "What type of card can I use to top up?", "chosen": "supported_cards_and_currencies", "rejected": "topping_up_by_card"}
+{"text": "I can't access my account.", "chosen": "passcode_forgotten", "rejected": "account_access_denied"}
+{"text": "Hi I'm sending some money over to an investment bank I do business and the transaction is being rejected. I'm not sure why as I think I have the right details.", "chosen": "failed_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "do i need to add money before i order a card", "chosen": "order_physical_card", "rejected": "getting_spare_card"}
+{"text": "I exchange my currency quite a bit.  Do I get an exchange price break?", "chosen": "exchange_charge", "rejected": "exchange_rate"}
+{"text": "Where can the cards be delivered?", "chosen": "order_physical_card", "rejected": "card_delivery_estimate"}
+{"text": "I was making a purchase and it was declined and I wanted to know why.", "chosen": "declined_transfer", "rejected": "declined_card_payment"}
+{"text": "A cash withdrawal that I didn't authorize is shown on my account - can you please cancel my card as soon as possible?", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "Can i get money in my home currency at my ATM ?I am on holiday and bit concerned because i do not have any cash with me .Is it possible to withdraw without any additional cost.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "atm_support"}
+{"text": "Could you please explain why I received a message that my transfer is not possible? I've never had any problems making a transfer in the past.", "chosen": "beneficiary_not_allowed", "rejected": "transfer_not_received_by_recipient"}
+{"text": "What can I do to verify my card?", "chosen": "verify_top_up", "rejected": "verify_my_identity"}
+{"text": "i cannot find my card PIN", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "Hi, As suggested by you, i have asked the seller to initiate the refund, it has been a week and i haven't received my money. Please advise.", "chosen": "Refund_not_showing_up", "rejected": "refund_not_showing_up"}
+{"text": "I'm having issues with my card. You guys keep declining it for some reason. I haven't had any issues up until this point. What is going on? I've tried a handful of times with the same, unfortunate, result!", "chosen": "declined_transfer", "rejected": "declined_card_payment"}
+{"text": "I received a returned payment that I made.", "chosen": "reverted_card_payment?", "rejected": "refunded_card_payment"}
+{"text": "My app says that I'm not verified.", "chosen": "unable_to_verify_identity", "rejected": "verify_my_identity"}
+{"text": "Why can't I see my topup in my wallet anymore?", "chosen": "topping_up_by_card", "rejected": "top_up_reverted"}
+{"text": "transaction failed?", "chosen": "transfer_not_received_by_recipient", "rejected": "failed_transfer"}
+{"text": "I accidentally made a payment to a wrong account. What should I do?", "chosen": "cancel_transfer", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "The app doesn't know it's me.", "chosen": "unable_to_verify_identity", "rejected": "passcode_forgotten"}
+{"text": "what is this charge on my account", "chosen": "direct_debit_payment_not_recognised", "rejected": "top_up_by_bank_transfer_charge"}
+{"text": "WHAT IS THE MAIN REASON OF THIS PROBLEM", "chosen": "card_not_working", "rejected": "wrong_exchange_rate_for_cash_withdrawal"}
+{"text": "How can I find out where the funds are flow?", "chosen": "verify_source_of_funds", "rejected": "transfer_timing"}
+{"text": "Who can send me money?", "chosen": "receiving_money", "rejected": "beneficiary_not_allowed"}
+{"text": "I got a message saying I made a withdrawal from the bank machine, but I did not.", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "Isn't my top-up supposed to mean its complete?", "chosen": "pending_top_up", "rejected": "top_up_reverted"}
+{"text": "I still don't have my pin.", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "Why didn't the money I transferred into my account get added to my balance?", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "How do I transfer funds if I am paid in GBP?", "chosen": "receiving_money", "rejected": "fiat_currency_support"}
+{"text": "When will the transaction be done?", "chosen": "transfer_not_received_by_recipient", "rejected": "transfer_timing"}
+{"text": "Help! In the app there is a payment that I don't remember.", "chosen": "card_payment_not_recognised", "rejected": "pending_card_payment"}
+{"text": "Can the card be mailed and used in Europe?", "chosen": "country_support", "rejected": "card_acceptance"}
+{"text": "Is ordering a new card from China available?", "chosen": "card_about_to_expire", "rejected": "card_acceptance"}
+{"text": "What is wrong with my top-up?", "chosen": "pending_top_up", "rejected": "top_up_failed"}
+{"text": "I'm at the ATM right now and it only allowed me to withdraw 10 pounds instead of my requested 30. What's going on? How can I fix this?", "chosen": "wrong_amount_of_cash_received", "rejected": "wrong_exchange_rate_for_cash_withdrawal"}
+{"text": "Help!  The app has an ATM withdrawl that I didn't make.", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "I think the exchange rate was incorrect.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "My wallet isn't showing my top-up, did I do something wrong?", "chosen": "topping_up_by_card", "rejected": "top_up_failed"}
+{"text": "where in the app can i find out about my new pin", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "How can I get a real-life card of my own?", "chosen": "order_physical_card", "rejected": "get_physical_card"}
+{"text": "Send my card as soon as you are able to.", "chosen": "card_delivery_estimate", "rejected": "card_arrival"}
+{"text": "Can I top-up my card using a bank transfer.", "chosen": "transfer_into_account", "rejected": "top_up_by_bank_transfer_charge"}
+{"text": "Can you cancel my purchase?", "chosen": "request_refund", "rejected": "cancel_transfer"}
+{"text": "Are there restrictions on new cards in China?", "chosen": "card_about_to_expire", "rejected": "country_support"}
+{"text": "My top-up hasn't gone through", "chosen": "pending_top_up", "rejected": "top_up_failed"}
+{"text": "I paid with my card so so why was I charged a transaction fee?", "chosen": "card_payment_fee_charged", "rejected": "transaction_charged_twice"}
+{"text": "Are there any discounts in exchanging currencies frequently?", "chosen": "exchange_charge", "rejected": "exchange_rate"}
+{"text": "I am not able to make a purchase because there is an issue with my card", "chosen": "reverted_card_payment?", "rejected": "card_payment_not_recognised"}
+{"text": "I don't recognise a cash withdrawal", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "There is a odd withdrawal on my account.", "chosen": "cash_withdrawal_not_recognised", "rejected": "wrong_amount_of_cash_received"}
+{"text": "Can I electronically transfer funds into my account from my American Express?", "chosen": "supported_cards_and_currencies", "rejected": "american_express"}
+{"text": "Help, the ATM didn't give me all the money I requested", "chosen": "wrong_amount_of_cash_received", "rejected": "declined_cash_withdrawal"}
+{"text": "I just recently got a new beach condo in Bora Bora, and to furnish it I used this account a lot from overseas. It's upsetting, being a long-time customer of yours, that I saw extra fees on my account from my currency transfer. Is this what I should expect from you in the future?", "chosen": "transfer_fee_charged", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "I'm waiting for the ID verification to go through still, so is it too soon to use my account?", "chosen": "why_verify_identity", "rejected": "verify_my_identity"}
+{"text": "Where do I find PIN for my card?", "chosen": "pin_blocked", "rejected": "change_pin"}
+{"text": "My card got stuck in an ATM.", "chosen": "card_swallowed", "rejected": "declined_cash_withdrawal"}
+{"text": "I need this item refunded", "chosen": "request_refund", "rejected": "refund_not_showing_up"}
+{"text": "Is it possible someone has access to my card? I noticed that there are a couple of payments in the app I'm sure I did not make. Can you find out what's going on here?", "chosen": "card_payment_not_recognised", "rejected": "compromised_card"}
+{"text": "If I want to add funds to the account using American Express, how do I do that?", "chosen": "supported_cards_and_currencies", "rejected": "american_express"}
+{"text": "Which foreign currencies can I get transferred into my account?", "chosen": "receiving_money", "rejected": "fiat_currency_support"}
+{"text": "A friend was telling me about her disposable cards. What would I have to do to be able to get that feature?", "chosen": "disposable_card_limits", "rejected": "get_disposable_virtual_card"}
+{"text": "Why has my payment not transferred?", "chosen": "failed_transfer", "rejected": "pending_card_payment"}
+{"text": "My statement has a payment that I do not recall making", "chosen": "card_payment_not_recognised", "rejected": "pending_card_payment"}
+{"text": "How do I make sure I don't run out of money on my card while traveling?", "chosen": "automatic_top_up", "rejected": "atm_support"}
+{"text": "What are the steps for my friend to send me money?", "chosen": "receiving_money", "rejected": "send_money"}
+{"text": "Some idiot stole my card.", "chosen": "lost_or_stolen_card", "rejected": "card_swallowed"}
+{"text": "whats your exchange rate", "chosen": "exchange_charge", "rejected": "exchange_rate"}
+{"text": "There is a pending transaction on my account, what does this mean?", "chosen": "pending_card_payment", "rejected": "pending_transfer"}
+{"text": "I cant find my card.", "chosen": "lost_or_stolen_card", "rejected": "card_not_working"}
+{"text": "My accounts been charged a payment for something I didn't make.", "chosen": "direct_debit_payment_not_recognised", "rejected": "card_payment_fee_charged"}
+{"text": "I want to top up by card, what do you support?", "chosen": "supported_cards_and_currencies", "rejected": "topping_up_by_card"}
+{"text": "How long should I wait for top up go go through ?", "chosen": "pending_top_up", "rejected": "card_delivery_estimate"}
+{"text": "My card is missing!  Help!", "chosen": "lost_or_stolen_card", "rejected": "card_missing"}
+{"text": "I've got a problem - I purchased an item maybe a week or two ago, but to the payment came back to my account! I've already got what I ordered, so why are the payment funds showing up in my account?", "chosen": "reverted_card_payment?", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "What is your exchange rate between UK pounds and Russian rubles for my last transaction", "chosen": "card_payment_wrong_exchange_rate", "rejected": "exchange_rate"}
+{"text": "My automatic top-up was unsuccessful", "chosen": "top_up_reverted", "rejected": "automatic_top_up"}
+{"text": "I can't find the card PIN.", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "I made a transfer and the receiver said an amount was received, but not exactly the same as the right amount. I now have to transfer more to get the remainder to the receiver. Can you alert me about this. What's been happening?", "chosen": "transfer_fee_charged", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I was unable to transfer to another account.", "chosen": "beneficiary_not_allowed", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Please let me know what currency I can use to top up my account?", "chosen": "supported_cards_and_currencies", "rejected": "fiat_currency_support"}
+{"text": "I already got my item but just got my money back", "chosen": "reverted_card_payment?", "rejected": "refund_not_showing_up"}
+{"text": "The app will not let me into my account.", "chosen": "unable_to_verify_identity", "rejected": "verify_my_identity"}
+{"text": "I am confused why there is cash I did not accept in my account", "chosen": "cash_withdrawal_not_recognised", "rejected": "wrong_amount_of_cash_received"}
+{"text": "I was checking the app for my account and I noticed there is an authorized charge on it.  I haven't used my card today, so I know I didn't do it.  I would like the transaction reversed and the money replaced.", "chosen": "direct_debit_payment_not_recognised", "rejected": "refund_not_showing_up"}
+{"text": "What is the code I need to get into the app?", "chosen": "passcode_forgotten", "rejected": "verify_source_of_funds"}
+{"text": "What is this extra fee?", "chosen": "card_payment_fee_charged", "rejected": "extra_charge_on_statement"}
+{"text": "What do I have to do to get my PIN unblocked?", "chosen": "pin_blocked", "rejected": "change_pin"}
+{"text": "How much does it cost to make transfers?", "chosen": "top_up_by_bank_transfer_charge", "rejected": "transfer_fee_charged"}
+{"text": "What currencies do you accept to add money?", "chosen": "supported_cards_and_currencies", "rejected": "fiat_currency_support"}
+{"text": "I can't get my card out of the ATM", "chosen": "card_swallowed", "rejected": "declined_cash_withdrawal"}
+{"text": "What do I do if my payment was reverted?", "chosen": "reverted_card_payment?", "rejected": "reverting_card_payment"}
+{"text": "How can I use my American Express to add money into my account?", "chosen": "supported_cards_and_currencies", "rejected": "american_express"}
+{"text": "I made a transfer and it doesnt' show up in my account.", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I see cash in my app but I did not get it.", "chosen": "cash_withdrawal_not_recognised", "rejected": "wrong_amount_of_cash_received"}
+{"text": "How to receive transfers from my employer when I get paid in GBP?", "chosen": "receiving_money", "rejected": "transfer_into_account"}
+{"text": "Is there a Mastercard ATM nearby?", "chosen": "atm_support", "rejected": "visa_or_mastercard"}
+{"text": "Can I use my account without verifying my identity?", "chosen": "why_verify_identity", "rejected": "unable_to_verify_identity"}
+{"text": "Is my account accessible even though my verification of my identity has not passed yet?", "chosen": "why_verify_identity", "rejected": "unable_to_verify_identity"}
+{"text": "Why do I have to give you all of my identification details?", "chosen": "why_verify_identity", "rejected": "verify_my_identity"}
+{"text": "I tried taking money from the ATM but no money came out, but the transaction is still pending? How is this possible?", "chosen": "pending_cash_withdrawal", "rejected": "declined_cash_withdrawal"}
+{"text": "Please help me get a new card, I reside in the United States.", "chosen": "country_support", "rejected": "card_acceptance"}
+{"text": "Can I get my paycheck through here?", "chosen": "receiving_money", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "How long is the wait for a money transfer to post?", "chosen": "pending_transfer", "rejected": "transfer_timing"}
+{"text": "One of my charges was declined, but the second one went through.  But I notice on my App that one of them has gone through, and the other one is still pending.  Please ensure that only one charge is processed. Thanks", "chosen": "transaction_charged_twice", "rejected": "pending_card_payment"}
+{"text": "I didn't withdraw the amount of cash that is showing up in the app.", "chosen": "cash_withdrawal_not_recognised", "rejected": "wrong_amount_of_cash_received"}
+{"text": "How do I go about ordering a new bank card?", "chosen": "card_about_to_expire", "rejected": "order_physical_card"}
+{"text": "Can you tell me what the disposable cards are used for?", "chosen": "get_disposable_virtual_card", "rejected": "disposable_card_limits"}
+{"text": "I have an issue. I bought something within the past one to two weeks and have received one of the products; however, today the total was returned to my account. What's going on here?", "chosen": "reverted_card_payment?", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "You've incorrectly calculated the exchange rate for my cash withdrawal", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "While abroad I got cash, and a wrong exchange rate was applied.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "Can I top up any amount?", "chosen": "top_up_limits", "rejected": "top_up_by_card_charge"}
+{"text": "What fees are there for adding money using an international card", "chosen": "top_up_by_card_charge", "rejected": "international_card_charge"}
+{"text": "How do I get my card out of the ATM?", "chosen": "card_swallowed", "rejected": "atm_support"}
+{"text": "Your ATM pin can be changed at any VISA or MasterCard ATM with PIN services. Certain countries don't support ATM pin changes.", "chosen": "change_pin", "rejected": "verify_top_up"}
+{"text": "How long do transfers from a UK bank account usually take for you? I just made a transfer and I'm not seeing anything, wondering if it worked", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_timing"}
+{"text": "Does it cost anyting to get my own card?", "chosen": "order_physical_card", "rejected": "card_arrival"}
+{"text": "why wont my american express work to add money", "chosen": "supported_cards_and_currencies", "rejected": "visa_or_mastercard"}
+{"text": "I want to buy cryptocurrency, but your app doesn't let me. Why?", "chosen": "beneficiary_not_allowed", "rejected": "fiat_currency_support"}
+{"text": "A transfer could not be completed.", "chosen": "failed_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "looking back on my transactions from a couple of months ago I have noticed a charge that is fairly large that I'm certain was not completed by me. I know it has been a while but can I please dispute this charge?", "chosen": "direct_debit_payment_not_recognised", "rejected": "transaction_charged_twice"}
+{"text": "Where in the app do I go to make my new card show up?", "chosen": "card_linking", "rejected": "card_arrival"}
+{"text": "Why was my top-up declined?", "chosen": "top_up_reverted", "rejected": "top_up_failed"}
+{"text": "How long does it take for a purchase to go from pending to authorised?", "chosen": "pending_card_payment", "rejected": "pending_top_up"}
+{"text": "Where can I find a Mastercard ATM?", "chosen": "atm_support", "rejected": "visa_or_mastercard"}
+{"text": "The app doesn't recognize me.", "chosen": "unable_to_verify_identity", "rejected": "verify_my_identity"}
+{"text": "How do I reactivate a card I thought I lost?", "chosen": "card_linking", "rejected": "lost_or_stolen_card"}
+{"text": "Hi, I am facing issue with my card payment while shopping online as payment is getting reverted. I am struggling with this issue around two weeks. Please advise.", "chosen": "reverted_card_payment?", "rejected": "reverting_card_payment"}
+{"text": "There is a transaction for $1 and I don't know why it was charged.", "chosen": "extra_charge_on_statement", "rejected": "transaction_charged_twice"}
+{"text": "My card still hasn't arrived after 2 weeks. Is it lost?", "chosen": "card_arrival", "rejected": "lost_or_stolen_card"}
+{"text": "I want to op up my account by using bank transfer. How do I go about it?", "chosen": "transfer_into_account", "rejected": "top_up_by_bank_transfer_charge"}
+{"text": "How do I top up my account with a bank transfer?", "chosen": "transfer_into_account", "rejected": "top_up_by_bank_transfer_charge"}
+{"text": "I got money overseas and the exchange rate was wrong", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "How do i transfer something faster than normal?", "chosen": "transfer_timing", "rejected": "automatic_top_up"}
+{"text": "Is there a local ATM that will provide British pounds, I have no money for my homeward journey and do not feel comfortable waiting until  I arrive in Britain. Will a withdrawal involve extra charges?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "cash_withdrawal_charge"}
+{"text": "why don't you accept american express for adding money to my account", "chosen": "supported_cards_and_currencies", "rejected": "visa_or_mastercard"}
+{"text": "Do i have to verify who I am?", "chosen": "why_verify_identity", "rejected": "verify_my_identity"}
+{"text": "Why did my exchange rate change?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "i tried using a virtual card for a hotel but it didn't work, why not", "chosen": "disposable_card_limits", "rejected": "virtual_card_not_working"}
+{"text": "I was overcharged at an ATM while on vacation. I needed cash so I had to use it, but your charges are outregous and I wish I would have known beforehand.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "cash_withdrawal_charge"}
+{"text": "Do you offer SWIFT transfers?", "chosen": "top_up_by_bank_transfer_charge", "rejected": "swift_transfers"}
+{"text": "The app wouldn't accept my top up.", "chosen": "top_up_reverted", "rejected": "top_up_failed"}
+{"text": "This debit is not my transcation. How do I get my money out back?", "chosen": "direct_debit_payment_not_recognised", "rejected": "cash_withdrawal_not_recognised"}
+{"text": "What reasons would cause my card payment to be cancelled?", "chosen": "reverted_card_payment?", "rejected": "cancelled_card_payment"}
+{"text": "how can the money machine keep my card what do i need to do?", "chosen": "card_swallowed", "rejected": "card_acceptance"}
+{"text": "My password isn't being accepted and I need to reset it.", "chosen": "passcode_forgotten", "rejected": "change_pin"}
+{"text": "Help! I just realised someone has apparently withdrawn money using my card! It's from some odd remote town where I definitely haven't been. Please freeze it immediately!", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "Where can I receive my card?", "chosen": "order_physical_card", "rejected": "card_arrival"}
+{"text": "I have a cash withdrawal that I do not recognise.", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "I transferred money to a receiver within the EU and they received a lesser amount than expected.  Now I will have to send additional money to the receiver in order to make up the difference.  I'm not sure what went wrong, can you please advise?", "chosen": "transfer_fee_charged", "rejected": "wrong_amount_of_cash_received"}
+{"text": "I misplaced my card and I dont know where the last place is where I used the card last. Can you look at my account and tell me the last place I used the card?", "chosen": "lost_or_stolen_card", "rejected": "card_arrival"}
+{"text": "The app declined my top up. What did I do wrong?", "chosen": "top_up_reverted", "rejected": "top_up_failed"}
+{"text": "Are you able to guide me to my card's location?", "chosen": "lost_or_stolen_card", "rejected": "card_arrival"}
+{"text": "My money didnt go through after I transferred.", "chosen": "beneficiary_not_allowed", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Why did I get charged for something I bought online? Even though it was international, I thought it would be covered.", "chosen": "transfer_fee_charged", "rejected": "card_payment_fee_charged"}
+{"text": "The app doesn't believe its me.", "chosen": "unable_to_verify_identity", "rejected": "verify_my_identity"}
+{"text": "How long does it take to activate the card, as it does not look like its working?", "chosen": "activate_my_card", "rejected": "card_not_working"}
+{"text": "Why was my card payment cancelled?", "chosen": "reverted_card_payment?", "rejected": "cancelled_card_payment"}
+{"text": "What is the verification process for my card?", "chosen": "verify_top_up", "rejected": "verify_my_identity"}
+{"text": "My card wants to be topped what do you guys support?", "chosen": "supported_cards_and_currencies", "rejected": "topping_up_by_card"}
+{"text": "My top up hasn't gone through", "chosen": "pending_top_up", "rejected": "top_up_failed"}
+{"text": "Can I make an account for my daughter?", "chosen": "age_limit", "rejected": "create_account_for_another_person"}
+{"text": "Can you explain the various transaction times shown on my statement?", "chosen": "transaction_charged_twice", "rejected": "transfer_timing"}
+{"text": "i know i entered the right info, but my top up isn't in my balance", "chosen": "topping_up_by_card", "rejected": "top_up_failed"}
+{"text": "I requested a refund directly from the seller but I still don't have it. I just want you to send me my money back. I did what you said to do and I still don't have it.", "chosen": "Refund_not_showing_up", "rejected": "request_refund"}
+{"text": "I am still waiting for a the cash I deposited this morning", "chosen": "balance_not_updated_after_cheque_or_cash_deposit", "rejected": "pending_cash_withdrawal"}
+{"text": "I still want to use my account but haven't verified is that OK?", "chosen": "why_verify_identity", "rejected": "verify_my_identity"}
+{"text": "I just got my new card but am not sure how to check its PIN.", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "My purchase from this morning still is pending.", "chosen": "pending_card_payment", "rejected": "pending_transfer"}
+{"text": "Please help in finding my card PIN, thank you!", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "my cash balance less than what I thought", "chosen": "wrong_amount_of_cash_received", "rejected": "balance_not_updated_after_cheque_or_cash_deposit"}
+{"text": "There was a transaction from two weeks ago from a business that I don't know. I'm fairly certain it wasn't me who made it, but is it an option to trace it to confirm?", "chosen": "direct_debit_payment_not_recognised", "rejected": "verify_source_of_funds"}
+{"text": "Is there a money transfer fee?", "chosen": "transfer_fee_charged", "rejected": "top_up_by_bank_transfer_charge"}
+{"text": "I know I have enough funds in my account but my card payment hasn't worked for some reason. What do I do?", "chosen": "declined_card_payment", "rejected": "card_payment_not_recognised"}
+{"text": "What currencies are accepted to add money?", "chosen": "supported_cards_and_currencies", "rejected": "fiat_currency_support"}
+{"text": "I don't think I made this charge on my debit statement.", "chosen": "direct_debit_payment_not_recognised", "rejected": "transaction_charged_twice"}
+{"text": "How much longer until I get my new card?", "chosen": "card_arrival", "rejected": "card_delivery_estimate"}
+{"text": "can google pay be used to make a top-up", "chosen": "apple_pay_or_google_pay", "rejected": "google_pay_or_apple_pay"}
+{"text": "Hello, can you please inform me about international transfers? I am expecting a transfer I made from France two days ago and would like to know when it will arrive.", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_into_account"}
+{"text": "I make payments for my place abroad using this account and since i use it so frequently I was wondering why did the fees increase suddenly rather than decreasing? I would think customers like me should receive incentives for using your service", "chosen": "transfer_fee_charged", "rejected": "card_payment_fee_charged"}
+{"text": "How do I request the PIN?", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "Hey I tried to get some money out earlier but the machine didn't work. Now just saw the transaction still seems in progress! Can you please check what's going there, seems something is broken, I don't want to be charged for money that I haven't actually received!", "chosen": "pending_cash_withdrawal", "rejected": "declined_cash_withdrawal"}
+{"text": "I tried to take money from my card, but it didn't work. Later I saw that the transaction is still in progress. What's goign on?", "chosen": "pending_cash_withdrawal", "rejected": "declined_cash_withdrawal"}
+{"text": "Can I use my account even though the identity verification has not passed yet?", "chosen": "why_verify_identity", "rejected": "verify_my_identity"}
+{"text": "Can I request a physical card?", "chosen": "order_physical_card", "rejected": "get_physical_card"}
+{"text": "My PIN is unlocked, what do I do?", "chosen": "pin_blocked", "rejected": "change_pin"}
+{"text": "I have a service fee that I've never seen before. It showed up after I bought something from an international seller online.", "chosen": "transfer_fee_charged", "rejected": "extra_charge_on_statement"}
+{"text": "I did a money transfer to my account and it is not showing there.", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I bought something online a couple days ago, sent the money immediately online but the seller says it's still not there yet. How long do EU transfers actually take?", "chosen": "pending_transfer", "rejected": "transfer_timing"}
+{"text": "I haven't received my card and am worried it is lost.", "chosen": "card_arrival", "rejected": "lost_or_stolen_card"}
+{"text": "I am travelling and I tried to withdraw cash but didn't get what I was supposed to get.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "wrong_amount_of_cash_received"}
+{"text": "Someone has copied my card. I have my card with me, but someone just made a 500\u00a3 cash withdrawal. Please help now.", "chosen": "cash_withdrawal_not_recognised", "rejected": "card_swallowed"}
+{"text": "I've already sent the money out and still have not received money in my account.", "chosen": "balance_not_updated_after_cheque_or_cash_deposit", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Where can I go to get my PIN unblocked?", "chosen": "pin_blocked", "rejected": "change_pin"}
+{"text": "Please tell me why the purchase I made online returned payment. I really wanted this item and I've been trying for 2 weeks.", "chosen": "reverted_card_payment?", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "How do I locate my PIN now that I have my card?", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "Can friends transfer money to each other?", "chosen": "receiving_money", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "I believe my card has been compromised because of a strange withdrawal", "chosen": "cash_withdrawal_not_recognised", "rejected": "compromised_card"}
+{"text": "Is there a charge for transfers?", "chosen": "top_up_by_bank_transfer_charge", "rejected": "transfer_fee_charged"}
+{"text": "My Identity verification hasn't passed yet is it possible to use my account?", "chosen": "why_verify_identity", "rejected": "verify_my_identity"}
+{"text": "I tempted to get some money out of the machine earlier and it did not work.Looking now, the transaction actually shows to still be in progress. I would certainly appreciate someone look into this and let me know what's going on. I definitely do not want to be charged for money I never received.", "chosen": "pending_cash_withdrawal", "rejected": "declined_cash_withdrawal"}
+{"text": "I can still see money in my account after making a payment", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "card_payment_not_recognised"}
+{"text": "I only made one transaction at this place, but it's appearing multiple times.", "chosen": "transaction_charged_twice", "rejected": "duplicate_transaction"}
+{"text": "There's a payment showing in the app today even though I have not used my card at all. I want a refund.", "chosen": "direct_debit_payment_not_recognised", "rejected": "refund_not_showing_up"}
+{"text": "Under what condition will my payment revert?", "chosen": "reverted_card_payment?", "rejected": "reverting_card_payment"}
+{"text": "Why doesn't my disposable virtual card work?", "chosen": "virtual_card_not_working", "rejected": "disposable_card_limits"}
+{"text": "How long does it take to make an urgent transfer from China?", "chosen": "transfer_timing", "rejected": "urgent_transfer_delay"}
+{"text": "is there a fee for swift transfer", "chosen": "top_up_by_bank_transfer_charge", "rejected": "swift_transfer_charge"}
+{"text": "Can I transfer my paycheck to the account?", "chosen": "receiving_money", "rejected": "transfer_into_account"}
+{"text": "What should I do to get transactions off of my account if I didn't make them?  My card must have been compromised and I need to freeze it asap!", "chosen": "card_payment_not_recognised", "rejected": "compromised_card"}
+{"text": "I just got an error message saying my transfer is not possible? Why is that? I've transferred money before and it worked without problem", "chosen": "beneficiary_not_allowed", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I would like to re-activate my card, it was previously reported  lost but I found it this morning.", "chosen": "card_linking", "rejected": "activate_my_card"}
+{"text": "I want to revert a transaction I did", "chosen": "cancel_transfer", "rejected": "reverting_transaction"}
+{"text": "How long will it take to verify my account?", "chosen": "unable_to_verify_identity", "rejected": "verify_my_identity"}
+{"text": "My ID verification hasn't gone through yet, but can I use my account anyway?", "chosen": "why_verify_identity", "rejected": "verify_my_identity"}
+{"text": "What's with not verifying my Id?", "chosen": "unable_to_verify_identity", "rejected": "why_verify_identity"}
+{"text": "My wallet got stolen a couple hours ago and now I've seen there already is a withdrawal. Help this is absolutely urgent I don't want to loose more money", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "Can third party fees affect a transfer?", "chosen": "top_up_by_bank_transfer_charge", "rejected": "transfer_fee_charged"}
+{"text": "I tried to access money earlier but the machine seems not to be working. After looking, the transaction actually shows to still being process. Can you find out what is going on here? I don't want to be charged for some money I never got.", "chosen": "pending_cash_withdrawal", "rejected": "declined_cash_withdrawal"}
+{"text": "Dude I put money in the ATM last week but it ain't there! I need the money now figure this out!", "chosen": "balance_not_updated_after_cheque_or_cash_deposit", "rejected": "declined_cash_withdrawal"}
+{"text": "What us the fee to transfer money from my bank?", "chosen": "top_up_by_bank_transfer_charge", "rejected": "transfer_fee_charged"}
+{"text": "Could you please check one of my transfer which i made few hours ago from my UK bank account, as its not showing yet.", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Are there restrictions for my disposable card since it does not seem to be working?", "chosen": "virtual_card_not_working", "rejected": "disposable_card_limits"}
+{"text": "I couldn't transfer to an account.", "chosen": "beneficiary_not_allowed", "rejected": "transfer_not_received_by_recipient"}
+{"text": "What do I do when a charge has been made that I did not make?", "chosen": "cash_withdrawal_not_recognised", "rejected": "transaction_charged_twice"}
+{"text": "I saw money was taken out of my account by a seller a while back. I do not recognize the seller, but I'm pretty certain I didn't make that payment. Can you track who the seller is?", "chosen": "direct_debit_payment_not_recognised", "rejected": "verify_source_of_funds"}
+{"text": "Why cant I transfer to my account?", "chosen": "beneficiary_not_allowed", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I don't know if this is an issue with the ATM or my account, but I just tried withdrawing 30 pounds from the ATM I'm at now and it only gave me 10. Is this a glitch or what exactly is going on?", "chosen": "wrong_amount_of_cash_received", "rejected": "declined_cash_withdrawal"}
+{"text": "I had a seller reach out to me saying my money didn't come through to them, but I'm sure it was removed from my account. Can you figure out what the deal is here?", "chosen": "reverted_card_payment?", "rejected": "transfer_not_received_by_recipient"}
+{"text": "How can I the person see my money transaction?", "chosen": "transfer_not_received_by_recipient", "rejected": "Refund_not_showing_up"}
+{"text": "How long does it take for my top up to clear?", "chosen": "pending_top_up", "rejected": "top_up_timing"}
+{"text": "What is the maximum number of transactions I can make with one card?", "chosen": "disposable_card_limits", "rejected": "top_up_limits"}
+{"text": "When will my transfer go through?", "chosen": "pending_transfer", "rejected": "transfer_timing"}
+{"text": "Can you check the exchange rate on a cash transaction I did overseas", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "exchange_rate"}
+{"text": "Where do I go to unblock my PIN?", "chosen": "pin_blocked", "rejected": "change_pin"}
+{"text": "Can you send me the actual card?", "chosen": "order_physical_card", "rejected": "card_arrival"}
+{"text": "I tried using a foreign currency at an ATM, but the ATM provided me an incorrect rate. Why is that?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "I didn't get the money I transferred", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "phone is at a hotel, can i still use app", "chosen": "lost_or_stolen_phone", "rejected": "app_is_available_in_hotel"}
+{"text": "What options do I have when topping up a US card?", "chosen": "top_up_by_card_charge", "rejected": "supported_cards_and_currencies"}
+{"text": "please help my transfer go through", "chosen": "failed_transfer", "rejected": "transfer_into_account"}
+{"text": "Am I able to use my American Express to add money to my account balance?", "chosen": "supported_cards_and_currencies", "rejected": "visa_or_mastercard"}
+{"text": "I want to do a bank transfer to this bank, from an account at another bank.", "chosen": "transfer_into_account", "rejected": "bank_transfer"}
+{"text": "I tried to use my debit card, but the payment did not work.", "chosen": "reverted_card_payment?", "rejected": "card_payment_not_recognised"}
+{"text": "Will you send me a new card in China?", "chosen": "card_about_to_expire", "rejected": "card_arrival"}
+{"text": "what are the exchange rates for getting cash", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "exchange_rate"}
+{"text": "I don't think the charges made when I had currency exchanged are right.", "chosen": "card_payment_wrong_exchange_rate", "rejected": "card_payment_fee_charged"}
+{"text": "I stupidly initiated a rent payment from the wrong account yesterday. It can't be paid from that account, but it really needs to get paid on time. Am I able to move the payment to the right account?", "chosen": "cancel_transfer", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "I have an unknown charge.", "chosen": "direct_debit_payment_not_recognised", "rejected": "card_payment_fee_charged"}
+{"text": "Can you check if my money has reached my account since it is not showing up yet?", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "Refund_not_showing_up"}
+{"text": "I received a message from a seller stating they hadn't received my money even though it definitely came out of my account. The money has now been deposited back into my account. Please get this resolved as soon as possible.", "chosen": "reverted_card_payment?", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Where is the closest Mastercard ATM?", "chosen": "atm_support", "rejected": "mastercard_atm_nearby"}
+{"text": "My transfer is pending too long.", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "pending_transfer"}
+{"text": "How do I reset my PIN?", "chosen": "pin_blocked", "rejected": "change_pin"}
+{"text": "The ATM I'm standing in front of only gave me 10 pounds rather than the 30 pounds I wanted. The app shows I took out 30 pounds also. What do I need to do to fix this?", "chosen": "wrong_amount_of_cash_received", "rejected": "wrong_exchange_rate_for_cash_withdrawal"}
+{"text": "I am waiting patiently for a week now for the seller to get back to me and there has been no response, could you please help me further with getting my money back.  Thank you.", "chosen": "Refund_not_showing_up", "rejected": "refund_not_showing_up"}
+{"text": "When will the $1 transaction be credited to me?", "chosen": "extra_charge_on_statement", "rejected": "pending_top_up"}
+{"text": "I did a bank transfer to top up, but the money is not available.", "chosen": "top_up_failed", "rejected": "balance_not_updated_after_bank_transfer"}
+{"text": "I did not do this payment", "chosen": "card_payment_not_recognised", "rejected": "pending_card_payment"}
+{"text": "Do you accept checks?", "chosen": "top_up_by_cash_or_cheque", "rejected": "check_support"}
+{"text": "I had a dollar charged to my account that's still pending and wanted to know what the charge is for?", "chosen": "extra_charge_on_statement", "rejected": "transaction_charged_twice"}
+{"text": "How long will the $1 charge show as pending?", "chosen": "extra_charge_on_statement", "rejected": "pending_card_payment"}
+{"text": "I wanna revert a transaction i did this morning.", "chosen": "cancel_transfer", "rejected": "reverting_transaction"}
+{"text": "I just went through a old statement and noticed that a very large payment went through and i did not make it. It was from a few months ago, can I still dispute the payment?", "chosen": "direct_debit_payment_not_recognised", "rejected": "refunded_card_payment"}
+{"text": "Can you freeze my account?  I just saw there are transactions on my account that I don't recognize.  How can I fix this?", "chosen": "card_payment_not_recognised", "rejected": "terminate_account"}
+{"text": "I swear that there are 2 payments on the app that I didn't make.  Could my card me stolen?  Please advise what I should do.", "chosen": "card_payment_not_recognised", "rejected": "compromised_card"}
+{"text": "Please help me.  My card is missing.", "chosen": "lost_or_stolen_card", "rejected": "card_not_working"}
+{"text": "I just realized I made the wrong transaction yesterday. Would  you please make it correct?I need it by tomorrow Please.", "chosen": "cancel_transfer", "rejected": "refund_not_showing_up"}
+{"text": "When adding money, what are the currencies you take?", "chosen": "supported_cards_and_currencies", "rejected": "fiat_currency_support"}
+{"text": "There is payment showing that I didn't do.", "chosen": "card_payment_not_recognised", "rejected": "pending_card_payment"}
+{"text": "why was i chargged", "chosen": "transfer_fee_charged", "rejected": "card_payment_fee_charged"}
+{"text": "What does a pending transaction mean?", "chosen": "pending_card_payment", "rejected": "pending_transfer"}
+{"text": "I have an unknown debit charge in my statement, why?", "chosen": "direct_debit_payment_not_recognised", "rejected": "card_payment_fee_charged"}
+{"text": "the transfer to an account wasn't allowed is there any other way for me to do it", "chosen": "beneficiary_not_allowed", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I was overcharged a pound.", "chosen": "extra_charge_on_statement", "rejected": "card_payment_fee_charged"}
+{"text": "Hae there, I have a transaction that is in progress despite the fact that the ATM was not working, what do I do to avoid being charged?", "chosen": "pending_cash_withdrawal", "rejected": "declined_cash_withdrawal"}
+{"text": "Where are cards delivered to?", "chosen": "order_physical_card", "rejected": "card_delivery_estimate"}
+{"text": "On my last transaction it seem that my top-up was not successful.", "chosen": "top_up_reverted", "rejected": "top_up_failed"}
+{"text": "How come I'm not allowed to transfer funds right now? I just keep getting an error message.", "chosen": "beneficiary_not_allowed", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Someone must have found my card details as I don't recognize these transactions.", "chosen": "compromised_card", "rejected": "card_swallowed"}
+{"text": "How can my friend pay me?", "chosen": "receiving_money", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "My non-physical card will not work", "chosen": "virtual_card_not_working", "rejected": "card_not_working"}
+{"text": "I want to return an item.", "chosen": "request_refund", "rejected": "return_item"}
+{"text": "There is a duplicate payment on my card. Why?", "chosen": "transaction_charged_twice", "rejected": "card_payment_fee_charged"}
+{"text": "My card has not been delivered yet and its been a week since I ordered it, please help", "chosen": "card_arrival", "rejected": "card_delivery_estimate"}
+{"text": "I tried withdrawing money in another country and the exchange rate was wrong.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "I have been waiting for my transfer, shouldn't it be here already?", "chosen": "transfer_timing", "rejected": "balance_not_updated_after_bank_transfer"}
+{"text": "Why hasn't my top-up been completed?", "chosen": "pending_top_up", "rejected": "top_up_failed"}
+{"text": "How long will a transfer be pending for?", "chosen": "pending_transfer", "rejected": "transfer_timing"}
+{"text": "Is there anywhere my card will not be accepted?", "chosen": "card_acceptance", "rejected": "card_not_working"}
+{"text": "Why is the exchange rate different than expected on my transaction?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "Are there any express fees if i want my new card faster?", "chosen": "card_about_to_expire", "rejected": "card_delivery_estimate"}
+{"text": "Why didn;t my payment work", "chosen": "declined_card_payment", "rejected": "card_payment_not_recognised"}
+{"text": "I have made several unsuccessful attempts to make a transfer.  I'm getting frustrated at getting error messages and it not going through.", "chosen": "beneficiary_not_allowed", "rejected": "failed_transfer"}
+{"text": "Can I get money in my home currency at some ATM? I'm on holiday and am a bit concerned because I don't have any cash with me, it is possible to withdraw here already without any additional cost?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "atm_support"}
+{"text": "The card payment I made didn't work.", "chosen": "declined_card_payment", "rejected": "card_payment_not_recognised"}
+{"text": "Where is the PIN number found?", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "How long until my new card gets here?", "chosen": "card_arrival", "rejected": "card_delivery_estimate"}
+{"text": "how to track the card you sent", "chosen": "card_arrival", "rejected": "card_delivery_estimate"}
+{"text": "I have tried transferring money numerous times.  All I keep getting is an error message.  Can you tell me what is going on and how this van be fixed?", "chosen": "beneficiary_not_allowed", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I bought something and received it, but the payment went back to my account. Is the seller okay?", "chosen": "reverted_card_payment?", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "When I got cash, I'm pretty sure there was a glitch that overcharged me.", "chosen": "cash_withdrawal_charge", "rejected": "wrong_amount_of_cash_received"}
+{"text": "What is the top up code for?", "chosen": "verify_top_up", "rejected": "topping_up_by_card"}
+{"text": "What do I do if my disposable virtual card doesn't work?", "chosen": "virtual_card_not_working", "rejected": "disposable_card_limits"}
+{"text": "I just checked and my payment was cancelled, why?", "chosen": "reverted_card_payment?", "rejected": "cancelled_card_payment"}
+{"text": "What do I need to do in order to get a new card?", "chosen": "order_physical_card", "rejected": "card_linking"}
+{"text": "Will declined funds I tried to withdraw be returned to me?", "chosen": "wrong_amount_of_cash_received", "rejected": "declined_cash_withdrawal"}
+{"text": "What types of currencies do you accept?", "chosen": "supported_cards_and_currencies", "rejected": "fiat_currency_support"}
+{"text": "What are my payment options?", "chosen": "supported_cards_and_currencies", "rejected": "payment_options"}
+{"text": "Someone has stolen my card. Even though I have my card with me, someone just made a 500\u00a3 cash withdrawal. Please help as soon as possible.", "chosen": "cash_withdrawal_not_recognised", "rejected": "card_swallowed"}
+{"text": "Is there a way I can get my ATM card back from the machine?", "chosen": "card_swallowed", "rejected": "card_arrival"}
+{"text": "My transaction went through but I was charged a fee. Why?", "chosen": "transfer_fee_charged", "rejected": "transaction_charged_twice"}
+{"text": "My salary is deposited in GBP. Do I need to choose the currency?", "chosen": "receiving_money", "rejected": "fiat_currency_support"}
+{"text": "My account is devoid of funds. Am I permitted to submit additional money via bank transfer?", "chosen": "transfer_into_account", "rejected": "bank_transfer_charge"}
+{"text": "What's the card you sent me's tracking number?", "chosen": "card_arrival", "rejected": "card_delivery_estimate"}
+{"text": "Could I get tracking on the card?", "chosen": "card_arrival", "rejected": "card_delivery_estimate"}
+{"text": "Why can't I complete the transfer?", "chosen": "failed_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I am trying to exchange crypto and it's not working. Tell me how to fix this.", "chosen": "beneficiary_not_allowed", "rejected": "card_payment_not_recognised"}
+{"text": "I was attempting to purchase a golf club off eBay yesterday, but my credit card was declined. I tried multiple times, and again this morning. Can you check into my card please?", "chosen": "declined_transfer", "rejected": "declined_card_payment"}
+{"text": "Can I get paid in another currency?", "chosen": "receiving_money", "rejected": "fiat_currency_support"}
+{"text": "Hi, I'm in progress of purchasing a flat and am trying to make to make a payment.  An error is appearing, and I need assistance.", "chosen": "failed_transfer", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "What are the places that you deliver cards to?", "chosen": "order_physical_card", "rejected": "card_delivery_estimate"}
+{"text": "So much time has gone by, the pending status shouldn't still be there shouldn't it?", "chosen": "pending_cash_withdrawal", "rejected": "pending_card_payment"}
+{"text": "Where are the cards transported to?", "chosen": "order_physical_card", "rejected": "card_arrival"}
+{"text": "There are funds in my app that I did not receive.", "chosen": "cash_withdrawal_not_recognised", "rejected": "refunded_card_payment"}
+{"text": "The rate of exchange isn't right for my cash withdrawal.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "I was spending cash with my card and got a fee.", "chosen": "card_payment_fee_charged", "rejected": "cash_withdrawal_charge"}
+{"text": "How can i check if my card is working?", "chosen": "card_not_working", "rejected": "card_linking"}
+{"text": "People are using my debit card - help!", "chosen": "direct_debit_payment_not_recognised", "rejected": "card_acceptance"}
+{"text": "I think my card payment has been reverted", "chosen": "reverted_card_payment?", "rejected": "reverting_card_payment?"}
+{"text": "I purchased something about one to two weeks ago but for some reason the payment was returned to my account today even though I've already received one of the items. Can you tell me what's going on?", "chosen": "reverted_card_payment?", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "How much does each transfer cost?", "chosen": "top_up_by_bank_transfer_charge", "rejected": "transfer_fee_charged"}
+{"text": "How do disposable cards work?", "chosen": "get_disposable_virtual_card", "rejected": "disposable_card_limits"}
+{"text": "Some cash has been withdrawn but I didn't do it.", "chosen": "cash_withdrawal_not_recognised", "rejected": "wrong_amount_of_cash_received"}
+{"text": "Can I have a refund for one of your products?", "chosen": "request_refund", "rejected": "refund_not_showing_up"}
+{"text": "$1 charge in transaction.", "chosen": "extra_charge_on_statement", "rejected": "transaction_charged_twice"}
+{"text": "What do you use disposable cards on?", "chosen": "get_disposable_virtual_card", "rejected": "disposable_card_limits"}
+{"text": "The ATM didn't give me the amount I asked for", "chosen": "wrong_amount_of_cash_received", "rejected": "declined_cash_withdrawal"}
+{"text": "How can I get a virtual card for a one-time transaction?", "chosen": "get_disposable_virtual_card", "rejected": "getting_virtual_card"}
+{"text": "I used an ATM in a foreign currency but the rate applied is wrong!", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "I would like to pay by cheque.", "chosen": "top_up_by_cash_or_cheque", "rejected": "cheque_or_cash_deposit"}
+{"text": "When I got cash, my exchange rate was wrong.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "Hello. My credit keeps being declined, last night and again today, as I try to buy something. What is the status of my card?", "chosen": "declined_transfer", "rejected": "declined_card_payment"}
+{"text": "Someone stole my card!", "chosen": "lost_or_stolen_card", "rejected": "card_swallowed"}
+{"text": "Can I Transfer from SWIFT?", "chosen": "top_up_by_bank_transfer_charge", "rejected": "transfer_into_account"}
+{"text": "I can't find my code", "chosen": "passcode_forgotten", "rejected": "get_physical_card"}
+{"text": "I keep checking my statements but nothing shows up! I requested a refund a long time ago but seems it's not reaching my account for some reason. Can you please help me get the money back from the seller for me", "chosen": "Refund_not_showing_up", "rejected": "refund_not_showing_up"}
+{"text": "I normally have no issues making transfers, so why am I suddenly being told it is not possible?", "chosen": "beneficiary_not_allowed", "rejected": "transfer_not_received_by_recipient"}
+{"text": "The ATM is messed up. It gave me less than I wanted.", "chosen": "wrong_amount_of_cash_received", "rejected": "declined_cash_withdrawal"}
+{"text": "Is it possible to get a new card in China?", "chosen": "card_about_to_expire", "rejected": "card_acceptance"}
+{"text": "Can my password be reset if I do not have it?", "chosen": "passcode_forgotten", "rejected": "forgot_password"}
+{"text": "im so mad right now. theres several charges that I think my x boyfriend made on my card. the companys on the website wouldn't refund me my money, they told me to contact my bank. DO something please.", "chosen": "direct_debit_payment_not_recognised", "rejected": "refunded_card_payment"}
+{"text": "Hi, I am on vacation in Spain and someone stole my bag with my phone and wallet with cards and everything. Can you block it ASAP and then I want to order a new one also ASAP.", "chosen": "lost_or_stolen_card", "rejected": "lost_or_stolen_phone"}
+{"text": "I cannot find my credit card.", "chosen": "lost_or_stolen_card", "rejected": "card_not_working"}
+{"text": "My card failed to work when I was shopping in a store", "chosen": "declined_card_payment", "rejected": "card_not_working"}
+{"text": "What do I owe for a new card?", "chosen": "order_physical_card", "rejected": "card_payment_fee_charged"}
+{"text": "I've been waiting since Friday, where is my money?", "chosen": "transfer_not_received_by_recipient", "rejected": "pending_transfer"}
+{"text": "I would like to reactivate a card and wondered if that could be done?", "chosen": "card_linking", "rejected": "activate_my_card"}
+{"text": "Hey, I'm buying a flat and I need my mortgage to go though. However, every time I check I get an error message. Is there any way you can help me with this transfer.", "chosen": "failed_transfer", "rejected": "bank_transfer_error"}
+{"text": "I used my card to top up, but now I don't see the money in my account.", "chosen": "topping_up_by_card", "rejected": "top_up_failed"}
+{"text": "What are the ways for others to transfer me money?", "chosen": "receiving_money", "rejected": "transfer_into_account"}
+{"text": "Why can't I see my funds after I topped up?", "chosen": "pending_top_up", "rejected": "top_up_failed"}
+{"text": "Can you show me how to top up with Google play?", "chosen": "apple_pay_or_google_pay", "rejected": "google_play_or_apple_pay"}
+{"text": "I'd like to open an account for my kids can I do that?", "chosen": "age_limit", "rejected": "get_disposable_virtual_card"}
+{"text": "When I exchanged currencies the value of my money changed.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "I have made a withdraw from an ATM this last holiday, why is there such a high charge from this transaction?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "cash_withdrawal_charge"}
+{"text": "I want to get an item refunded", "chosen": "request_refund", "rejected": "refund_not_showing_up"}
+{"text": "Can I receive money in a different countries money?", "chosen": "receiving_money", "rejected": "country_support"}
+{"text": "When will the money from my bank transfer be available?", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_timing"}
+{"text": "Why is my transfer not showing", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Where can cards be delivered?", "chosen": "order_physical_card", "rejected": "card_delivery_estimate"}
+{"text": "Why did I not get my cash back after I withdrew?", "chosen": "wrong_amount_of_cash_received", "rejected": "wrong_exchange_rate_for_cash_withdrawal"}
+{"text": "Is a physical charge extra", "chosen": "order_physical_card", "rejected": "top_up_by_card_charge"}
+{"text": "My card is being declined for a purchase. I bought items before and the card worked. Do you know what the problem is?", "chosen": "reverted_card_payment?", "rejected": "declined_card_payment"}
+{"text": "What is the time frame that it usually takes for a transfer to come through? I have a friend needing it immediately but it has yet to come through.", "chosen": "transfer_not_received_by_recipient", "rejected": "transfer_timing"}
+{"text": "Can you explain the disposable cards to me?", "chosen": "get_disposable_virtual_card", "rejected": "disposable_card_limits"}
+{"text": "Is my PIN sent separably?", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "I noticed my card was used in a small town that I have never been to. Can you stop the card from being used more?", "chosen": "compromised_card", "rejected": "card_not_working"}
+{"text": "I have been doing some online shopping, but when checking out, it keeps getting declined. I tried a few times and it wouldn't work. What could be wrong?", "chosen": "declined_transfer", "rejected": "declined_card_payment"}
+{"text": "Is payment required to get a card of my own?", "chosen": "order_physical_card", "rejected": "beneficiary_not_allowed"}
+{"text": "My identity hasn't been verified.  Can I use my account?", "chosen": "why_verify_identity", "rejected": "verify_my_identity"}
+{"text": "What are the steps for  making a transfer for topping up?", "chosen": "transfer_into_account", "rejected": "topping_up_by_card"}
+{"text": "Can I use my account although the identity verification has not been accepted yet?", "chosen": "why_verify_identity", "rejected": "unable_to_verify_identity"}
+{"text": "Is it simple to transfer money using my credit card?", "chosen": "topping_up_by_card", "rejected": "automatic_top_up"}
+{"text": "Can I directly transfer my salary onto here?", "chosen": "receiving_money", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "Can I use my new card?", "chosen": "activate_my_card", "rejected": "card_arrival"}
+{"text": "There is a cash withdrawl I don't remember.", "chosen": "cash_withdrawal_not_recognised", "rejected": "pending_cash_withdrawal"}
+{"text": "I've tried completing a very standard transfer and have already attempted it 5 times. What's going on here? Is there a problem with your system?", "chosen": "failed_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Someone else used my card to withdraw cash from an ATM", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "How long do bank transfers usually take?", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_timing"}
+{"text": "I need my card frozen cause it was used without my consent to take money out. It was in an odd place.", "chosen": "cash_withdrawal_not_recognised", "rejected": "card_swallowed"}
+{"text": "I could not get the ATM to work", "chosen": "declined_cash_withdrawal", "rejected": "atm_support"}
+{"text": "My top-up for Google Pay isn't working", "chosen": "apple_pay_or_google_pay", "rejected": "google_pay_or_apple_pay"}
+{"text": "Can I make a withdraw in my home currency at an ATM? I'm on vacation and don't have cash with me. This is cause for a bit of concern. Is it possible to withdraw here without additional fees?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "cash_withdrawal_not_recognised"}
+{"text": "There must be an issue, why has my card been cancelled?", "chosen": "reverted_card_payment?", "rejected": "card_about_to_expire"}
+{"text": "How do I get started when I get my card?", "chosen": "get_physical_card", "rejected": "card_arrival"}
+{"text": "I am concerned about the security in my account and would like to make a dispute.", "chosen": "direct_debit_payment_not_recognised", "rejected": "verify_my_identity"}
+{"text": "There is  a charge I don't recognize.", "chosen": "card_payment_not_recognised", "rejected": "extra_charge_on_statement"}
+{"text": "The app doesn't believe that I am me", "chosen": "unable_to_verify_identity", "rejected": "verify_my_identity"}
+{"text": "I used my card to top-up but the money is gone!", "chosen": "topping_up_by_card", "rejected": "top_up_failed"}
+{"text": "I contacted a seller about a refund last week but he still hasn't returned my money. I am frustrated and need these funds. Please help me get my money back.", "chosen": "Refund_not_showing_up", "rejected": "request_refund"}
+{"text": "Was there a number to track that I could get?", "chosen": "card_arrival", "rejected": "card_delivery_estimate"}
+{"text": "Why is my top-up still outstanding?", "chosen": "pending_top_up", "rejected": "top_up_reverted"}
+{"text": "I wanted to know what discounts were offered for current exchanges as it is something that occurs frequently.", "chosen": "exchange_charge", "rejected": "exchange_rate"}
+{"text": "With what currencies can I add money?", "chosen": "supported_cards_and_currencies", "rejected": "fiat_currency_support"}
+{"text": "Help please!  My rent payment is coming out tomorrow and I made a payment mistake yesterday! Can you put in in the correct account?", "chosen": "cancel_transfer", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "How can I put more money into my account?", "chosen": "top_up_by_cash_or_cheque", "rejected": "top_up_by_card_charge"}
+{"text": "Why would a merchant revert my payment?", "chosen": "reverted_card_payment?", "rejected": "reverting_card_payment"}
+{"text": "Does it matter which card I use", "chosen": "visa_or_mastercard", "rejected": "card_acceptance"}
+{"text": "My transfer to another account was not allowed. Why is that?", "chosen": "beneficiary_not_allowed", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Are there any fees if I want to add money using an international card?", "chosen": "top_up_by_card_charge", "rejected": "international_card_charge"}
+{"text": "How long does a transfer take?", "chosen": "pending_transfer", "rejected": "transfer_timing"}
+{"text": "I topped-up my account, but I don't think it went through.", "chosen": "pending_top_up", "rejected": "top_up_failed"}
+{"text": "can i add funds  with a card from the united states", "chosen": "supported_cards_and_currencies", "rejected": "visa_or_mastercard"}
+{"text": "Where should I look for my PIN number at?", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "I'm still waiting on my identity verification.", "chosen": "unable_to_verify_identity", "rejected": "why_verify_identity"}
+{"text": "Is it on purpose that my payment has been returned to my account?", "chosen": "reverted_card_payment?", "rejected": "refunded_card_payment"}
+{"text": "help me with my transfer", "chosen": "failed_transfer", "rejected": "transfer_into_account"}
+{"text": "Please explain why the funds I added were returned to my account.", "chosen": "top_up_reverted", "rejected": "refunded"}
+{"text": "Tell me why my balance did not change when I tranferred cash.", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "balance_not_updated_after_cheque_or_cash_deposit"}
+{"text": "Where is a Mastercard ATM?", "chosen": "atm_support", "rejected": "visa_or_mastercard"}
+{"text": "My statement indicates I made a payment to an unfamiliar merchant.", "chosen": "card_payment_not_recognised", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "The ATM didn't give me what I asked for but my balance says it did", "chosen": "wrong_amount_of_cash_received", "rejected": "balance_not_updated_after_cheque_or_cash_deposit"}
+{"text": "What is this withdrawal as I do not remember making it.", "chosen": "cash_withdrawal_not_recognised", "rejected": "pending_cash_withdrawal"}
+{"text": "I no longer want this can i cancel my purchase?", "chosen": "request_refund", "rejected": "cancel_transfer"}
+{"text": "I sent a payment to the wrong account number - can that transaction be reversed? I am worried about accidentally giving my money away.", "chosen": "cancel_transfer", "rejected": "reverting_card_payment"}
+{"text": "The app is telling me that I am not me.", "chosen": "unable_to_verify_identity", "rejected": "passcode_forgotten"}
+{"text": "Can the exchange rate change while I am in the process of making a withdrawal?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "My daughter needs an acount.", "chosen": "age_limit", "rejected": "create_new_account"}
+{"text": "There is a transaction showing in my app that I did not make as I have not used that card all day.  Please reimburse this amount to my account.", "chosen": "direct_debit_payment_not_recognised", "rejected": "refund_not_showing_up"}
+{"text": "I haven't used my card all day but there is a payment showing in the app. Please cancel it!", "chosen": "direct_debit_payment_not_recognised", "rejected": "cancel_transfer"}
+{"text": "I want a real card", "chosen": "order_physical_card", "rejected": "get_physical_card"}
+{"text": "Where do you deliver cards by mail?", "chosen": "order_physical_card", "rejected": "card_delivery_estimate"}
+{"text": "I only own one other credit card from the USA. Will it be accepted?", "chosen": "supported_cards_and_currencies", "rejected": "visa_or_mastercard"}
+{"text": "I bought something on line a and the seller hasn't received the money I sent could you please tell me how long an EU transfer takes?", "chosen": "pending_transfer", "rejected": "transfer_timing"}
+{"text": "I've got a weird problem: I purchased something a week or maybe it was two weeks ago, and the funds have come back into my account! Can you explain this?", "chosen": "reverted_card_payment?", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "I want to cancel a purchase", "chosen": "request_refund", "rejected": "cancel_transfer"}
+{"text": "How can I top up my account and which currency can I use?", "chosen": "supported_cards_and_currencies", "rejected": "top_up_by_card"}
+{"text": "|I moved out of my old house two weeks ago and cancelled my direct debit to my old landlord, this direct debit was working fine.  Now I've moved in to a new place and set up a transfer to a new landlord but it's not reached her yet, can you check it please?", "chosen": "transfer_not_received_by_recipient", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "Why was my account assessed a fee?", "chosen": "extra_charge_on_statement", "rejected": "transfer_fee_charged"}
+{"text": "What US credit cards do you accept?", "chosen": "supported_cards_and_currencies", "rejected": "visa_or_mastercard"}
+{"text": "The cash I got at the ATM is still in my account.", "chosen": "pending_cash_withdrawal", "rejected": "cash_withdrawal_not_recognised"}
+{"text": "It looks like my card payment might have been reverted.", "chosen": "reverted_card_payment?", "rejected": "reverting_card_payment?"}
+{"text": "What is the payment in my account that I did not do?", "chosen": "card_payment_not_recognised", "rejected": "pending_card_payment"}
+{"text": "what is the fee for a transfer into my account", "chosen": "top_up_by_bank_transfer_charge", "rejected": "transfer_fee_charged"}
+{"text": "I've been trying to make a transfer and it hasn't gone through. Now I am receiving an error message.  What is the problem?", "chosen": "beneficiary_not_allowed", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Yesterday, I made an incorrect payment to the wrong account for my rent payment. I need this addressed as soon as possible and the funds transferred to the correct account by no later than tomorrow.", "chosen": "cancel_transfer", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "So what items  actually come  with  extra  fees", "chosen": "card_payment_fee_charged", "rejected": "extra_charge_on_statement"}
+{"text": "My cash transaction isn't showing on my account", "chosen": "transfer_not_received_by_recipient", "rejected": "wrong_exchange_rate_for_cash_withdrawal"}
+{"text": "why hasn't my top up gone through yet", "chosen": "pending_top_up", "rejected": "top_up_failed"}
+{"text": "I completed a transfer that isn't showing up on my account.", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Can I revive a physical card.", "chosen": "order_physical_card", "rejected": "getting_physical_card"}
+{"text": "Where do you deliver cards to?", "chosen": "order_physical_card", "rejected": "card_delivery_estimate"}
+{"text": "My card wont work at an ATM", "chosen": "declined_cash_withdrawal", "rejected": "atm_support"}
+{"text": "What payment methods are used to top up?", "chosen": "supported_cards_and_currencies", "rejected": "topping_up_by_card"}
+{"text": "I wanted to buy something online yesterday, but I could not because the card got declined on the day of and the following day. What is wrong with the card?", "chosen": "declined_transfer", "rejected": "declined_card_payment"}
+{"text": "Hi. A couple hours ago I make a transfer from my UK bank account, but it hasn't shown up. Please, would you see what the delay is?", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Can I use my social security card as a form of identity?", "chosen": "verify_my_identity", "rejected": "verify_source_of_funds"}
+{"text": "Im not sure why Im being charged an extra fee just for purchasing an item from another country? I paid for the item and the shipping why am I getting charged extra?", "chosen": "transfer_fee_charged", "rejected": "extra_charge_on_statement"}
+{"text": "Please provide details on how to top up my account using transfer option", "chosen": "transfer_into_account", "rejected": "top_up_by_bank_transfer_charge"}
+{"text": "I don't recall making that payment?", "chosen": "card_payment_not_recognised", "rejected": "pending_card_payment"}
+{"text": "Why does my transfer keep generating an error message?", "chosen": "beneficiary_not_allowed", "rejected": "failed_transfer"}
+{"text": "Am I able to open an account for my children?", "chosen": "age_limit", "rejected": "children_account_opening"}
+{"text": "What is the time for a transfer?", "chosen": "transfer_not_received_by_recipient", "rejected": "transfer_timing"}
+{"text": "What is the verification process used for?", "chosen": "verify_top_up", "rejected": "verify_my_identity"}
+{"text": "Will I be able to track the card that was sent to me?", "chosen": "card_arrival", "rejected": "card_delivery_estimate"}
+{"text": "I was abroad and needed some cash, but I think the wrong exchange rate was applied to the transaction.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "Hi - I have made a transaction to my new landlord but unfortunately it shows on my end but not on the landlord's end. The numbers are correct. Can you confirm when that will go through?", "chosen": "transfer_not_received_by_recipient", "rejected": "pending_transfer"}
+{"text": "Is there a fee to get an actual card?", "chosen": "order_physical_card", "rejected": "get_physical_card"}
+{"text": "My funds are not transferring to my bank. Why is this not working?", "chosen": "beneficiary_not_allowed", "rejected": "transfer_not_received_by_recipient"}
+{"text": "How can I add money to my account from another account I have?", "chosen": "transfer_into_account", "rejected": "top_up_by_bank_transfer_charge"}
+{"text": "I accidentally blocked my PIN. How do I reset it?", "chosen": "pin_blocked", "rejected": "change_pin"}
+{"text": "How long do I have  to wait for my transaction to be completed?", "chosen": "transfer_not_received_by_recipient", "rejected": "transfer_timing"}
+{"text": "Will you accept my other card?", "chosen": "supported_cards_and_currencies", "rejected": "card_acceptance"}
+{"text": "It is common for an international transfer to take 2 days or longer? I made a transfer from France 2 days ago and I have not seen it yet.", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I've just come back from an eating holiday in the USA and Canada and have SO many pending and duplicated transactions on my account.  I think there is something wrong, can you look in to it please?", "chosen": "transaction_charged_twice", "rejected": "pending_card_payment"}
+{"text": "How will I get my card?", "chosen": "card_delivery_estimate", "rejected": "card_arrival"}
+{"text": "I don't recognize this withdrawal on my statement", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "I want to top up my account. What payment methods are supported?", "chosen": "supported_cards_and_currencies", "rejected": "topping_up_by_card"}
+{"text": "I was told to verify my identity, how do I do that?", "chosen": "verify_my_identity", "rejected": "why_verify_identity"}
+{"text": "Can I use my salary for this?", "chosen": "receiving_money", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "I topped up but my money is not showing. Why is that?", "chosen": "top_up_reverted", "rejected": "top_up_failed"}
+{"text": "Please help me with my card payments which keeps getting reverted whenever i do online shopping. I am having this problem since last two weeks.", "chosen": "reverted_card_payment?", "rejected": "reverting_card_payment"}
+{"text": "Do you support direct deposits from my employer?", "chosen": "receiving_money", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "I think my identity has been stolen, can you check on unauthorized charges?", "chosen": "compromised_card", "rejected": "verify_my_identity"}
+{"text": "This stupid system is not letting me prove my identity.", "chosen": "unable_to_verify_identity", "rejected": "why_verify_identity"}
+{"text": "Hi, i found a large amount payment in my old statements which i am sure was not made by me. I am aware that the time has passed but is there a way to raise a dispute for this payment now?", "chosen": "direct_debit_payment_not_recognised", "rejected": "request_refund"}
+{"text": "I can't find the PIN.", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "My payment for my card is not working", "chosen": "declined_card_payment", "rejected": "card_payment_not_recognised"}
+{"text": "What is needed for my daughter to open an account?", "chosen": "age_limit", "rejected": "create_new_account_for_another_person"}
+{"text": "Can you tell my why my card payment has been reverted.", "chosen": "reverted_card_payment?", "rejected": "reverting_card_payment?"}
+{"text": "where can user find pin?", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "Can you help with a transfer to an account", "chosen": "beneficiary_not_allowed", "rejected": "transfer_into_account"}
+{"text": "When will the check I deposited post to my account?", "chosen": "balance_not_updated_after_cheque_or_cash_deposit", "rejected": "check_posted_to_account"}
+{"text": "When will my transfer be available in my account.", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_timing"}
+{"text": "Please stop my purchase.", "chosen": "request_refund", "rejected": "cancel_transfer"}
+{"text": "Transferring money using credit card", "chosen": "topping_up_by_card", "rejected": "transfer_into_account"}
+{"text": "The app does not recognize who I am.", "chosen": "unable_to_verify_identity", "rejected": "verify_my_identity"}
+{"text": "The app won't identify me.", "chosen": "unable_to_verify_identity", "rejected": "verify_my_identity"}
+{"text": "What is this fee debit on my account?", "chosen": "extra_charge_on_statement", "rejected": "card_payment_fee_charged"}
+{"text": "Where can I view my PIN?", "chosen": "pin_blocked", "rejected": "change_pin"}
+{"text": "Why is it showing that my account has been charged a dollar that is showing as pending?", "chosen": "extra_charge_on_statement", "rejected": "transaction_charged_twice"}
+{"text": "How come I can't get money at the ATM", "chosen": "declined_cash_withdrawal", "rejected": "atm_support"}
+{"text": "I have been waiting longer than expected for my bank card, could you provide information on when it will arrive?", "chosen": "card_arrival", "rejected": "card_delivery_estimate"}
+{"text": "How can I open an account for my children?", "chosen": "age_limit", "rejected": "open_account_for_children"}
+{"text": "I got cash abroad and need to check the exchange rate", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "exchange_rate"}
+{"text": "Is there something wrong with the transferring functions? I keep trying to transfer funds and only get an error message.", "chosen": "beneficiary_not_allowed", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Why have I not received my PIN", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "How long will it take for my payment to go through?", "chosen": "pending_card_payment", "rejected": "transfer_timing"}
+{"text": "When I made a cash transfer abroad the wrong exchange rate was applied", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "Can I choose what card I can use", "chosen": "visa_or_mastercard", "rejected": "card_acceptance"}
+{"text": "I was mugged and everything taken.  What do I do to protect my account?", "chosen": "lost_or_stolen_phone", "rejected": "lost_or_stolen_card"}
+{"text": "My bank app said that I got cash from an ATM, but that's a mistake.", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "Where is a ATM that accepts Mastercard?", "chosen": "atm_support", "rejected": "mastercard"}
+{"text": "Even though I added money ey to the card, I couldn't use it", "chosen": "pending_top_up", "rejected": "top_up_failed"}
+{"text": "Why didn't my card payment work?", "chosen": "declined_card_payment", "rejected": "card_payment_not_recognised"}
+{"text": "How long do I wait for a transfer to take?", "chosen": "pending_transfer", "rejected": "transfer_timing"}
+{"text": "I keep checking my statements but no progress.I requested a refund but seems it's not reaching my account for some reason. Can you please help me get the money back from the seller for me", "chosen": "Refund_not_showing_up", "rejected": "refund_not_showing_up"}
+{"text": "What do I do if I find a debit charge that I know I didn't do in my billing statement?", "chosen": "direct_debit_payment_not_recognised", "rejected": "transaction_charged_twice"}
+{"text": "How long do EU transfers actually take? I recently bought something online a few days ago, sent the money immediately online but the seller says it's still not there yet.", "chosen": "pending_transfer", "rejected": "transfer_timing"}
+{"text": "Can am I able to exchange currencies?", "chosen": "exchange_via_app", "rejected": "fiat_currency_support"}
+{"text": "I checked the app and saw an extra cash withdrawal that I didn't authorize", "chosen": "cash_withdrawal_not_recognised", "rejected": "extra_charge_on_statement"}
+{"text": "I am trying to revert a transcation I did this morning", "chosen": "cancel_transfer", "rejected": "reverting_card_payment?"}
+{"text": "My statement has a charge that shouldn't have been made.", "chosen": "request_refund", "rejected": "extra_charge_on_statement"}
+{"text": "There has been an unusual withdrawal from my account, can you help?", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "I can't find my card!  What should I do?", "chosen": "lost_or_stolen_card", "rejected": "card_not_working"}
+{"text": "What does the decline message mean", "chosen": "declined_transfer", "rejected": "declined_card_payment"}
+{"text": "How can someone add money to my account?", "chosen": "topping_up_by_card", "rejected": "top_up_by_card_charge"}
+{"text": "Am I able to look back at a transaction to see who with drawled some money from my account? I don't remember authorizing this a few weeks ago, but wanted to double check who took the money.", "chosen": "direct_debit_payment_not_recognised", "rejected": "pending_cash_withdrawal"}
+{"text": "What does it mean if my cash withdrawal does not show up properly?", "chosen": "pending_cash_withdrawal", "rejected": "declined_cash_withdrawal"}
+{"text": "I am adding money, what currencies do you accept to do this?", "chosen": "supported_cards_and_currencies", "rejected": "fiat_currency_support"}
+{"text": "My transfer didn't complete. Why can't I access funds?", "chosen": "failed_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "My PIN tries have run out. Now what?", "chosen": "pin_blocked", "rejected": "change_pin"}
+{"text": "Why did my payment not go through why did it cancel?", "chosen": "reverted_card_payment?", "rejected": "cancelled_transfer"}
+{"text": "Hello. I'm on holiday and didn't bring any cash with me. I need to withdrawal my home currency from one of your machines. Do you have any that will do this and is there a charge?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "cash_withdrawal_not_recognised"}
+{"text": "How can I track my card's delivery?", "chosen": "card_arrival", "rejected": "card_delivery_estimate"}
+{"text": "I need support options, I want to top my card", "chosen": "supported_cards_and_currencies", "rejected": "topping_up_by_card"}
+{"text": "I ordered something, and now I have buyer's remorse. Since what I ordered hasn't come yet, can you just cancel the payment since I already know I want a refund for it?", "chosen": "request_refund", "rejected": "cancel_transfer"}
+{"text": "Next time maybe let people know that buying things from another country costs extra. I used my card to purchase an item from another country and I was charged for the item and also an extra fee it looks like. I wasnt aware of this and I think I should get a refund.", "chosen": "transfer_fee_charged", "rejected": "extra_charge_on_statement"}
+{"text": "I am having a problem proving who I am", "chosen": "unable_to_verify_identity", "rejected": "why_verify_identity"}
+{"text": "I think my statement has a fraudulent charge", "chosen": "card_payment_not_recognised", "rejected": "transaction_charged_twice"}
+{"text": "I have a canceled top-up and wanted to know about it.", "chosen": "top_up_reverted", "rejected": "top_up_failed"}
+{"text": "Hello. I tried doing a topup and I thought it worked, but now the money is no longer in my account. Can you explain?", "chosen": "top_up_reverted", "rejected": "top_up_failed"}
+{"text": "When will I get a new card when I order it, and how much will it cost.", "chosen": "card_about_to_expire", "rejected": "card_delivery_estimate"}
+{"text": "My credit card was just denied for top up! Can you tell me why this happened and what's going on?", "chosen": "top_up_failed", "rejected": "declined_top_up"}
+{"text": "can you share card tracking number?", "chosen": "card_arrival", "rejected": "card_linking"}
+{"text": "Can you please help me in canceling my order.", "chosen": "request_refund", "rejected": "cancel_transfer"}
+{"text": "I noticed my exchange rate was incorrect when I got cash.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "My credit card cancelled a payment for a purchase.", "chosen": "reverted_card_payment?", "rejected": "card_payment_not_recognised"}
+{"text": "A seller is stating that they haven't received money yet when the money has already deducted from my account.", "chosen": "reverted_card_payment?", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I am not able to do a transfer to an account", "chosen": "beneficiary_not_allowed", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I am unhappy with my purchase, how do I cancel the order?", "chosen": "request_refund", "rejected": "cancel_transfer"}
+{"text": "how does a virtual card work", "chosen": "get_disposable_virtual_card", "rejected": "getting_virtual_card"}
+{"text": "For some reason, the money I added was returned.", "chosen": "top_up_reverted", "rejected": "refunded_card_payment"}
+{"text": "My card has an issue, the payment has been deferred.", "chosen": "reverted_card_payment?", "rejected": "pending_card_payment"}
+{"text": "My money is gone :( I had topped up recently and saw it was there and went through, but now it's disappeared, what's going on?", "chosen": "top_up_reverted", "rejected": "top_up_failed"}
+{"text": "It's been over a month and i still haven't received my goods! I ordered a pencil for crying out loud, it's not that hard to deliver that! I'm done with these people, give me a refund immediately! I'll search for my Japanese exclusive pencil elsewhere!", "chosen": "request_refund", "rejected": "refund_not_showing_up"}
+{"text": "What proof do you need for my identification?", "chosen": "unable_to_verify_identity", "rejected": "verify_my_identity"}
+{"text": "I just got refunded for my purchase over two weeks ago", "chosen": "reverted_card_payment?", "rejected": "Refund_not_showing_up"}
+{"text": "Can I use a bank transfer to add money to my account?", "chosen": "transfer_into_account", "rejected": "bank_transfer_charge"}
+{"text": "The transfer is coming up as pending the payment is due today. Will I be charged a fee?", "chosen": "pending_transfer", "rejected": "transfer_fee_charged"}
+{"text": "Hello, Just now i got to know withdrawal of money from of my account. As someone used my card to withdraw amount in any odd remote area. Since i have not been in that area, please freeze my card immediately.", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "can i get a virtual card", "chosen": "get_disposable_virtual_card", "rejected": "getting_virtual_card"}
+{"text": "Are my friends able to add funds to my account?", "chosen": "topping_up_by_card", "rejected": "top_up_by_card_charge"}
+{"text": "I am unaware of what my password is.", "chosen": "passcode_forgotten", "rejected": "forgot_password"}
+{"text": "I put some money in my account the other day but now its gone? Why is this?", "chosen": "top_up_reverted", "rejected": "pending_cash_withdrawal"}
+{"text": "What is this \u20ac1 charge?", "chosen": "extra_charge_on_statement", "rejected": "exchange_charge"}
+{"text": "Can you please tell me why my card payments are not going through when I try to buy something online? When I put in my card payment it takes it but it comes back a while later.", "chosen": "reverted_card_payment?", "rejected": "card_payment_not_recognised"}
+{"text": "What are these fees i am paying?", "chosen": "card_payment_fee_charged", "rejected": "top_up_by_card_charge"}
+{"text": "Hi, can you tell me why my transfer keeps being rejected? I've been trying to send money to my friends this morning but failed every time and I have no idea why?", "chosen": "failed_transfer", "rejected": "declined_transfer"}
+{"text": "I  do not see a top-up processed.", "chosen": "pending_top_up", "rejected": "top_up_failed"}
+{"text": "What do I do if I see a transaction on my card that I don't recall making?", "chosen": "card_payment_not_recognised", "rejected": "pending_card_payment"}
+{"text": "Are the funds I requested from a merchant a few days ago in my account? I do not see them.", "chosen": "Refund_not_showing_up", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Hello, My money went through for my purchase but now I got contacted from the seller noting that they didn't receive it. Then the money was returned to my account and I'm not sure why this occurred. So if you can resolve this issue please.", "chosen": "reverted_card_payment?", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Would you please tell me the status of my refund request for a large purchase I made not long ago? I contacted the merchant nearly a week ago, but haven't received it.", "chosen": "Refund_not_showing_up", "rejected": "request_refund"}
+{"text": "What happened to the money that I deposited?", "chosen": "top_up_reverted", "rejected": "deposit_not_processed"}
+{"text": "I am still waiting for a transaction to be completed", "chosen": "transfer_not_received_by_recipient", "rejected": "pending_transfer"}
+{"text": "My disposable virtual card doesn't seem to work", "chosen": "virtual_card_not_working", "rejected": "disposable_card_limits"}
+{"text": "What currencies will this app exchange?", "chosen": "exchange_via_app", "rejected": "fiat_currency_support"}
+{"text": "How can I get my card out of the ATM?", "chosen": "card_swallowed", "rejected": "atm_support"}
+{"text": "The app isn't letting me log in, but my info is correct.", "chosen": "unable_to_verify_identity", "rejected": "verify_my_identity"}
+{"text": "I desperately need to top-up my card, so why is it being declined? Can you solve this for me? I need to use my card immediately!", "chosen": "top_up_failed", "rejected": "declined_card_payment"}
+{"text": "My payment has been returned.", "chosen": "reverted_card_payment?", "rejected": "refunded_card_payment"}
+{"text": "The exchange rate applied was incorrect when I was traveling outside the country.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "There are a couple payments with my card shown in the app that i really didn't make myself. What's happenning with this, does someone has access to my card?!", "chosen": "card_payment_not_recognised", "rejected": "compromised_card"}
+{"text": "Could you please help me?  I made my rent payment and have double checked that I sent it to the right account.  The person receiving it says he has not received it but it shows complete on my side.", "chosen": "transfer_not_received_by_recipient", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "How can my friend send money to me?", "chosen": "receiving_money", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "How can I get my money back for a payment i didnt make", "chosen": "direct_debit_payment_not_recognised", "rejected": "request_refund"}
+{"text": "My credit card did not go through. Can you see if it has insufficient funds?", "chosen": "top_up_failed", "rejected": "balance_not_updated_after_bank_transfer"}
+{"text": "How do I make my PIN work again?", "chosen": "pin_blocked", "rejected": "change_pin"}
+{"text": "My card is stuck in the ATM, what can I do?", "chosen": "card_swallowed", "rejected": "declined_cash_withdrawal"}
+{"text": "Why hasn't the money I transferred into my account shown up yet?", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "i tried to transfer cryptocurrency into my account but was denied", "chosen": "beneficiary_not_allowed", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "Where is my money that I transfered?!", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Is there a fee for european bank cards?", "chosen": "top_up_by_card_charge", "rejected": "visa_or_mastercard"}
+{"text": "will i be able to open an account for my daughter", "chosen": "age_limit", "rejected": "create_account_for_another_person"}
+{"text": "I did all that was asked of me and I am rather frustrated. I don't understand why you just won't credit me my money back. I have contacted the seller and nothing has been done. It's been a week!", "chosen": "Refund_not_showing_up", "rejected": "refund_not_showing_up"}
+{"text": "Are cards from the US accepted?", "chosen": "supported_cards_and_currencies", "rejected": "country_support"}
+{"text": "My cash withdrawl has the wrong rate of exchange.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "What do I need to bring for identification?", "chosen": "unable_to_verify_identity", "rejected": "verify_my_identity"}
+{"text": "I can't make any transfers, they won't go through, the details are correct as I checked them.  Can you look in to this please?", "chosen": "declined_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "What can I do to track the card you sent me?", "chosen": "card_arrival", "rejected": "card_delivery_estimate"}
+{"text": "I just moved overseas and I noticed that you are charging me more fees.  I am a loyal customer, is this how you expect to keep customers?", "chosen": "transfer_fee_charged", "rejected": "extra_charge_on_statement"}
+{"text": "is there a reason that my payment didnt go through", "chosen": "declined_card_payment", "rejected": "pending_card_payment"}
+{"text": "A receiver made me aware that they did not receive the full transfer that I made. The amount was showing to be a bit less. I now have to make a second transfer just to make up the difference. Can you reach out and let me know what's going on?", "chosen": "transfer_fee_charged", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Do you take SWIFT transfers?", "chosen": "top_up_by_bank_transfer_charge", "rejected": "swift_transfer_supported"}
+{"text": "I had trouble with an incorrect rate being applied when using the ATM with foreign currency.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "how come i was declined", "chosen": "declined_cash_withdrawal", "rejected": "declined_card_payment"}
+{"text": "How long will it take for my transaction to be completed?", "chosen": "transfer_not_received_by_recipient", "rejected": "transfer_timing"}
+{"text": "I need to get a card, how do I do that?", "chosen": "order_physical_card", "rejected": "get_physical_card"}
+{"text": "I haven't been able to complete any transactions on my card today. Do you know what's wrong?", "chosen": "card_not_working", "rejected": "balance_not_updated_after_bank_transfer"}
+{"text": "I already have an account. Why can't I use it unless my identity is verified?", "chosen": "why_verify_identity", "rejected": "unable_to_verify_identity"}
+{"text": "The terminal I paid at wouldn't take my card. Is something wrong?", "chosen": "contactless_not_working", "rejected": "declined_card_payment"}
+{"text": "I may have a fraud charge on my debit statement.", "chosen": "direct_debit_payment_not_recognised", "rejected": "card_payment_fee_charged"}
+{"text": "How do I know if my top-up went through?", "chosen": "pending_top_up", "rejected": "top_up_reverted"}
+{"text": "My disposable virtual card won't work.", "chosen": "virtual_card_not_working", "rejected": "disposable_card_limits"}
+{"text": "My app says I made a withdrawal, but I didn't.", "chosen": "cash_withdrawal_not_recognised", "rejected": "pending_cash_withdrawal"}
+{"text": "What currencies can I use?", "chosen": "supported_cards_and_currencies", "rejected": "fiat_currency_support"}
+{"text": "After putting in the wrong PIN too many times, I was blocked. Can you assist me in changing it?", "chosen": "pin_blocked", "rejected": "change_pin"}
+{"text": "How long will it take for the cash I deposited this morning to show up?", "chosen": "balance_not_updated_after_cheque_or_cash_deposit", "rejected": "pending_cash_withdrawal"}
+{"text": "It seems like I have been waiting forever for this international transfer. Why is it taking so long? C'mon, it's 2018, things happen at a click of a button. All of the account information is correct, so how long will this take?", "chosen": "pending_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Where do i find my PIN?", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "I think there has been a mistake with my transfer", "chosen": "declined_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "How do I get my card to work?", "chosen": "card_not_working", "rejected": "card_linking"}
+{"text": "what happened to the money after i put in the wrong info and it got declined", "chosen": "topping_up_by_card", "rejected": "declined_transfer"}
+{"text": "Could you tell me why my top up isn't showing in my wallet?", "chosen": "topping_up_by_card", "rejected": "top_up_failed"}
+{"text": "Why would the app show a withdrawal that I did not make?", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "Help me!  When I was abroad, the exchange rate was wrong.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "I'm upset because I got charged a ridiculous fee when making an ATM withdrawal over a holiday weekend.  It didn't notify me beforehand either or I wouldn't have ever done it.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "cash_withdrawal_charge"}
+{"text": "How do I transfer cash my into my account?", "chosen": "transfer_into_account", "rejected": "top_up_by_cash_or_cheque"}
+{"text": "I forgot what my pin number is and now am blocked can you help me get in?", "chosen": "pin_blocked", "rejected": "change_pin"}
+{"text": "Do I need to choose GBP to get my salary deposited properly?", "chosen": "receiving_money", "rejected": "fiat_currency_support"}
+{"text": "Can you tell me why I was charged $1 for a transaction?", "chosen": "extra_charge_on_statement", "rejected": "transaction_charged_twice"}
+{"text": "Why was my transfer stopped ?", "chosen": "beneficiary_not_allowed", "rejected": "cancelled_transfer"}
+{"text": "I've use my accounts all the time to manage my payments for my place abroad that I just got. I now see that I suddenly have new fees.I'm a frequent customer, so why are you charging me new fees instead of rewarding me?", "chosen": "transfer_fee_charged", "rejected": "card_payment_fee_charged"}
+{"text": "How can I periodically check the delivery of the card you sent?", "chosen": "card_arrival", "rejected": "card_delivery_estimate"}
+{"text": "I think my card payment had been return", "chosen": "reverted_card_payment?", "rejected": "reverting_card_payment?"}
+{"text": "May I get my salary paid out in a different currency?", "chosen": "receiving_money", "rejected": "fiat_currency_support"}
+{"text": "I contacted the seller for a direct refund last week but he still hasn't give me my money. What should I do?", "chosen": "Refund_not_showing_up", "rejected": "refund_not_showing_up"}
+{"text": "Please help me make a transfer. I keep receiving an error and I'm trying to make the initial mortgage payment for a flat I'm buying. What is the deal here?", "chosen": "failed_transfer", "rejected": "transfer_into_account"}
+{"text": "The app won't let me top up my account", "chosen": "top_up_failed", "rejected": "top_up_by_card_charge"}
+{"text": "How does identity check work?", "chosen": "why_verify_identity", "rejected": "verify_my_identity"}
+{"text": "Is there a reason behind why my transfer did not work?", "chosen": "failed_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "What do I do to unblock my PIN?", "chosen": "pin_blocked", "rejected": "change_pin"}
+{"text": "Can you help me with a weird charge?  It's a pound charge that never goes away from the statement view on the app I'm using.  It's not described as anything but \"Pending\", and that status has never changed during the last two days.", "chosen": "extra_charge_on_statement", "rejected": "pending_card_payment"}
+{"text": "Can I already use my account although the identity verification has not passed yet?", "chosen": "why_verify_identity", "rejected": "verify_my_identity"}
+{"text": "I ordered online weeks ago and I never received my package in the mail and I don't want to wait any more. So if I could get my money back now that would be great.", "chosen": "request_refund", "rejected": "refund_not_showing_up"}
+{"text": "Are money transfers free?", "chosen": "transfer_fee_charged", "rejected": "transfer_free"}
+{"text": "My top up did not complete.", "chosen": "pending_top_up", "rejected": "top_up_failed"}
+{"text": "How long does it take for a transfer to finish pending?", "chosen": "pending_transfer", "rejected": "transfer_timing"}
+{"text": "What is the handling fee for transfer?", "chosen": "top_up_by_bank_transfer_charge", "rejected": "transfer_fee_charged"}
+{"text": "I want to skip verification of my identity.", "chosen": "why_verify_identity", "rejected": "verify_my_identity"}
+{"text": "When I was abroad the exchange rate for me was wrong.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "I made a transfer and according to the receiver \"they haven't received the right amount\" Its lesser than it should be.Now I have to transfer more money to make up for the missing amount . Can you please help me about this, what should be done ?", "chosen": "transfer_fee_charged", "rejected": "transfer_not_received_by_recipient"}
+{"text": "How can my boss pay me directly to the card?", "chosen": "receiving_money", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "Why has payment been returned?", "chosen": "reverted_card_payment?", "rejected": "refunded_card_payment"}
+{"text": "I can't transfer money from my account.", "chosen": "declined_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Can I get money in my home currency at an ATM? I'm on vacation and don't have cash with me. This is cause for a bit of concern. Is it possible to withdraw here without additional cost?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "atm_support"}
+{"text": "Why would a merchant revert a card payment?", "chosen": "reverted_card_payment?", "rejected": "reverting_card_payment"}
+{"text": "The disposable cards - what are they for?", "chosen": "get_disposable_virtual_card", "rejected": "disposable_card_limits"}
+{"text": "If I ordered my new card last week, how much longer should I wait to receive it?", "chosen": "card_arrival", "rejected": "card_delivery_estimate"}
+{"text": "My app shows cash I didn't get.", "chosen": "cash_withdrawal_not_recognised", "rejected": "wrong_amount_of_cash_received"}
+{"text": "Hi, Last week I have contacted the seller for a refund as directed by you, but i have not received the money yet. Please look into this issue with seller and help me in getting the refund.", "chosen": "Refund_not_showing_up", "rejected": "request_refund"}
+{"text": "i didnt do this charge", "chosen": "card_payment_not_recognised", "rejected": "transaction_charged_twice"}
+{"text": "I see a $1 charge in a transaction.", "chosen": "extra_charge_on_statement", "rejected": "transaction_charged_twice"}
+{"text": "My top up was rejected. Why?", "chosen": "top_up_reverted", "rejected": "top_up_failed"}
+{"text": "What types of top-up methods do you accept?", "chosen": "top_up_by_cash_or_cheque", "rejected": "top_up_by_card"}
+{"text": "I needed $100 but all it gave me was $20.", "chosen": "wrong_amount_of_cash_received", "rejected": "wrong_exchange_rate_for_cash_withdrawal"}
+{"text": "Still waiting for transfer to be completed.", "chosen": "transfer_not_received_by_recipient", "rejected": "pending_transfer"}
+{"text": "I am waiting for my card to arrive.", "chosen": "card_delivery_estimate", "rejected": "card_arrival"}
+{"text": "I need to freeze my card. There are charges on there that i did not authorize. They've been coming out for a couple of days. Can i get this money back?", "chosen": "card_payment_not_recognised", "rejected": "card_payment_fee_charged"}
+{"text": "Do I need a photo ID to activate a my new card?", "chosen": "activate_my_card", "rejected": "verify_my_identity"}
+{"text": "I think that the exchange rate for the withdrawal of my cash is not right.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "Can I request a card?", "chosen": "order_physical_card", "rejected": "get_physical_card"}
+{"text": "What services can I use to top up?", "chosen": "apple_pay_or_google_pay", "rejected": "topping_up_by_card"}
+{"text": "Someone stopped my payment", "chosen": "reverted_card_payment?", "rejected": "card_payment_not_recognised"}
+{"text": "Everytime I try to prove my identity it won't let me.", "chosen": "unable_to_verify_identity", "rejected": "why_verify_identity"}
+{"text": "How long to UK transfers usually take? I made a transfer but it didn't pop up in my history yet. I just want to make sure it went through.", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "My top-up showed as complete, but it's no longer there! What's going on here?", "chosen": "top_up_reverted", "rejected": "top_up_failed"}
+{"text": "Use credit card to transfer money", "chosen": "topping_up_by_card", "rejected": "transfer_into_account"}
+{"text": "I need to cancel a purchase that I made the other day.", "chosen": "request_refund", "rejected": "cancel_transfer"}
+{"text": "How come I was charged a transaction of $1?", "chosen": "extra_charge_on_statement", "rejected": "transaction_charged_twice"}
+{"text": "I did not make this payment that I see in the App.", "chosen": "card_payment_not_recognised", "rejected": "reverted_card_payment?"}
+{"text": "I have a payment in my statement that is off", "chosen": "card_payment_not_recognised", "rejected": "pending_card_payment"}
+{"text": "There was some money taken from my account that I don't remember paying for. Am I able to look up this transaction which was a few weeks ago to see who took out the money? Im not sure I need a refund just want to check to make sure it's legit.", "chosen": "direct_debit_payment_not_recognised", "rejected": "refunded_card_payment"}
+{"text": "I would like a temporary virtual card", "chosen": "get_disposable_virtual_card", "rejected": "getting_virtual_card"}
+{"text": "Hi, there is a suspicious payment from my card. I definitely do not know who this is or who could have made this payment.", "chosen": "card_payment_not_recognised", "rejected": "declined_card_payment"}
+{"text": "What is the daily limit on my card?", "chosen": "top_up_limits", "rejected": "daily_limit"}
+{"text": "I used my card to top up, but the money is not there!", "chosen": "topping_up_by_card", "rejected": "top_up_failed"}
+{"text": "What fees do you charge for the standard card?", "chosen": "order_physical_card", "rejected": "card_payment_fee_charged"}
+{"text": "Hi, I am trying to buy something online, but i think there is some issue in my card. As payment is reverted. Please help me in this as i am facing the same issue from last two weeks.", "chosen": "reverted_card_payment?", "rejected": "reverting_card_payment?"}
+{"text": "My product was faulty.", "chosen": "request_refund", "rejected": "card_not_working"}
+{"text": "Can I withdraw money in my hometown currency while on holiday without any additional fees?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "exchange_rate"}
+{"text": "there is money in my account that i didnt put there", "chosen": "cash_withdrawal_not_recognised", "rejected": "balance_not_updated_after_cheque_or_cash_deposit"}
+{"text": "Help my prove my identity.", "chosen": "unable_to_verify_identity", "rejected": "verify_my_identity"}
+{"text": "I think someone may have cloned my card or something.  My card isn't lost but I just saw a charge of $500 cash withdraw.  Can you help me?", "chosen": "cash_withdrawal_not_recognised", "rejected": "cash_withdrawal_charge"}
+{"text": "Physical cards are what I need more of", "chosen": "getting_spare_card", "rejected": "get_physical_card"}
+{"text": "How do I know it is a Mastercard ATM?", "chosen": "atm_support", "rejected": "visa_or_mastercard"}
+{"text": "I want to reverse a purchase. Can I cancel it?", "chosen": "request_refund", "rejected": "cancel_transfer"}
+{"text": "I need my PIN", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "i think someone is using my card to withdraw money. Someone stole my wallet. What can I do? it is urgent.", "chosen": "cash_withdrawal_not_recognised", "rejected": "card_swallowed"}
+{"text": "I was mugged.  They took everything.  I can't use the app.  What do I do?", "chosen": "lost_or_stolen_phone", "rejected": "compromised_card"}
+{"text": "Are cheques accepted to my account? Mine didn't seem to work.", "chosen": "balance_not_updated_after_cheque_or_cash_deposit", "rejected": "cheque_or_cash_deposit"}
+{"text": "Could you please help me figure out why the seller has not received their money after I sent it.", "chosen": "pending_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I tried to buy something online yesterday but it wouldn't stop saying declined. Tried again today but same thing happened. What's Broken?", "chosen": "declined_transfer", "rejected": "declined_card_payment"}
+{"text": "What countries can I travel to and have access to their currencies?", "chosen": "fiat_currency_support", "rejected": "country_support"}
+{"text": "Can I transfer my payroll to the bank?", "chosen": "receiving_money", "rejected": "transfer_into_account"}
+{"text": "I withdrew  money from the ATM and was overcharged.  It said nothing about an extra fee.", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "cash_withdrawal_charge"}
+{"text": "If I exchange currency frequently, can I get a discounted rate?", "chosen": "exchange_charge", "rejected": "exchange_rate"}
+{"text": "I withdrew some cash out of the ATM over the holiday. It seems that I was charged some outrageous fees. I would not have done that had I been aware of these outrageous charges!", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "cash_withdrawal_charge"}
+{"text": "The app does not know it is me.", "chosen": "unable_to_verify_identity", "rejected": "passcode_forgotten"}
+{"text": "How much do I have to pay to accept an international transfer?", "chosen": "exchange_charge", "rejected": "transfer_fee_charged"}
+{"text": "Will you reinstate my PIN?", "chosen": "pin_blocked", "rejected": "change_pin"}
+{"text": "There was an extra fee when I was at the ATM.  Why?", "chosen": "cash_withdrawal_charge", "rejected": "extra_charge_on_statement"}
+{"text": "Please explain to me the circumstances in which my card payment would be reverted?", "chosen": "reverted_card_payment?", "rejected": "reverting_card_payment"}
+{"text": "I recently got a new place while I'm staying abroad and have been using this account to manage payments, but suddenly I am seeing fees increase. Where are these additional fees coming from?", "chosen": "transfer_fee_charged", "rejected": "card_payment_fee_charged"}
+{"text": "I did a transaction to a wrong account!", "chosen": "cancel_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I want my card frozen right away. Money was taken out in an odd location I have never heard of.", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "Where will I get my card?", "chosen": "order_physical_card", "rejected": "card_arrival"}
+{"text": "I haven't received the PIN yet.", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "top up google pay, is it possible?", "chosen": "apple_pay_or_google_pay", "rejected": "google_pay_or_apple_pay"}
+{"text": "Hello, I have recently made a purchase and have decided to cancel my purchase. Is there any way that you can cancel that transaction for me so I can get the money back? It's very important.", "chosen": "request_refund", "rejected": "cancel_transfer"}
+{"text": "Where is my money? I transfered it and it isn't in my account.", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "How do I retrieve my card from the machine?", "chosen": "card_swallowed", "rejected": "card_arrival"}
+{"text": "I didn't do a payment and I have it now.", "chosen": "card_payment_not_recognised", "rejected": "pending_card_payment"}
+{"text": "How long does it take for a transfer to post", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_timing"}
+{"text": "How do I unblock my card using the app?", "chosen": "card_not_working", "rejected": "card_linking"}
+{"text": "What do I do if I already had a card with you guys?", "chosen": "card_linking", "rejected": "card_already_exists"}
+{"text": "I would like to exchange currency  What types are there?", "chosen": "exchange_via_app", "rejected": "fiat_currency_support"}
+{"text": "I've never been to that store.  That's a fraudulent charge.", "chosen": "card_payment_not_recognised", "rejected": "cash_withdrawal_charge"}
+{"text": "Hello, i'd like to inform you of an issue i'm currently experiencing. The goods i have ordered from your website have still not arrived yet; it has been over 3 weeks. I would like to be issued a refund swiftly and be redirected to more competent people. Thank you for your assistance.", "chosen": "request_refund", "rejected": "refund_not_showing_up"}
+{"text": "Do you have a return policy?", "chosen": "request_refund", "rejected": "refund_not_showing_up"}
+{"text": "I may no longer need GBP, but instead I will need AUD, how can I go about making this change?", "chosen": "exchange_via_app", "rejected": "fiat_currency_support"}
+{"text": "Why was my transaction declined?", "chosen": "failed_transfer", "rejected": "declined_transaction"}
+{"text": "Where can I order a card when I am in China?", "chosen": "card_about_to_expire", "rejected": "order_physical_card"}
+{"text": "I didn't get a PIN yet. What gives?", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "How much to exchange currencies?", "chosen": "exchange_charge", "rejected": "exchange_rate"}
+{"text": "My disposable virtual card was rejected by the merchant, please help?", "chosen": "virtual_card_not_working", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "I am trying to complete a transfer but I keep getting an error message.", "chosen": "beneficiary_not_allowed", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I might need a new card because it's not working at any of the ATMs. I don't think ive used all my money. Why is it doing this?", "chosen": "declined_cash_withdrawal", "rejected": "card_not_working"}
+{"text": "How can I find a way to transfer money without it being rejected?", "chosen": "declined_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "I transferred some funds but I don't see it", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_not_received_by_recipient"}
+{"text": "My card must have used my card as there are some transactions that I haven't done myself..", "chosen": "compromised_card", "rejected": "card_not_working"}
+{"text": "I think someone might have a copy of my card because a 500 dollar withdrawal was made, and it wasn't me. Can you please help?", "chosen": "cash_withdrawal_not_recognised", "rejected": "card_swallowed"}
+{"text": "The bank machine didn't give my card back how do I get a new one fast?", "chosen": "card_swallowed", "rejected": "card_arrival"}
+{"text": "Why is the purchase I made this morning still pending?", "chosen": "pending_card_payment", "rejected": "pending_transfer"}
+{"text": "I did not receive my purchase, how do I cancel it?", "chosen": "request_refund", "rejected": "cancel_transfer"}
+{"text": "The exchange rate was wrong?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "card_payment_wrong_exchange_rate"}
+{"text": "I haven't received my PIN yet. Do I need to get it from you?", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "Hello, is there any way to double check my card? I have never had issues with withdraws in the past, but this morning on the way to work it was unexpectedly declined.", "chosen": "declined_cash_withdrawal", "rejected": "declined_card_payment"}
+{"text": "My friend would like to send me money. What are the options available to them?", "chosen": "receiving_money", "rejected": "transfer_into_account"}
+{"text": "If my cash withdrawal is still not showing, is something wrong?", "chosen": "pending_cash_withdrawal", "rejected": "declined_cash_withdrawal"}
+{"text": "What do I need to do in order to use my card I just got?", "chosen": "activate_my_card", "rejected": "card_arrival"}
+{"text": "What currency can I use to add money?", "chosen": "supported_cards_and_currencies", "rejected": "fiat_currency_support"}
+{"text": "I have a strange cash withdrawal in my statement", "chosen": "cash_withdrawal_not_recognised", "rejected": "declined_cash_withdrawal"}
+{"text": "How can I configure what currency my salary is in if it's in GBP?", "chosen": "receiving_money", "rejected": "fiat_currency_support"}
+{"text": "I just made a transfer from a UK account. How long does that typically take to show up? I just want to make sure it worked alright.", "chosen": "balance_not_updated_after_bank_transfer", "rejected": "transfer_timing"}
+{"text": "how to get new card?", "chosen": "contactless_not_working", "rejected": "getting_new_card"}
+{"text": "How do I set my physical card PIN?", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "Why is my disposable virtual card being denied?", "chosen": "virtual_card_not_working", "rejected": "disposable_card_limits"}
+{"text": "I need my purchase cancelled.", "chosen": "request_refund", "rejected": "cancel_transfer"}
+{"text": "I really wanted to buy something online but seems the card is not working as the payment suddenly came back! What's going on here, I've been trying for a good week or two.", "chosen": "reverted_card_payment?", "rejected": "card_payment_not_recognised"}
+{"text": "why does it take so long to verify my id", "chosen": "unable_to_verify_identity", "rejected": "why_verify_identity"}
+{"text": "Can exchanged be made to EUR?", "chosen": "fiat_currency_support", "rejected": "exchange_via_app"}
+{"text": "Can I get an account for my daughter?", "chosen": "age_limit", "rejected": "create_account_for_another_person"}
+{"text": "How do I use bank transfer to top up my account?", "chosen": "transfer_into_account", "rejected": "top_up_by_bank_transfer_charge"}
+{"text": "It's been a week and I have done everything that I was asked to do and still nothing. I have contacted the seller and have not gotten a response. Please understand my frustration and put the money back in my account.", "chosen": "Refund_not_showing_up", "rejected": "balance_not_updated_after_bank_transfer"}
+{"text": "Why has my money been returned back to my card.", "chosen": "reverted_card_payment?", "rejected": "refunded_card_transaction"}
+{"text": "Please show me how my friend can send me money.", "chosen": "receiving_money", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "My transaction was just declined when I was using my disposable virtual card. What can I do?", "chosen": "virtual_card_not_working", "rejected": "card_payment_not_recognised"}
+{"text": "How do I know if i need a disposable card?", "chosen": "get_disposable_virtual_card", "rejected": "disposable_card_limits"}
+{"text": "Can you deliver the PIN separately?", "chosen": "get_physical_card", "rejected": "change_pin"}
+{"text": "How do I freeze my card using the app?", "chosen": "compromised_card", "rejected": "card_linking"}
+{"text": "Can I track when my card will be delivered?", "chosen": "card_arrival", "rejected": "card_delivery_estimate"}
+{"text": "What is the $1 transaction on my account?", "chosen": "extra_charge_on_statement", "rejected": "top_up_by_card_charge"}
+{"text": "My statement shows different transaction times.", "chosen": "transaction_charged_twice", "rejected": "transfer_timing"}
+{"text": "There's a problem - I bought something about a week or two ago but just today the payment somehow came back into my account! I already received the item though, what's going on here?", "chosen": "reverted_card_payment?", "rejected": "direct_debit_payment_not_recognised"}
+{"text": "My salary is in GBP, do I need to exchange it before putting it into my account?", "chosen": "receiving_money", "rejected": "exchange_via_app"}
+{"text": "If I want to get an account for my daughter, can I do that?", "chosen": "age_limit", "rejected": "account_for_child"}
+{"text": "I have a question about ATM transactions. Can I take money out of an ATM when I'm traveling abroad? And, can I get the money in my home currancy?", "chosen": "wrong_exchange_rate_for_cash_withdrawal", "rejected": "atm_support"}
+{"text": "I tried to top up using my card, but now the money just disappeared!", "chosen": "topping_up_by_card", "rejected": "top_up_failed"}
+{"text": "If I want to exchange currency, will there be extras?", "chosen": "exchange_charge", "rejected": "extra_charge_on_statement"}
+{"text": "Can I track history on funds?", "chosen": "verify_source_of_funds", "rejected": "balance_not_updated_after_bank_transfer"}
+{"text": "I would like to revert a transaction I did this morning", "chosen": "cancel_transfer", "rejected": "reverting_transaction"}
+{"text": "What do I do if my card gets broken?", "chosen": "card_not_working", "rejected": "card_swallowed"}
+{"text": "Please provide currency exchange rates", "chosen": "exchange_charge", "rejected": "exchange_rate"}
+{"text": "There is a charge on my card that I did not make", "chosen": "card_payment_not_recognised", "rejected": "card_payment_fee_charged"}
+{"text": "Will the duplicated payment be refunded?", "chosen": "transaction_charged_twice", "rejected": "refunded_card_payment"}
+{"text": "I did not charge my account for that transaction.  That's an error.", "chosen": "card_payment_not_recognised", "rejected": "transaction_charged_twice"}
+{"text": "I am seeing in the App a some cash withdrawal that I did not do", "chosen": "cash_withdrawal_not_recognised", "rejected": "pending_cash_withdrawal"}
+{"text": "app doesnt think its me", "chosen": "unable_to_verify_identity", "rejected": "verify_source_of_funds"}
+{"text": "Why can I not transfer money into my account?", "chosen": "transfer_into_account", "rejected": "transfer_not_received_by_recipient"}
+{"text": "Why won't my top up go through?", "chosen": "top_up_reverted", "rejected": "top_up_failed"}

@@ -55,7 +55,9 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--workers", type=int, default=32)
     ap.add_argument("--shots", type=int, default=0, help="worked examples put before each question (few-shot)")
-    ap.add_argument("--lenient", action="store_true", help="also score the first intent name found anywhere in the reply")
+    ap.add_argument(
+        "--lenient", action="store_true", help="also score the first intent name found anywhere in the reply"
+    )
     a = ap.parse_args()
 
     _, _, test_df = splits()

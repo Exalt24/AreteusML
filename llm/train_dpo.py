@@ -76,7 +76,12 @@ def main() -> None:
     ap.add_argument("--accum", type=int, default=2)
     ap.add_argument("--lr", type=float, default=5e-5)
     ap.add_argument("--beta", type=float, default=0.1)
-    ap.add_argument("--sft-alpha", type=float, default=1.0, help="weight of the log likelihood term on the chosen answer; 0 is plain DPO")
+    ap.add_argument(
+        "--sft-alpha",
+        type=float,
+        default=1.0,
+        help="weight of the log likelihood term on the chosen answer; 0 is plain DPO",
+    )
     a = ap.parse_args()
 
     random.seed(42)
