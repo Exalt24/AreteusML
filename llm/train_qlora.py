@@ -21,8 +21,18 @@ from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 from llm.data import messages, splits
+from ml.training.labels import LABEL_NAMES
 
 BASE = "Qwen/Qwen2.5-1.5B-Instruct"
+
+
+def load_jsonl_rows(path: str):
+    """Rows written by `llm/synth.py`: one JSON object per line with `text` and `label` (the intent name)."""
+    import pandas as pd
+
+    rows = [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+    index = {n: i for i, n in enumerate(LABEL_NAMES)}
+    return pd.DataFrame({"text": [r["text"] for r in rows], "label": [index[r["label"]] for r in rows]})
 
 
 def encode(tok, text: str, label: int, max_len: int) -> dict:
@@ -60,14 +70,20 @@ def main() -> None:
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--max-len", type=int, default=1400)
     ap.add_argument("--limit", type=int, default=0, help="train on this many rows only (smoke run)")
+    ap.add_argument(
+        "--data", default=None, help="jsonl of {text, label (intent name)} rows to train on instead of Banking77"
+    )
     a = ap.parse_args()
 
     random.seed(42)
     torch.manual_seed(42)
     tok = AutoTokenizer.from_pretrained(a.base)
-    train_df, _, _ = splits()
+    if a.data:
+        train_df = load_jsonl_rows(a.data)
+    else:
+        train_df, _, _ = splits()
     if a.limit:
-        train_df = train_df.sample(a.limit, random_state=42)
+        train_df = train_df.sample(min(a.limit, len(train_df)), random_state=42)
     rows = [encode(tok, t, int(y), a.max_len) for t, y in zip(train_df["text"], train_df["label"], strict=True)]
 
     bnb = BitsAndBytesConfig(

@@ -1,0 +1,7 @@
+{
+ "teacher": "qwen3:14b",
+ "rows": 300,
+ "accuracy": 0.6467,
+ "not_an_intent_name": 3,
+ "seconds": 38
+}

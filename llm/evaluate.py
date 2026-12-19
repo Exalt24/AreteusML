@@ -22,8 +22,24 @@ from llm.data import messages, splits
 from ml.training.labels import LABEL_NAMES
 
 
-def ask(url: str, model: str, text: str) -> tuple[str, float, int]:
-    body = json.dumps({"model": model, "messages": messages(text), "temperature": 0, "max_tokens": 24}).encode()
+def shot_turns(n: int) -> list[dict]:
+    """`n` worked examples as user and assistant turns, one per intent, from training rows (never test or validation rows)."""
+    train_df, _, _ = splits()
+    rows = train_df.groupby("label").sample(1, random_state=42).sample(n, random_state=42)
+    return [m for t, y in zip(rows["text"], rows["label"], strict=True) for m in messages(t, int(y))[1:]]
+
+
+def first_intent_in(answer: str) -> int:
+    """Index of the intent name that appears first in a reply (the longest one when several start at the same place), or -1."""
+    hits = [(answer.find(n), -len(n), i) for i, n in enumerate(LABEL_NAMES) if n in answer]
+    return min(hits)[2] if hits else -1
+
+
+def ask(url: str, model: str, text: str, shots: list[dict] | None = None) -> tuple[str, float, int]:
+    msgs = messages(text)
+    if shots:
+        msgs = msgs[:1] + shots + msgs[1:]
+    body = json.dumps({"model": model, "messages": msgs, "temperature": 0, "max_tokens": 24}).encode()
     req = urllib.request.Request(url + "/v1/chat/completions", data=body, headers={"Content-Type": "application/json"})
     t0 = time.perf_counter()
     with urllib.request.urlopen(req, timeout=300) as r:
@@ -38,15 +54,18 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--workers", type=int, default=32)
+    ap.add_argument("--shots", type=int, default=0, help="worked examples put before each question (few-shot)")
+    ap.add_argument("--lenient", action="store_true", help="also score the first intent name found anywhere in the reply")
     a = ap.parse_args()
 
     _, _, test_df = splits()
     if a.limit:
         test_df = test_df.sample(a.limit, random_state=42)
     texts, gold = list(test_df["text"]), [int(y) for y in test_df["label"]]
+    shots = shot_turns(a.shots) if a.shots else None
     t0 = time.perf_counter()
     with ThreadPoolExecutor(a.workers) as pool:
-        results = list(pool.map(lambda t: ask(a.url, a.model, t), texts))
+        results = list(pool.map(lambda t: ask(a.url, a.model, t, shots), texts))
     wall = time.perf_counter() - t0
 
     index = {n: i for i, n in enumerate(LABEL_NAMES)}
@@ -67,6 +86,16 @@ def main() -> None:
         "latency_p50_s": round(statistics.median(lat), 3),
         "latency_p95_s": round(lat[int(0.95 * (len(lat) - 1))], 3),
         "workers": a.workers,
+        "shots": a.shots,
+        **(
+            {
+                "accuracy_lenient": round(
+                    sum(first_intent_in(r[0]) == g for r, g in zip(results, gold, strict=True)) / len(gold), 4
+                )
+            }
+            if a.lenient
+            else {}
+        ),
         "examples_wrong": [
             {"text": t, "gold": LABEL_NAMES[g], "answer": r[0]}
             for t, g, p, r in zip(texts, gold, pred, results, strict=True)

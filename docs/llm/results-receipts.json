@@ -1,0 +1,131 @@
+{
+ "model": "Qwen/Qwen2-VL-2B-Instruct",
+ "dataset": "naver-clova-ix/cord-v2 test, seeded sample",
+ "documents": 50,
+ "valid_json": 47,
+ "seconds_per_document": 3.02,
+ "fields": {
+  "total": {
+   "documents": 47,
+   "correct": 39,
+   "accuracy": 0.8298
+  },
+  "subtotal": {
+   "documents": 32,
+   "correct": 26,
+   "accuracy": 0.8125
+  },
+  "tax": {
+   "documents": 23,
+   "correct": 8,
+   "accuracy": 0.3478
+  },
+  "item_count": {
+   "documents": 50,
+   "correct": 44,
+   "accuracy": 0.88
+  },
+  "first_item_name": {
+   "documents": 50,
+   "correct": 31,
+   "accuracy": 0.62
+  },
+  "first_item_price": {
+   "documents": 49,
+   "correct": 43,
+   "accuracy": 0.8776
+  }
+ },
+ "all_three_amounts_right": 27,
+ "examples": [
+  {
+   "doc": 0,
+   "truth": {
+    "item_count": 1,
+    "total": "23000",
+    "subtotal": "20909",
+    "tax": "2091",
+    "first_item_name": "cookiesandcream",
+    "first_item_price": "20909"
+   },
+   "predicted": {},
+   "seconds": 4.0
+  },
+  {
+   "doc": 1,
+   "truth": {
+    "item_count": 3,
+    "total": "123585",
+    "subtotal": "107000",
+    "tax": "11235",
+    "first_item_name": "pecelkomplitnasi",
+    "first_item_price": "42000"
+   },
+   "predicted": {
+    "total": "123585",
+    "subtotal": "107000",
+    "tax": "5350",
+    "item_count": 3,
+    "first_item_name": "pecelkomplitnasi",
+    "first_item_price": "42000"
+   },
+   "seconds": 3.6
+  },
+  {
+   "doc": 2,
+   "truth": {
+    "item_count": 10,
+    "total": "1565938",
+    "subtotal": "1343000",
+    "tax": "142358",
+    "first_item_name": "udangre",
+    "first_item_price": "432000"
+   },
+   "predicted": {
+    "total": "1565938",
+    "subtotal": "1343000",
+    "tax": "80580",
+    "item_count": 8,
+    "first_item_name": "udangre",
+    "first_item_price": "432000"
+   },
+   "seconds": 7.4
+  },
+  {
+   "doc": 3,
+   "truth": {
+    "item_count": 4,
+    "total": "88000",
+    "first_item_name": "lemonteal",
+    "first_item_price": "25000"
+   },
+   "predicted": {
+    "total": "88000",
+    "subtotal": "88000",
+    "tax": "0",
+    "item_count": 4,
+    "first_item_name": "lemonteal",
+    "first_item_price": "25000"
+   },
+   "seconds": 4.1
+  },
+  {
+   "doc": 4,
+   "truth": {
+    "item_count": 1,
+    "total": "30000",
+    "first_item_name": "combo1",
+    "first_item_price": "30000"
+   },
+   "predicted": {
+    "total": "30000",
+    "subtotal": "30000",
+    "tax": "0",
+    "item_count": 1,
+    "first_item_name": "xxicafecombo1",
+    "first_item_price": "30000"
+   },
+   "seconds": 1.6
+  }
+ ]
+}

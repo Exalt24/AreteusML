@@ -1,0 +1,55 @@
+{
+ "model": "dpo-tuned",
+ "rows": 1963,
+ "accuracy": 0.676,
+ "f1_macro": 0.6619,
+ "not_an_intent_name": 3,
+ "wall_seconds": 69.2,
+ "requests_per_second": 28.36,
+ "completion_tokens_per_second": 121.2,
+ "latency_p50_s": 0.511,
+ "latency_p95_s": 0.807,
+ "workers": 16,
+ "examples_wrong": [
+  {
+   "text": "I seem to have a problem here, I bought something about a 2 weeks ago and just now received the payment back into my account and I've already received the item. Can you tell me what is going on here?",
+   "gold": "reverted_card_payment?",
+   "answer": "request_refund"
+  },
+  {
+   "text": "I would like to dispute a payment I didnt make",
+   "gold": "direct_debit_payment_not_recognised",
+   "answer": "request_refund"
+  },
+  {
+   "text": "When I try and to buy something using my card it keeps getting declined.",
+   "gold": "declined_transfer",
+   "answer": "declined_card_payment"
+  },
+  {
+   "text": "Can I have a new card shipped to China?",
+   "gold": "card_about_to_expire",
+   "answer": "order_physical_card"
+  },
+  {
+   "text": "When will my card arrive?",
+   "gold": "card_delivery_estimate",
+   "answer": "card_arrival"
+  },
+  {
+   "text": "Why am I charged whenever I withdraw cash?",
+   "gold": "cash_withdrawal_charge",
+   "answer": "wrong_exchange_rate_for_cash_withdrawal"
+  },
+  {
+   "text": "Do you charge extra for duplicate cards?",
+   "gold": "getting_spare_card",
+   "answer": "extra_charge_on_statement"
+  },
+  {
+   "text": "My top up is not working in Apple Pay.",
+   "gold": "apple_pay_or_google_pay",
+   "answer": "topping_up_by_card"
+  }
+ ]
+}
