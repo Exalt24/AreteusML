@@ -145,6 +145,8 @@ ignore = [
 "scripts/*" = ["T20", "E402", "S603", "S607"]
 "backend/tests/*" = ["S101", "S106"]
 "ml/tests/*" = ["S101"]
+"llm/*" = ["T20", "S310"]  # command line scripts that print their results; the URL is the local server
+"llm/tests/*" = ["S101"]
 "ml/utils/reproducibility.py" = ["T20"]
 
 [tool.pytest.ini_options]

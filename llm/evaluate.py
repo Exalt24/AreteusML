@@ -1,4 +1,4 @@
-"""Score a served model on the Banking77 test split through an OpenAI-compatible chat endpoint (vLLM serves one).
+"""Score a served model on the Banking77 test split through an OpenAI-compatible chat endpoint (vLLM serves one, and so does `llm/serve.py` on Windows).
 
 Same test rows as the ModernBERT run (stratified 70/15/15, seed 42). The model answers with one intent name; an answer that is not one of the 77 names counts as wrong and is counted
 separately, so a model that rambles is visible and not silently dropped. Requests go out from a thread pool so the server batches them, and the wall time gives a requests per second figure.
@@ -54,12 +54,24 @@ def main() -> None:
     invalid = sum(p == -1 for p in pred)
     lat = sorted(r[1] for r in results)
     out = {
-        "model": a.model, "rows": len(gold), "accuracy": round(sum(p == g for p, g in zip(pred, gold)) / len(gold), 4),
-        "f1_macro": round(f1_score(gold, pred, average="macro", labels=list(range(len(LABEL_NAMES))), zero_division=0), 4),
-        "not_an_intent_name": invalid, "wall_seconds": round(wall, 1), "requests_per_second": round(len(gold) / wall, 2),
+        "model": a.model,
+        "rows": len(gold),
+        "accuracy": round(sum(p == g for p, g in zip(pred, gold, strict=True)) / len(gold), 4),
+        "f1_macro": round(
+            f1_score(gold, pred, average="macro", labels=list(range(len(LABEL_NAMES))), zero_division=0), 4
+        ),
+        "not_an_intent_name": invalid,
+        "wall_seconds": round(wall, 1),
+        "requests_per_second": round(len(gold) / wall, 2),
         "completion_tokens_per_second": round(sum(r[2] for r in results) / wall, 1),
-        "latency_p50_s": round(statistics.median(lat), 3), "latency_p95_s": round(lat[int(0.95 * (len(lat) - 1))], 3), "workers": a.workers,
-        "examples_wrong": [{"text": t, "gold": LABEL_NAMES[g], "answer": r[0]} for t, g, p, r in zip(texts, gold, pred, results) if p != g][:8],
+        "latency_p50_s": round(statistics.median(lat), 3),
+        "latency_p95_s": round(lat[int(0.95 * (len(lat) - 1))], 3),
+        "workers": a.workers,
+        "examples_wrong": [
+            {"text": t, "gold": LABEL_NAMES[g], "answer": r[0]}
+            for t, g, p, r in zip(texts, gold, pred, results, strict=True)
+            if p != g
+        ][:8],
     }
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(out, indent=1))

@@ -1,4 +1,4 @@
-"""QLoRA fine-tune of a 7B instruct model on Banking77 intent labels.
+"""QLoRA fine-tune of a small instruct model (Qwen2.5 1.5B by default, --base takes a larger one) on Banking77 intent labels.
 
 The base model is loaded in 4-bit NF4, the LoRA adapter (rank 16 on every attention and MLP projection)
 is the only thing trained, and the loss is taken on the answer tokens only. Plain PyTorch loop on purpose:
@@ -22,7 +22,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 from llm.data import messages, splits
 
-BASE = "Qwen/Qwen2.5-7B-Instruct"
+BASE = "Qwen/Qwen2.5-1.5B-Instruct"
 
 
 def encode(tok, text: str, label: int, max_len: int) -> dict:
@@ -31,7 +31,7 @@ def encode(tok, text: str, label: int, max_len: int) -> dict:
     full = tok.apply_chat_template(messages(text, label), tokenize=False)
     p_ids = tok(prompt, add_special_tokens=False)["input_ids"]
     f_ids = tok(full, add_special_tokens=False)["input_ids"][:max_len]
-    labels = [-100] * len(p_ids) + f_ids[len(p_ids):]
+    labels = [-100] * len(p_ids) + f_ids[len(p_ids) :]
     return {"input_ids": f_ids, "labels": labels[: len(f_ids)]}
 
 
@@ -65,10 +65,10 @@ def main() -> None:
     random.seed(42)
     torch.manual_seed(42)
     tok = AutoTokenizer.from_pretrained(a.base)
-    train_df, val_df, _ = splits()
+    train_df, _, _ = splits()
     if a.limit:
         train_df = train_df.sample(a.limit, random_state=42)
-    rows = [encode(tok, t, int(y), a.max_len) for t, y in zip(train_df["text"], train_df["label"])]
+    rows = [encode(tok, t, int(y), a.max_len) for t, y in zip(train_df["text"], train_df["label"], strict=True)]
 
     bnb = BitsAndBytesConfig(
         load_in_4bit=True,
@@ -76,7 +76,9 @@ def main() -> None:
         bnb_4bit_use_double_quant=True,
         bnb_4bit_compute_dtype=torch.bfloat16,
     )
-    model = AutoModelForCausalLM.from_pretrained(a.base, quantization_config=bnb, dtype=torch.bfloat16, device_map={"": 0})
+    model = AutoModelForCausalLM.from_pretrained(
+        a.base, quantization_config=bnb, dtype=torch.bfloat16, device_map={"": 0}
+    )
     # Non-reentrant checkpointing: the reentrant default fails with "does not require grad" on this transformers and peft pair.
     model = prepare_model_for_kbit_training(
         model, use_gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False}
@@ -84,7 +86,10 @@ def main() -> None:
     model = get_peft_model(
         model,
         LoraConfig(
-            r=16, lora_alpha=32, lora_dropout=0.05, task_type="CAUSAL_LM",
+            r=16,
+            lora_alpha=32,
+            lora_dropout=0.05,
+            task_type="CAUSAL_LM",
             target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
         ),
     )
@@ -110,13 +115,21 @@ def main() -> None:
             micro += 1
             if micro % a.accum == 0:
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-                opt.step(); sched.step(); opt.zero_grad(set_to_none=True)
+                opt.step()
+                sched.step()
+                opt.zero_grad(set_to_none=True)
                 step += 1
                 if step % 10 == 0 or step == steps_total:
-                    rec = {"step": step, "of": steps_total, "loss": round(run_loss / (10 * a.accum), 4) if step % 10 == 0 else None,
-                           "seconds": round(time.time() - t0), "gpu_gb": round(torch.cuda.max_memory_allocated() / 2**30, 1)}
+                    rec = {
+                        "step": step,
+                        "of": steps_total,
+                        "loss": round(run_loss / (10 * a.accum), 4) if step % 10 == 0 else None,
+                        "seconds": round(time.time() - t0),
+                        "gpu_gb": round(torch.cuda.max_memory_allocated() / 2**30, 1),
+                    }
                     run_loss = 0.0
-                    log.append(rec); print(json.dumps(rec), flush=True)
+                    log.append(rec)
+                    print(json.dumps(rec), flush=True)
                 if step >= steps_total:
                     break
         epoch += 1
@@ -124,7 +137,9 @@ def main() -> None:
     out_dir = Path(a.out)
     model.save_pretrained(out_dir)
     tok.save_pretrained(out_dir)
-    (out_dir / "train_log.json").write_text(json.dumps({"base": a.base, "rows": len(rows), "steps": steps_total, "log": log}, indent=1))
+    (out_dir / "train_log.json").write_text(
+        json.dumps({"base": a.base, "rows": len(rows), "steps": steps_total, "log": log}, indent=1)
+    )
     print("saved", out_dir, flush=True)
 
 

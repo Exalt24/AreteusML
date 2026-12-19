@@ -14,10 +14,13 @@ import argparse
 import asyncio
 import time
 from contextlib import asynccontextmanager
-from typing import Callable
+from typing import TYPE_CHECKING
 
 from fastapi import FastAPI
 from pydantic import BaseModel
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 class ChatRequest(BaseModel):
@@ -30,7 +33,12 @@ class ChatRequest(BaseModel):
 class Batcher:
     """Collects requests for `wait_s` or until `max_batch` and runs them through one `generate_batch` call."""
 
-    def __init__(self, generate_batch: Callable[[list[list[dict]], int], list[tuple[str, int]]], max_batch: int = 16, wait_s: float = 0.02):
+    def __init__(
+        self,
+        generate_batch: Callable[[list[list[dict]], int], list[tuple[str, int]]],
+        max_batch: int = 16,
+        wait_s: float = 0.02,
+    ):
         self.generate_batch, self.max_batch, self.wait_s = generate_batch, max_batch, wait_s
         self.queue: asyncio.Queue = asyncio.Queue()
         self.batches_run = 0
@@ -52,7 +60,7 @@ class Batcher:
                     break
                 try:
                     items.append(await asyncio.wait_for(self.queue.get(), left))
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     break
             self.batches_run += 1
             self.largest_batch = max(self.largest_batch, len(items))
@@ -60,7 +68,7 @@ class Batcher:
                 outs = await loop.run_in_executor(
                     None, self.generate_batch, [i[0] for i in items], max(i[1] for i in items)
                 )
-                for (_, _, fut), out in zip(items, outs):
+                for (_, _, fut), out in zip(items, outs, strict=True):
                     fut.set_result(out)
             except Exception as exc:  # one bad batch must not stop the server
                 for _, _, fut in items:
@@ -81,13 +89,20 @@ def make_app(generate_batch, model_name: str, max_batch: int = 16) -> FastAPI:
 
     @app.get("/health")
     def health() -> dict:
-        return {"status": "ok", "model": model_name, "batches_run": batcher.batches_run, "largest_batch": batcher.largest_batch}
+        return {
+            "status": "ok",
+            "model": model_name,
+            "batches_run": batcher.batches_run,
+            "largest_batch": batcher.largest_batch,
+        }
 
     @app.post("/v1/chat/completions")
     async def chat(req: ChatRequest) -> dict:
         text, n_tokens = await batcher.submit(req.messages, req.max_tokens)
         return {
-            "object": "chat.completion", "model": req.model, "created": int(time.time()),
+            "object": "chat.completion",
+            "model": req.model,
+            "created": int(time.time()),
             "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": text}}],
             "usage": {"completion_tokens": n_tokens},
         }
@@ -113,7 +128,7 @@ def load_generator(base: str, adapter: str | None):
         enc = tok(prompts, return_tensors="pt", padding=True, add_special_tokens=False).to("cuda")
         out = model.generate(**enc, max_new_tokens=max_tokens, do_sample=False, pad_token_id=tok.pad_token_id)
         results = []
-        for row in out[:, enc["input_ids"].shape[1]:]:
+        for row in out[:, enc["input_ids"].shape[1] :]:
             ids = [i for i in row.tolist() if i != tok.pad_token_id]
             if tok.eos_token_id in ids:
                 ids = ids[: ids.index(tok.eos_token_id)]

@@ -235,6 +235,16 @@ On the RunPod run of 2026-12-10 (an RTX 3080 at $0.17 per hour, pod alive for 22
 
 The same benchmark also ran on a local RTX 5070 Ti (`python runpod/run_gpu_inference.py --local`, output in [`runpod/results/2026-12-10-local-run.txt`](runpod/results/2026-12-10-local-run.txt)): 12.1 ms at p50 for a single fp32 request, and batches of 128 at 1,483 queries per second in fp32 and 3,444 in fp16. [`runpod/Dockerfile`](runpod/Dockerfile) packages the benchmark as an image that serves its result on port 8000 and can be deployed to a RunPod pod as is; I have not built that image or run it on a pod, only the script path above.
 
+## Fine-tuning a small LLM with QLoRA, serving it and testing it against its base model
+
+The Banking77 task again, this time with a chat model that must answer with one of the 77 intent names. `llm/train_qlora.py` trains a LoRA adapter on Qwen2.5-1.5B-Instruct loaded in 4-bit NF4 with bitsandbytes, `llm/serve.py` merges the adapter and serves it behind a FastAPI chat endpoint that batches requests, and `llm/evaluate.py` scores both models on the same 1,963 test rows the ModernBERT run uses. On the local RTX 5070 Ti (2026-12-19), trained on 1,000 of the 9,158 training rows for one epoch in 396 seconds:
+
+| Model | Accuracy | F1 macro | Answers that are not an intent name | Requests per second |
+|-------|----------|----------|-------------------------------------|---------------------|
+| Qwen2.5-1.5B-Instruct, base, same prompt | 42.1% | 41.6% | 226 of 1,963 | 29.8 |
+| Same model, QLoRA adapter merged | **70.2%** | **71.0%** | 70 of 1,963 | 31.1 |
+
+It is not like for like with ModernBERT's 91.3% above, which trained on all the rows. vLLM does not run on native Windows, so the serving is Hugging Face Transformers behind FastAPI and I have not run vLLM; I ran the 1.5B model only, not a 7B. Seven tests cover the label mask, the batcher and the endpoint. The run, the repeat commands and the limits are in [`docs/llm/README.md`](docs/llm/README.md).
 ## Experiment tracking, model registry and a Keras baseline
 
 `python -m ml.mlops.run` trains three TF-IDF candidates on the saved split, logs each to MLflow (params, metrics, a stamp, the model), registers each as a model version in a local SQLite store, and gives the `champion` alias only to a version that passes a gate. Code: [`ml/mlops/`](ml/mlops/) and [`ml/training/train_keras_baseline.py`](ml/training/train_keras_baseline.py).

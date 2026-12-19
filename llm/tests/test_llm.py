@@ -35,7 +35,7 @@ def test_encode_masks_the_prompt_and_keeps_the_answer_tokens():
 
     row = encode(FakeTok(), "lost my card", 5, max_len=100_000)
     assert len(row["input_ids"]) == len(row["labels"])
-    answer = [t for t, lab in zip(row["input_ids"], row["labels"]) if lab != -100]
+    answer = [t for t, lab in zip(row["input_ids"], row["labels"], strict=True) if lab != -100]
     assert "".join(map(chr, answer)).endswith(LABEL_NAMES[5])
     assert row["labels"][0] == -100 and row["labels"][len(SYSTEM)] == -100
 
@@ -85,6 +85,7 @@ def test_server_batches_requests_that_arrive_together_and_keeps_each_answer_with
         return [(m[-1]["content"], 1) for m in batch]
 
     with TestClient(make_app(gen, "fake", max_batch=8)) as c:
+
         def call(i):
             r = c.post("/v1/chat/completions", json={"messages": messages(f"q{i}")})
             return i, r.json()["choices"][0]["message"]["content"]
