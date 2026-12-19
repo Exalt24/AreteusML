@@ -237,14 +237,17 @@ The same benchmark also ran on a local RTX 5070 Ti (`python runpod/run_gpu_infer
 
 ## Fine-tuning a small LLM with QLoRA, serving it and testing it against its base model
 
-The Banking77 task again, this time with a chat model that must answer with one of the 77 intent names. `llm/train_qlora.py` trains a LoRA adapter on Qwen2.5-1.5B-Instruct loaded in 4-bit NF4 with bitsandbytes, `llm/serve.py` merges the adapter and serves it behind a FastAPI chat endpoint that batches requests, and `llm/evaluate.py` scores both models on the same 1,963 test rows the ModernBERT run uses. On the local RTX 5070 Ti (2026-12-19), trained on 1,000 of the 9,158 training rows for one epoch in 396 seconds:
+The Banking77 task again, this time with a chat model that must answer with one of the 77 intent names. `llm/train_qlora.py` trains a LoRA adapter on Qwen2.5-1.5B-Instruct loaded in 4-bit NF4 with bitsandbytes in a plain PyTorch loop, `llm/serve.py` merges the adapter and serves it with Hugging Face Transformers behind a FastAPI chat endpoint that batches requests, `llm/train_unsloth.py` repeats the training through Unsloth, `llm/merge.py` writes the merged model so vLLM can load it, and `llm/evaluate.py` scores every model on the same 1,963 test rows the ModernBERT run uses. On the local RTX 5070 Ti (2026-12-19), trained on 1,000 of the 9,158 training rows for one epoch in 396 seconds:
 
-| Model | Accuracy | F1 macro | Answers that are not an intent name | Requests per second |
-|-------|----------|----------|-------------------------------------|---------------------|
-| Qwen2.5-1.5B-Instruct, base, same prompt | 42.1% | 41.6% | 226 of 1,963 | 29.8 |
-| Same model, QLoRA adapter merged | **70.2%** | **71.0%** | 70 of 1,963 | 31.1 |
+| Model and server | Accuracy | F1 macro | Answers that are not an intent name | Requests per second |
+|------------------|----------|----------|-------------------------------------|---------------------|
+| Qwen2.5-1.5B-Instruct, base, same prompt, Transformers | 42.1% | 41.6% | 226 of 1,963 | 29.8 |
+| Same model, QLoRA adapter merged, Transformers | **70.2%** | **71.0%** | 70 of 1,963 | 31.1 |
+| Same merged model, vLLM in Docker | 70.0% | 70.9% | 70 of 1,963 | 328.4 |
+| Adapter trained with Unsloth, merged, Transformers | 71.7% | 72.2% | 34 of 1,963 | 33.0 |
 
-It is not like for like with ModernBERT's 91.3% above, which trained on all the rows. vLLM does not run on native Windows, so the serving is Hugging Face Transformers behind FastAPI and I have not run vLLM; I ran the 1.5B model only, not a 7B. Seven tests cover the label mask, the batcher and the endpoint. The run, the repeat commands and the limits are in [`docs/llm/README.md`](docs/llm/README.md).
+The vLLM row is the official `vllm/vllm-openai` image with the merged model mounted, which is how I ran vLLM on this Windows machine; it answers the same test rows about ten times faster than the Transformers server (32 client threads against 16, so a rough ratio), and its accuracy differs by a few rows from the Transformers run. It is not like for like with ModernBERT's 91.3% above, which trained on all the rows. I ran the 1.5B model only, not a 7B. Seven tests cover the label mask, the batcher and the endpoint. The run, the repeat commands and the limits are in [`docs/llm/README.md`](docs/llm/README.md).
+
 ## Experiment tracking, model registry and a Keras baseline
 
 `python -m ml.mlops.run` trains three TF-IDF candidates on the saved split, logs each to MLflow (params, metrics, a stamp, the model), registers each as a model version in a local SQLite store, and gives the `champion` alias only to a version that passes a gate. Code: [`ml/mlops/`](ml/mlops/) and [`ml/training/train_keras_baseline.py`](ml/training/train_keras_baseline.py).

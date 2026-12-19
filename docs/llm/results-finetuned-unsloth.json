@@ -1,0 +1,55 @@
+{
+ "model": "finetuned-unsloth-1.5b",
+ "rows": 1963,
+ "accuracy": 0.7168,
+ "f1_macro": 0.722,
+ "not_an_intent_name": 34,
+ "wall_seconds": 59.5,
+ "requests_per_second": 32.99,
+ "completion_tokens_per_second": 134.7,
+ "latency_p50_s": 0.469,
+ "latency_p95_s": 0.699,
+ "workers": 16,
+ "examples_wrong": [
+  {
+   "text": "I seem to have a problem here, I bought something about a 2 weeks ago and just now received the payment back into my account and I've already received the item. Can you tell me what is going on here?",
+   "gold": "reverted_card_payment?",
+   "answer": "pending_card_payment"
+  },
+  {
+   "text": "I would like to dispute a payment I didnt make",
+   "gold": "direct_debit_payment_not_recognised",
+   "answer": "revert_card_payment"
+  },
+  {
+   "text": "When I try and to buy something using my card it keeps getting declined.",
+   "gold": "declined_transfer",
+   "answer": "declined_card_payment"
+  },
+  {
+   "text": "Can I have a new card shipped to China?",
+   "gold": "card_about_to_expire",
+   "answer": "card_delivery_estimate"
+  },
+  {
+   "text": "After a transfer, I see an extra fee.  Why?",
+   "gold": "transfer_fee_charged",
+   "answer": "top_up_by_bank_transfer_charge"
+  },
+  {
+   "text": "How long do transfers to international banks take? I made one to france a couple of days ago, but it's still not there.",
+   "gold": "balance_not_updated_after_bank_transfer",
+   "answer": "transfer_not_received_by_recipient"
+  },
+  {
+   "text": "Do i have to wait to get the pin or can i set up a pin",
+   "gold": "get_physical_card",
+   "answer": "set_new_pin"
+  },
+  {
+   "text": "When will my card arrive?",
+   "gold": "card_delivery_estimate",
+   "answer": "card_arrival"
+  }
+ ]
+}

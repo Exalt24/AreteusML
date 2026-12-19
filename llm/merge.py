@@ -1,6 +1,6 @@
 """Merge a LoRA adapter into its base model and save a plain Hugging Face folder that vLLM or Transformers can load.
 
-    python -m llm.merge --base Qwen/Qwen2.5-1.5B-Instruct --adapter out/adapter --out out/merged
+python -m llm.merge --base Qwen/Qwen2.5-1.5B-Instruct --adapter out/adapter --out out/merged
 """
 
 from __future__ import annotations
