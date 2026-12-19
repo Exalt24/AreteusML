@@ -148,7 +148,7 @@ ignore = [
 "ml/utils/reproducibility.py" = ["T20"]
 
 [tool.pytest.ini_options]
-testpaths = ["backend/tests", "ml/tests"]
+testpaths = ["backend/tests", "ml/tests", "llm/tests"]
 asyncio_mode = "auto"
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
