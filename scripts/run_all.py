@@ -109,7 +109,7 @@ def stop_from_pid_file():
         print("No running services found (no .run_all.pid file).")
         return
 
-    pids = PID_FILE.read_text().strip().splitlines()
+    pids = PID_FILE.read_text(encoding="utf-8").strip().splitlines()
     print(f"Stopping {len(pids)} processes from previous run...")
 
     for line in pids:
@@ -128,7 +128,7 @@ def stop_from_pid_file():
 
 def save_pid_file():
     lines = [f"{name}={proc.pid}" for name, proc in processes.items()]
-    PID_FILE.write_text("\n".join(lines))
+    PID_FILE.write_text("\n".join(lines), encoding="utf-8")
 
 
 def check_health(name: str) -> bool:
@@ -208,7 +208,9 @@ def main():
 
     # Wait for services to come up
     print("\nWaiting for services to be ready...")
-    time.sleep(8)
+    deadline = time.time() + 30
+    while time.time() < deadline and not all(check_health(n) for n in enabled):
+        time.sleep(0.5)
 
     all_ready = True
     for name in enabled:
