@@ -12,7 +12,8 @@ Seven more runs on top of the QLoRA fine-tune in [README.md](README.md), all on 
 | SGLang, bf16 | Merged model, second run | 71.1% | 71.0% | 9 | 206.7 |
 | SGLang, fp8 weights | Merged model, second run | 71.0% | 70.9% | 9 | 197.6 |
 | TensorRT-LLM, PyTorch backend | Merged model, second run | 70.9% | 70.7% | 8 | 286.8 |
-| vLLM, same session | Merged model, second run | VLLM2_ACC | VLLM2_F1 | VLLM2_INV | VLLM2_RPS |
+| vLLM 0.35.0, same session | Merged model, second run | 70.2% | 71.1% | 71 | 346.7 |
+| vLLM 0.35.0 without the model's generation config | Merged model, second run | 70.9% | 70.9% | 8 | 337.4 |
 | Distillation, student 0.5B | Trained on 2,302 synthetic rows only | 52.5% | 52.1% | 41 | 58.0 |
 | Student control | Same 0.5B, 1,000 real rows | 57.9% | 56.3% | 45 | 54.8 |
 | Student base | Qwen2.5-0.5B-Instruct, no training | 19.3% | 19.9% | 857 | 61.8 |
@@ -42,7 +43,7 @@ Limits: one run per setting, 1,000 pairs, no reward model and no online sampling
 
 ## 2. SGLang, fp8 weights and TensorRT-LLM
 
-The merged tuned model from `llm.merge` served three ways from official Docker images on the same GPU, each scored twice on the same server. The second run on each server was the faster one, which I read as warm-up (graph capture and kernel compilation on the first requests); the second run is the one in the summary table and both are kept in this folder.
+The merged tuned model from `llm.merge` served from official Docker images on the same GPU (SGLang, TensorRT-LLM, and vLLM again so all three ran in one session), each scored twice on the same server. The second run on each server was the faster one, which I read as warm-up (graph capture and kernel compilation on the first requests); the second run is the one in the summary table and both are kept in this folder.
 
 | Server | Run | Accuracy | Requests per second | p50 / p95 latency | Weights in GPU memory |
 |--------|-----|----------|---------------------|-------------------|-----------------------|
@@ -52,16 +53,18 @@ The merged tuned model from `llm.merge` served three ways from official Docker i
 | SGLang fp8 | second | 71.0% | 197.6 | 0.157 s / 0.265 s | |
 | TensorRT-LLM | first | 71.0% | 173.1 | 0.140 s / 0.535 s | |
 | TensorRT-LLM | second | 70.9% | 286.8 | 0.105 s / 0.174 s | |
-| vLLM | first | VLLM1_ACC | VLLM1_RPS | VLLM1_LAT | |
-| vLLM | second | VLLM2_ACC | VLLM2_RPS | VLLM2_LAT | |
+| vLLM 0.35.0 | first | 70.1% | 331.0 | 0.094 s / 0.133 s | 2.97 GB |
+| vLLM 0.35.0 | second | 70.2% | 346.7 | 0.090 s / 0.130 s | |
+| vLLM 0.35.0, `--generation-config vllm` | first | 71.1% | 334.3 | 0.093 s / 0.135 s | |
+| vLLM 0.35.0, `--generation-config vllm` | second | 70.9% | 337.4 | 0.091 s / 0.138 s | |
 
-The files are `results-finetuned-sglang.json`, `results-finetuned-sglang-run2.json`, `results-finetuned-sglang-fp8.json`, `results-finetuned-sglang-fp8-run2.json`, `results-finetuned-trtllm.json`, `results-finetuned-trtllm-run2.json` and the vLLM files; start-up logs are in [`logs/`](logs/).
+The files are `results-finetuned-sglang.json`, `results-finetuned-sglang-run2.json`, `results-finetuned-sglang-fp8.json`, `results-finetuned-sglang-fp8-run2.json`, `results-finetuned-trtllm.json`, `results-finetuned-trtllm-run2.json`, `results-finetuned-vllm-session2-run1.json`, `results-finetuned-vllm-session2-run2.json` and the two `results-finetuned-vllm-no-generation-config-run*.json`; start-up logs are in [`logs/`](logs/).
 
 - SGLang is `lmsysorg/sglang:latest` (60 GB), FlashInfer attention, started with `--dtype bfloat16 --context-length 2048 --mem-fraction-static 0.6`. It ran on the Blackwell card without changes.
 - The quantisation comparison is SGLang's own `--quantization fp8` flag on the same merged model, which stores the weights in 8 bits at load time. The weights take 1.76 GB against 3.03 GB and accuracy moved by 0.1 points, inside run to run noise. Speed did not improve (197.6 against 206.7 requests per second) because a 1.5B model on a 16 GB card is not limited by weight memory at this load. I did not compare AWQ or GPTQ.
 - TensorRT-LLM is NVIDIA's `nvcr.io/nvidia/tensorrt-llm/release:1.3.0rc29` (54 GB) running `trtllm-serve /model --backend pytorch`. That is the PyTorch backend of TensorRT-LLM 1.3, which compiled its FlashInfer sampling kernels for the card on first start (about two minutes in the log). I did not build a separate TensorRT engine with `trtllm-build`, so this row is TensorRT-LLM's runtime and not an ahead-of-time engine. It ran on the RTX 5070 Ti and answered all 1,963 requests.
-- Accuracy is about the same across servers (70.4% to 71.1%) and the count of answers that are not an intent name is 7 to 9 on SGLang and TensorRT-LLM against 70 for the earlier vLLM and Transformers runs; I did not find out why, so I do not draw anything from it.
-- VLLM_SENTENCE
+- vLLM, run again in the same session as the others, was the fastest: 346.7 requests per second against 286.8 for TensorRT-LLM and 206.7 for SGLang, so on this card and this short classification load the order is vLLM, TensorRT-LLM, SGLang. The first vLLM write-up (328.4) agrees with it.
+- The count of answers that are not an intent name was 70 on vLLM and on the Transformers server but 7 to 9 on SGLang and TensorRT-LLM. The merged model's `generation_config.json` carries `repetition_penalty` 1.1, which vLLM and Hugging Face apply on their own and, going by the counts, the other two did not; label names appear in the prompt, so a repetition penalty pushes the model off them. Starting vLLM with `--generation-config vllm` (ignore the model's file) gave 70.9% with 8 invalid answers at 337.4 requests per second. So the 70.2% and 70.0% rows elsewhere in these docs include that penalty, and every Transformers row (base, tuned, DPO, students) carries it equally, which keeps those comparisons fair; I did not rerun them without the penalty.
 
 ```
 docker run --rm --name sglang --gpus all --ipc=host -p 8031:30000 -v ./out/merged:/model:ro lmsysorg/sglang:latest python3 -m sglang.launch_server --model-path /model --host 0.0.0.0 --port 30000 --served-model-name finetuned-sglang --dtype bfloat16 --context-length 2048 --mem-fraction-static 0.6

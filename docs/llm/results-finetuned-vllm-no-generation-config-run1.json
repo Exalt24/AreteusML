@@ -1,0 +1,56 @@
+{
+ "model": "finetuned-vllm",
+ "rows": 1963,
+ "accuracy": 0.7106,
+ "f1_macro": 0.7095,
+ "not_an_intent_name": 8,
+ "wall_seconds": 5.9,
+ "requests_per_second": 334.27,
+ "completion_tokens_per_second": 1692.1,
+ "latency_p50_s": 0.093,
+ "latency_p95_s": 0.135,
+ "workers": 32,
+ "shots": 0,
+ "examples_wrong": [
+  {
+   "text": "I seem to have a problem here, I bought something about a 2 weeks ago and just now received the payment back into my account and I've already received the item. Can you tell me what is going on here?",
+   "gold": "reverted_card_payment?",
+   "answer": "direct_debit_payment_not_recognised"
+  },
+  {
+   "text": "I would like to dispute a payment I didnt make",
+   "gold": "direct_debit_payment_not_recognised",
+   "answer": "reverted_card_payment?"
+  },
+  {
+   "text": "When I try and to buy something using my card it keeps getting declined.",
+   "gold": "declined_transfer",
+   "answer": "declined_card_payment"
+  },
+  {
+   "text": "Can I have a new card shipped to China?",
+   "gold": "card_about_to_expire",
+   "answer": "card_delivery_estimate"
+  },
+  {
+   "text": "How long do transfers to international banks take? I made one to france a couple of days ago, but it's still not there.",
+   "gold": "balance_not_updated_after_bank_transfer",
+   "answer": "transfer_not_received_by_recipient"
+  },
+  {
+   "text": "Do i have to wait to get the pin or can i set up a pin",
+   "gold": "get_physical_card",
+   "answer": "change_pin"
+  },
+  {
+   "text": "Where is my PIN number located?",
+   "gold": "get_physical_card",
+   "answer": "change_pin"
+  },
+  {
+   "text": "Do you charge extra for duplicate cards?",
+   "gold": "getting_spare_card",
+   "answer": "extra_charge_on_statement"
+  }
+ ]
+}

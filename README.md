@@ -245,6 +245,7 @@ The Banking77 task again, this time with a chat model that must answer with one 
 | Same model, QLoRA adapter merged, Transformers | **70.2%** | **71.0%** | 70 of 1,963 | 31.1 |
 | Same merged model, vLLM in Docker | 70.0% | 70.9% | 70 of 1,963 | 328.4 |
 | Adapter trained with Unsloth, merged, Transformers | 71.7% | 72.2% | 34 of 1,963 | 33.0 |
+| Same merged model, vLLM in Docker, rerun in the same session as the next three | 70.2% | 71.1% | 71 of 1,963 | 346.7 |
 | Same merged model, SGLang in Docker | 71.1% | 71.0% | 9 of 1,963 | 206.7 |
 | Same merged model, SGLang with fp8 weights | 71.0% | 70.9% | 9 of 1,963 | 197.6 |
 | Same merged model, TensorRT-LLM in Docker | 70.9% | 70.7% | 8 of 1,963 | 286.8 |
