@@ -77,7 +77,10 @@ def main() -> None:
         bnb_4bit_compute_dtype=torch.bfloat16,
     )
     model = AutoModelForCausalLM.from_pretrained(a.base, quantization_config=bnb, dtype=torch.bfloat16, device_map={"": 0})
-    model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+    # Non-reentrant checkpointing: the reentrant default fails with "does not require grad" on this transformers and peft pair.
+    model = prepare_model_for_kbit_training(
+        model, use_gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False}
+    )
     model = get_peft_model(
         model,
         LoraConfig(
