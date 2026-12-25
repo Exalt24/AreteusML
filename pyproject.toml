@@ -34,17 +34,17 @@ dependencies = [
     "optimum>=2.2.0,<3",
     # API
     "fastapi>=0.139.0,<1",
-    "uvicorn[standard]==0.56.0",
+    "uvicorn[standard]==0.58.0",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
     "pyjwt>=2.12,<3",
     "passlib[bcrypt]==1.9.6",
-    "redis==8.2.0",
+    "redis==8.2.1",
     "slowapi==0.1.10",
     "httpx==0.29.0",
     # Monitoring
     "evidently==0.7.23",
-    "prometheus-client==0.26.0",
+    "prometheus-client==0.27.0",
     # Dashboard
     "streamlit>=1.54.0,<2",
     "streamlit-shadcn-ui==1.6.0",
@@ -61,7 +61,7 @@ dependencies = [
     "python-dotenv==1.2.4",
     "loguru==0.8.0",
     "rich==15.0.0",
-    "typer==0.29.3",
+    "typer==0.29.4",
     "onnxscript>=0.6.2",
 ]
 
@@ -70,7 +70,7 @@ dev = [
     "pytest>=9.0.3,<10",
     "pytest-asyncio>=1.0.0,<2",
     "pytest-cov==7.1.0",
-    "ruff==0.17.7",
+    "ruff==0.17.8",
     "pre-commit==4.7.0",
     "locust==2.48.0",
     "ipykernel==7.4.0",
