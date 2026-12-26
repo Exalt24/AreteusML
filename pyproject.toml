@@ -23,8 +23,6 @@ dependencies = [
     "pandas==3.1.2",
     "numpy==2.4.6",
     "pandera==0.36.0",
-    "dvc>=3.59,<4",
-    "dvc-s3>=3.2,<4",
     "pathspec<2",
     # Experiment Tracking
     "mlflow>=3.11.1,<4",
