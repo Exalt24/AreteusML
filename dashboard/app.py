@@ -183,9 +183,12 @@ def spreadsheet_safe(value):
 
     A signed number runs nothing and is left alone, so amounts and phone numbers come back as they went in.
     """
-    if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r")):
-        return value if SIGNED_NUMBER.fullmatch(value) else "'" + value
-    return value
+    if not isinstance(value, str):
+        return value
+    if value.startswith(("=", "+", "-", "@", "\t", "\r")) and not SIGNED_NUMBER.fullmatch(value):
+        value = "'" + value
+    # The table's own CSV button does not quote a lone carriage return, which would start a new cell.
+    return value.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def download_table(df: pd.DataFrame, file_name: str, key: str) -> None:
@@ -744,15 +747,17 @@ def page_inference() -> None:
                 with st.spinner(f"Classifying {len(messages)} {noun}...", show_time=True):
                     st.session_state["words"] = []  # a click during the next call must not keep old words
                     st.session_state["results"] = classify(messages)
-                    words, left_out = words_behind(messages[0]) if len(messages) == 1 else ([], 0)
+                    # Everything about this run is kept before the slow word explanation, so a click
+                    # during it cannot leave the last run's file columns beside the new answer.
+                    st.session_state["file_columns"] = others
+                    st.session_state["run_number"] = st.session_state.get("run_number", 0) + 1
+                    single = len(messages) == 1
+                    st.session_state["feedback_id_box"] = (
+                        st.session_state["results"][0].get("prediction_id", "") if single else ""
+                    )
+                    start_correction(st.session_state["feedback_id_box"])
+                    words, left_out = words_behind(messages[0]) if single else ([], 0)
                     st.session_state["words"], st.session_state["words_left_out"] = words, left_out
-                st.session_state["file_columns"] = others
-                st.session_state["run_number"] = st.session_state.get("run_number", 0) + 1
-                single = len(messages) == 1
-                st.session_state["feedback_id_box"] = (
-                    st.session_state["results"][0].get("prediction_id", "") if single else ""
-                )
-                start_correction(st.session_state["feedback_id_box"])
                 announce(st.session_state["results"])
                 answered = True
             except (httpx.HTTPError, ValueError) as exc:

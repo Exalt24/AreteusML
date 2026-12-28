@@ -613,6 +613,12 @@ def test_a_signed_number_comes_back_as_it_went_in():
         assert app.spreadsheet_safe(formula) == "'" + formula
 
 
+def test_a_lone_carriage_return_cannot_start_a_new_cell():
+    assert app.spreadsheet_safe("hello\r=1+1") == "hello\n=1+1"
+    assert app.spreadsheet_safe("a\r\nb") == "a\nb"
+    assert app.spreadsheet_safe("\r=1+1") == "'\n=1+1"
+
+
 def test_a_file_column_never_takes_the_name_of_another():
     data = b"text,intent,file intent\nfirst,x,y\n"
     _, others = app.read_upload("a.csv", data)
