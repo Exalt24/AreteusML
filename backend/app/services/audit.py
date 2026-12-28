@@ -3,6 +3,7 @@
 import json
 import threading
 import uuid
+from collections import OrderedDict
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -74,6 +75,31 @@ def _get_engine():
             if _engine is None:
                 _engine = _connect()
     return _engine
+
+
+# IDs this process handed out: a correction can arrive before the log of its prediction is written.
+_issued: OrderedDict[str, None] = OrderedDict()
+ISSUED_KEPT = 10_000
+
+
+def remember(prediction_id: str) -> None:
+    _issued[prediction_id] = None
+    while len(_issued) > ISSUED_KEPT:
+        _issued.popitem(last=False)
+
+
+async def was_predicted(prediction_id: str) -> bool:
+    """Whether the API ever gave out this ID. Raises when the log cannot be read."""
+    if prediction_id in _issued:
+        return True
+
+    def work():
+        needle = f'"prediction_id": {json.dumps(prediction_id)}'
+        with Session(_get_engine()) as session:
+            found = session.query(AuditLog.id).filter(AuditLog.details.contains(needle, autoescape=True))
+            return found.first() is not None
+
+    return await run_in_threadpool(work)
 
 
 def log_prediction(text: str, prediction: dict):

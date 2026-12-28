@@ -13,7 +13,7 @@ from pydantic import BaseModel, BeforeValidator, Field, StringConstraints
 from backend.app.core import model_loader
 from backend.app.core.cache import cache_prediction, get_cached_prediction
 from backend.app.middleware.rate_limit import limiter
-from backend.app.services.audit import log_prediction
+from backend.app.services.audit import log_prediction, remember
 from backend.app.services.inference import explain, predict_batch, predict_single
 from monitoring.alerts import AlertManager
 from monitoring.performance_tracker import PerformanceTracker
@@ -113,6 +113,7 @@ async def predict(request: Request, body: PredictRequest, background_tasks: Back
         cached["latency_ms"] = round((time.perf_counter() - looked_up) * 1000, 2)  # this request's time
         logger.debug(f"Cache hit for {cache_key[:12]}...")
         cached["prediction_id"] = uuid.uuid4().hex
+        remember(cached["prediction_id"])
         # A correction names this ID, so it has to lead back to the message.
         background_tasks.add_task(log_prediction, body.text, dict(cached))
         PREDICTION_CONFIDENCE.observe(cached["confidence"])
@@ -128,6 +129,7 @@ async def predict(request: Request, body: PredictRequest, background_tasks: Back
     latency_ms = (time.perf_counter() - start) * 1000
 
     prediction_id = uuid.uuid4().hex
+    remember(prediction_id)
 
     response = PredictionResponse(
         label=result.label,
@@ -182,6 +184,7 @@ async def predict_batch_endpoint(request: Request, body: PredictBatchRequest, ba
             alternatives=result.alternatives,
         )
         predictions.append(pred)
+        remember(pred.prediction_id)
         PREDICTION_CONFIDENCE.observe(result.confidence)
         await cache_prediction(_cache_key(text), pred.model_dump())
 

@@ -267,6 +267,7 @@ label[data-focus-visible] {
 }
 
 /* Focus rings Streamlit's own styles would otherwise hide */
+[data-testid="stCode"] button:focus-visible,
 [data-testid="stElementToolbar"] button:focus-visible,
 [data-testid="stMain"]:focus-visible {
     outline: 2px solid var(--accent) !important;

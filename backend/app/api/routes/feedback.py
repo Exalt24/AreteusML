@@ -7,7 +7,7 @@ from loguru import logger
 from pydantic import BaseModel, BeforeValidator, Field
 
 from backend.app.middleware.rate_limit import limiter
-from backend.app.services.audit import get_feedback_stats, log_feedback
+from backend.app.services.audit import get_feedback_stats, log_feedback, was_predicted
 from ml.training.labels import LABEL_NAMES
 
 router = APIRouter(prefix="/feedback")
@@ -19,7 +19,7 @@ def _whole_characters(text):
 
 class FeedbackRequest(BaseModel):
     prediction_id: Annotated[str, BeforeValidator(_whole_characters)] = Field(
-        ..., max_length=64, description="ID of the prediction to correct"
+        ..., min_length=1, max_length=64, description="ID of the prediction to correct"
     )
     correct_label: int = Field(..., ge=0, le=len(LABEL_NAMES) - 1, description="The correct label")
     correct_label_name: str | None = Field(None, max_length=100, description="Ignored: the name follows the number")
@@ -41,6 +41,13 @@ class FeedbackStats(BaseModel):
 async def submit_feedback(request: Request, body: FeedbackRequest):
     """Submit a correction for a prediction."""
     logger.info(f"Feedback received for prediction {body.prediction_id}: label={body.correct_label}")
+    try:
+        known = await was_predicted(body.prediction_id)
+    except Exception as e:
+        logger.error(f"Prediction log not read: {e}")
+        raise HTTPException(status_code=503, detail="The correction could not be saved.") from e
+    if not known:
+        raise HTTPException(status_code=422, detail="No prediction has that ID.")
     try:
         feedback_id = await log_feedback(
             prediction_id=body.prediction_id,

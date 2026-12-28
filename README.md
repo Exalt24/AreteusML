@@ -178,7 +178,9 @@ Predictions need a model in `ml/models/`: run `python3 scripts/download_model.py
 | Prometheus | http://localhost:9090 | Metrics collection (`monitoring` profile) |
 | Grafana | http://localhost:3000 | Monitoring dashboards, admin/admin (`monitoring` profile) |
 
-To run the dashboard alone: `uv run streamlit run dashboard/app.py`. It classifies one message, up to 100 lines, or a `.txt` or `.csv` file (with the API running), shows the per-intent scores weakest first, takes corrections, and downloads its tables as CSV. Without your own reports it shows the published ones from `results/`. Its tests are `uv run --extra dev pytest dashboard/tests`.
+To run the dashboard alone: `uv run streamlit run dashboard/app.py`. It classifies one message, up to 100 lines, or a `.txt` or `.csv` file (with the API running), takes corrections and downloads its tables as CSV. Without your own reports it shows the published ones from `results/`. Its tests are `uv run --extra dev pytest dashboard/tests`.
+
+One process with no API, for a free host: `uv run streamlit run hosted/streamlit_app.py`.
 
 ## Training Details
 

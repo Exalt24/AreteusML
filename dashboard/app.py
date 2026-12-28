@@ -26,6 +26,7 @@ CSS_FILE = DASHBOARD_DIR / "css" / "custom.css"
 # The address, not the name: on Windows `localhost` tries IPv6 first and loses two seconds a call.
 API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
 IN_PROCESS = os.getenv("IN_PROCESS_MODEL") == "1"  # no API: the model runs in this process
+REPO_URL = "https://github.com/Exalt24/AreteusML"
 
 # The reports of the published run are committed here, so a fresh checkout has something to show.
 PUBLISHED = PROJECT_ROOT / "results"
@@ -135,6 +136,62 @@ def load_metrics() -> dict | None:
         return data
     st.error(f"{path.name} does not hold the expected scores. Run the step that made it again.")
     return None
+
+
+def robustness() -> dict:
+    """What ml.training.robustness measured on the served model. Empty when the file does not say."""
+    data = load_json(PUBLISHED / "robustness.json")
+    if not isinstance(data, dict) or not isinstance(data.get("accuracy"), dict):
+        return {}
+    wanted = {"as_written", "one_typo", "two_typos", "all_capitals_as_served"}
+    line = data.get("review_line")
+    figures = {"threshold", "share_marked", "accuracy_unmarked", "errors_marked"}
+    complete = wanted <= data["accuracy"].keys() and isinstance(line, dict) and figures <= line.keys()
+    return data if complete else {}
+
+
+def show_limits() -> None:
+    """Where the served model is weaker than its headline score."""
+    measured = robustness()
+    if not measured:
+        return
+    st.subheader("Limits of the Served Model", anchor=False)
+    cases = {
+        "As written": "as_written",
+        "One typo": "one_typo",
+        "Two typos": "two_typos",
+        "All capitals": "all_capitals_as_served",
+    }
+    for column, (title, key) in zip(st.columns(len(cases)), cases.items(), strict=True):
+        with column:
+            st.metric(title, f"{measured['accuracy'][key] * 100:.1f}%")
+    line = measured["review_line"]
+    st.caption(
+        f"Answers under {line['threshold']:.0%} sure are marked for review. On the test set that marks "
+        f"{line['share_marked']:.1%} of messages and catches {line['errors_marked']:.0%} of the mistakes. "
+        f"The unmarked ones are {line['accuracy_unmarked']:.1%} right."
+    )
+
+
+def show_confused_pairs() -> None:
+    """The mix ups behind the confusion matrix, which is too small to read cell by cell."""
+    pairs = robustness().get("confused_pairs")
+    if not pairs:
+        return
+    st.caption("The most common mix ups of the served model, each with one real test message.")
+    st.dataframe(
+        [
+            {
+                "true intent": readable(p["true"]),
+                "taken for": readable(p["predicted"]),
+                "times": p["count"],
+                "example": p["example"],
+            }
+            for p in pairs
+        ],
+        width="stretch",
+        hide_index=True,
+    )
 
 
 def notebook_state(what: str) -> None:
@@ -438,6 +495,7 @@ def page_overview() -> None:
     else:
         notebook_state("test scores")
 
+    show_limits()
     st.divider()
 
     # --- Training curves from training_history.csv ---
@@ -507,6 +565,7 @@ def page_overview() -> None:
         )
     else:
         empty_state("confusion matrix", TRAIN)
+    show_confused_pairs()
 
     st.divider()
 
@@ -656,7 +715,7 @@ def use_sample(message: str) -> None:
 def start_correction(prediction_id: str) -> None:
     """Keep a half written correction unless it was written for a different prediction."""
     pid = prediction_id.strip()
-    if not pid:
+    if not PREDICTION_ID.fullmatch(pid):  # a mistyped ID is not a new one
         return
     if st.session_state.get("draft_for") not in (None, pid):
         st.session_state.pop("correct_label_box", None)
@@ -686,9 +745,10 @@ def page_inference() -> None:
     """Inference page - submit text to live API."""
     st.header("Inference", anchor=False)
     st.caption("Find out what a customer message is asking for.")
+    line = robustness().get("review_line")
+    unsure = f"under {line['threshold']:.0%} sure" if line else "the model is unsure about"
     st.markdown(
-        "Type or paste a message, or press an example, then press **Predict**. "
-        "Messages the model is unsure about are marked for review."
+        f"Type or paste a message, or press an example, then press **Predict**. Answers {unsure} are marked for review."
     )
     names = label_names()
     if names:
@@ -709,7 +769,7 @@ def page_inference() -> None:
     one_per_line = st.checkbox(f"Each line is its own message (up to {MAX_MESSAGES})", key="one_per_line")
     text = st.text_area(
         "Message",
-        height=160,
+        height=100,
         max_chars=MAX_CHARS * MAX_MESSAGES,  # never cut a paste; check_messages refuses a long message
         placeholder="Paste the message you want to classify...",
         key="message_box",
@@ -758,8 +818,9 @@ def page_inference() -> None:
             noun = "message" if len(messages) == 1 else "messages"
             try:
                 with st.spinner(f"Classifying {len(messages)} {noun}...", show_time=True):
-                    st.session_state["words"] = []  # a click during the next call must not keep old words
-                    st.session_state["results"] = classify(messages)
+                    rows = classify(messages)  # a failed call leaves the last answer whole
+                    st.session_state["words"] = []  # a click during the explanation must not keep old words
+                    st.session_state["results"] = rows
                     # Everything about this run is kept before the slow word explanation, so a click
                     # during it cannot leave the last run's file columns beside the new answer.
                     st.session_state["file_columns"] = others
@@ -844,7 +905,7 @@ def announce(rows: list[dict]) -> None:
     if len(rows) == 1:
         confidence = rows[0].get("confidence", 0.0)
         name = rows[0].get("label_name", rows[0].get("label"))
-        st.toast(f"{readable(name)}: {confidence * 100:.0f}% sure ({confidence_word(confidence)})")
+        st.toast(f"{readable(name)}: {confidence * 100:.1f}% sure ({confidence_word(confidence)})")
     else:
         review = sum(1 for row in rows if row.get("low_confidence"))
         st.toast(f"{len(rows)} classified, {review} to review")
@@ -861,8 +922,6 @@ def show_results(rows: list[dict] | None) -> None:
     if len(rows) == 1:
         result = rows[0]
         confidence = result.get("confidence", 0.0)
-        st.caption("Message")
-        st.text(result.get("text", ""))
         st.metric("Intent", readable(result.get("label_name", result.get("label", "N/A"))))
         c1, c2 = st.columns(2)
         with c1:
@@ -871,7 +930,15 @@ def show_results(rows: list[dict] | None) -> None:
             st.metric("Time taken", f"{result.get('latency_ms', 0.0):.1f}ms")
         if result.get("low_confidence"):
             st.warning("Not sure enough: a person should check this one.")
+            if measured := robustness():
+                scores = measured["accuracy"]
+                st.caption(
+                    "Check the spelling first: one typing mistake in each message lowers the test accuracy "
+                    f"from {scores['as_written']:.1%} to {scores['one_typo']:.1%}."
+                )
         st.markdown(confidence_bar_html(confidence), unsafe_allow_html=True)
+        st.caption("Message")
+        st.text(result.get("text", ""))
         show_runners_up(result.get("alternatives"))
         show_words(st.session_state.get("words"), st.session_state.get("words_left_out", 0))
         st.caption("Prediction ID:")
@@ -1032,7 +1099,7 @@ def page_explainability() -> None:
 def page_feedback() -> None:
     """Feedback page - submit corrections for predictions."""
     st.header("Feedback", anchor=False)
-    st.caption("Tell the model which intent was right, and see what gets corrected most.")
+    st.caption("Record which intent was right, for a person to review. The model does not retrain from corrections.")
 
     # --- Submit Feedback ---
     st.subheader("Submit Correction", anchor=False)
@@ -1116,7 +1183,9 @@ def page_feedback() -> None:
             st.toast("Correction saved")
         except (httpx.HTTPError, ValueError) as exc:
             logger.error(f"Feedback failed: {exc}")
-            say(st.error, plain_error(exc))
+            unknown = isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code == 422
+            no_such = "The API has no prediction with that ID. Copy it from a result on the Inference page."
+            say(st.error, no_such if unknown else plain_error(exc))
             st.caption("What you typed is still here. Press Submit Feedback to try again.")
     elif submit:
         say(st.warning, "Please enter the prediction ID first. The Inference page shows it under each result.")
@@ -1148,7 +1217,7 @@ def page_feedback() -> None:
 
     top_classes = stats.get("top_corrected_classes", [])
     if top_classes:
-        st.subheader("Most Corrected Intents", anchor=False)
+        st.subheader("Intents Most Often Chosen as Correct", anchor=False)
         frame = pd.DataFrame(top_classes)
         st.dataframe(frame, width="stretch", hide_index=True)
         download_table(frame, "most_corrected.csv", "corrected")
@@ -1201,7 +1270,9 @@ ARRIVE = """<script>/* turn {turn} */
 {{
 const main = document.querySelector('[data-testid="stMain"]');
 if (main) main.scrollTo(0, 0);
-if (main && document.activeElement === document.body) main.focus({{preventScroll: true}});
+if (main && (document.activeElement === document.body || main.contains(document.activeElement))) {{
+  main.focus({{preventScroll: true}});
+}}
 const close = document.querySelector('[data-testid="stSidebarCollapseButton"] button');
 const menu = document.querySelector('[data-testid="stSidebar"]');
 const byKeys = menu && menu.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
@@ -1279,6 +1350,10 @@ def main() -> None:
             st.caption("The model runs inside this demo. Messages are not stored, so do not type real account details.")
         else:
             st.caption(f"Live predictions come from {source}. The other pages read saved reports.")
+        links = [f"[Source code]({REPO_URL})", f"[Model card]({REPO_URL}/blob/main/docs/model-card.md)"]
+        if local and not IN_PROCESS:
+            links.append(f"[API docs]({API_URL}/docs)")
+        st.caption(" · ".join(links))
 
     PAGES[page]()
     with st.sidebar:

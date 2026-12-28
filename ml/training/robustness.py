@@ -2,7 +2,7 @@
 
 Scores the official test file as it is, with one and two typos per message, and in all capitals
 with and without the rule the API applies, says what marking unsure answers for review catches,
-and names the intents it finds hardest.
+names the intents it finds hardest and lists the mix ups that happen most.
 Writes results/robustness.json.
 
     uv run python -m ml.data.load_data
@@ -12,6 +12,7 @@ Writes results/robustness.json.
 import json
 import random
 import sys
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -82,6 +83,18 @@ def hardest_intents(picked: np.ndarray, labels: np.ndarray, names: list[str], co
     return {names[i]: round(float(scores[i]), 4) for i in np.argsort(scores, kind="stable")[:count]}
 
 
+def confused_pairs(
+    picked: np.ndarray, labels: np.ndarray, texts: list[str], names: list[str], count: int = 10
+) -> list[dict]:
+    """The wrong answers that happen most: which intent was taken for which, with the first such message."""
+    wrong = Counter((int(t), int(p)) for t, p in zip(labels, picked, strict=True) if t != p)
+    pairs = []
+    for (true, predicted), times in wrong.most_common(count):
+        first = next(i for i in range(len(texts)) if labels[i] == true and picked[i] == predicted)
+        pairs.append({"true": names[true], "predicted": names[predicted], "count": times, "example": texts[first]})
+    return pairs
+
+
 def main() -> None:
     if not TEST_FILE.exists():
         sys.exit("No test file yet: run `python -m ml.data.load_data` first.")
@@ -106,6 +119,7 @@ def main() -> None:
         if name == "as_written":
             results["review_line"] = review_line(picked, sure, labels, CONFIDENCE_THRESHOLD)
             results["hardest_intents"] = hardest_intents(picked, labels, LABEL_NAMES)
+            results["confused_pairs"] = confused_pairs(picked, labels, texts, LABEL_NAMES)
         logger.info(f"{name}: {results['accuracy'][name]:.4f}")
     OUTPUT.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 

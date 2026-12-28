@@ -134,9 +134,9 @@ def test_overview_filters_the_weakest_first_table(no_reports):
         ",precision,recall,f1-score\ncard_arrival,0.9,0.9,0.9\nexchange_rate,0.5,0.5,0.5\n", encoding="utf-8"
     )
     at = run("Overview")
-    assert list(at.dataframe[0].value["class"]) == ["exchange_rate", "card_arrival"]
+    assert list(at.dataframe[-1].value["class"]) == ["exchange_rate", "card_arrival"]
     at.text_input(key="per_class_filter").input("card").run()
-    assert list(at.dataframe[0].value["class"]) == ["card_arrival"]
+    assert list(at.dataframe[-1].value["class"]) == ["card_arrival"]
     at.text_input(key="per_class_filter").input("zzz").run()
     assert "No intent matches" in words(at.info)
 

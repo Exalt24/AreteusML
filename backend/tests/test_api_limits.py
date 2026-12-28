@@ -78,7 +78,10 @@ def test_oversized_or_unknown_corrections_are_refused(test_client, body):
 
 
 def test_the_saved_name_follows_the_number(test_client):
-    with patch("backend.app.api.routes.feedback.log_feedback", new_callable=AsyncMock, return_value="1") as saved:
+    with (
+        patch("backend.app.api.routes.feedback.was_predicted", new_callable=AsyncMock, return_value=True),
+        patch("backend.app.api.routes.feedback.log_feedback", new_callable=AsyncMock, return_value="1") as saved,
+    ):
         reply = test_client.post(
             "/feedback",
             json={"prediction_id": "abc", "correct_label": 11, "correct_label_name": "something_else"},

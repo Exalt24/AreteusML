@@ -18,5 +18,67 @@
     "balance_not_updated_after_bank_transfer": 0.7209,
     "topping_up_by_card": 0.7733,
     "pending_transfer": 0.7838
-  }
+  },
+  "confused_pairs": [
+    {
+      "true": "pending_transfer",
+      "predicted": "balance_not_updated_after_bank_transfer",
+      "count": 5,
+      "example": "I transferred money yesterday, but it still isn't available?"
+    },
+    {
+      "true": "card_arrival",
+      "predicted": "card_delivery_estimate",
+      "count": 4,
+      "example": "Is there a way to know when my card will arrive?"
+    },
+    {
+      "true": "topping_up_by_card",
+      "predicted": "top_up_reverted",
+      "count": 4,
+      "example": "WHERE IS MY MONEY I WAS USING MY CARD AND IT DISAPPEARED"
+    },
+    {
+      "true": "declined_transfer",
+      "predicted": "declined_card_payment",
+      "count": 4,
+      "example": "Good morning. I tried to make a purchase with my credit card last night and again this morning. Both times it was declined. Can you investigate?"
+    },
+    {
+      "true": "balance_not_updated_after_bank_transfer",
+      "predicted": "transfer_timing",
+      "count": 4,
+      "example": "How long does it take for an international transfer into my account?"
+    },
+    {
+      "true": "fiat_currency_support",
+      "predicted": "exchange_via_app",
+      "count": 3,
+      "example": "How do I change currencies to euros?"
+    },
+    {
+      "true": "card_delivery_estimate",
+      "predicted": "card_arrival",
+      "count": 3,
+      "example": "my card was not in the mail again can you advise?"
+    },
+    {
+      "true": "pin_blocked",
+      "predicted": "get_physical_card",
+      "count": 3,
+      "example": "How do I get my PIN unlocked?"
+    },
+    {
+      "true": "pin_blocked",
+      "predicted": "change_pin",
+      "count": 3,
+      "example": "Will you reinstate my PIN?"
+    },
+    {
+      "true": "top_up_by_bank_transfer_charge",
+      "predicted": "transfer_fee_charged",
+      "count": 3,
+      "example": "Are there any sort of fees involved for top of transfers?"
+    }
+  ]
 }
