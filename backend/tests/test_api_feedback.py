@@ -157,3 +157,14 @@ def test_only_the_standing_correction_is_counted(tmp_path, monkeypatch):
     correct("withdrawn", 5)  # corrected again after all
     assert asyncio.run(audit.get_feedback_stats())["total_corrections"] == 3
     audit._engine.dispose()
+
+
+def test_the_models_own_intent_is_never_a_correction(tmp_path, monkeypatch):
+    monkeypatch.setattr(audit.settings, "postgres_host", "")
+    monkeypatch.setattr(audit, "_sqlite_path", lambda: tmp_path / "audit.db")
+    monkeypatch.setattr(audit, "_engine", None)
+    audit.log_prediction("where is my card", {"prediction_id": "confirmed", "label": 11})
+    for _ in range(2):  # a retry sends it again, and the count must not flip
+        asyncio.run(audit.log_feedback("confirmed", 11, "card_arrival"))
+        assert asyncio.run(audit.get_feedback_stats()) == {"total_corrections": 0, "top_corrected_classes": []}
+    audit._engine.dispose()
