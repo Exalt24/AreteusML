@@ -107,3 +107,26 @@ def test_clean_removes_caches_and_keeps_the_virtual_environment(tmp_path):
     assert not (tmp_path / "pkg/__pycache__").exists()
     assert not (tmp_path / "htmlcov").exists() and not (tmp_path / ".coverage").exists()
     assert (tmp_path / ".venv/lib/__pycache__").exists()
+
+
+def test_the_launcher_ends_when_another_terminal_stops_it(tmp_path, monkeypatch, capsys):
+    pids = tmp_path / "pids"
+    pids.write_text("x=1", encoding="utf-8")
+    monkeypatch.setattr(run_all, "PID_FILE", pids)
+    monkeypatch.setitem(run_all.SERVICES, "x", {"cmd": [], "label": "Thing", "url": ""})
+    gone = subprocess.Popen([sys.executable, "-c", "raise SystemExit(3)"])
+    gone.wait()
+    monkeypatch.setattr(run_all, "processes", {"x": gone})
+    rounds = []
+
+    def stop_after_three(_seconds):
+        rounds.append(1)
+        if len(rounds) == 3:
+            pids.unlink()
+
+    monkeypatch.setattr(run_all.time, "sleep", stop_after_three)
+
+    run_all.watch()
+
+    out = capsys.readouterr().out
+    assert out.count("exited with code 3") == 1 and "Stopped from another terminal" in out

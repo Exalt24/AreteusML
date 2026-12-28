@@ -167,10 +167,11 @@ The reply carries the intent name, its confidence and a `prediction_id` for feed
 ## Docker Deployment
 
 ```bash
+python3 scripts/download_model.py   # first, so Docker does not create the model folder as root
 docker compose up --build
 ```
 
-Predictions need a model in `ml/models/`: run `python3 scripts/download_model.py` for the published one, or train your own. Without one the API starts but answers predictions with 503. Prometheus and Grafana are optional: `docker compose --profile monitoring up` adds them.
+Predictions need a model in `ml/models/`: the published one above, or your own from training. Without one the API starts but answers predictions with 503. Prometheus and Grafana are optional: `docker compose --profile monitoring up` adds them.
 
 | Service | URL | Description |
 |---------|-----|-------------|

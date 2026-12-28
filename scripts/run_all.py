@@ -182,6 +182,21 @@ def stop_from_pid_file():
     print("Done.")
 
 
+def watch(pause: float = 5.0) -> None:
+    """Name each service that exits, once, until Ctrl+C or a `stop` from another terminal."""
+    reported = set()
+    while not shutting_down:
+        time.sleep(pause)
+        if not PID_FILE.exists():  # `stop` removes it after ending the services
+            print("Stopped from another terminal.")
+            return
+        for name, proc in list(processes.items()):
+            if name not in reported and proc.poll() is not None:
+                reported.add(name)
+                # Not restarted here: a service that cannot start would loop
+                print(f"WARNING: {SERVICES[name]['label']} exited with code {proc.returncode}")
+
+
 def save_pid_file():
     lines = [f"{name}={proc.pid}@{started_at(proc.pid)}" for name, proc in processes.items()]
     PID_FILE.write_text("\n".join(lines), encoding="utf-8")
@@ -277,15 +292,8 @@ def main():
     else:
         print("\nAll services running. Press Ctrl+C to stop.\n")
 
-    # Keep alive, report crashes (no auto-restart to avoid zombie issues)
     try:
-        while True:
-            time.sleep(5)
-            if shutting_down:
-                break
-            for name, proc in list(processes.items()):
-                if proc.poll() is not None:
-                    print(f"WARNING: {SERVICES[name]['label']} exited with code {proc.returncode}")
+        watch()
     except KeyboardInterrupt:
         stop_all()
 
