@@ -11,13 +11,15 @@ The pipeline runs from data validation through class-weighted training on 8,502 
 
 ![The dashboard classifying a typed message: intent, confidence, the next two candidates and the words the answer leaned on](docs/demo.gif)
 
-*A message typed into the dashboard and its answer: the intent, the two runners-up and how much each word mattered. Full quality: [`docs/demo.mp4`](docs/demo.mp4).*
+*A typed message and its answer ([full quality](docs/demo.mp4)).*
 
-**The LLM work is in this repo too:** a QLoRA fine-tune of Qwen2.5 1.5B served with vLLM and Transformers, then DPO, SGLang, TensorRT-LLM, distillation and two-GPU training runs. Code is in [`llm/`](llm/), results and training logs are in [`docs/llm/`](docs/llm/README.md).
+**[Try it live](https://areteusml.streamlit.app)** (free host: the first visit after a quiet spell takes a minute to wake; 89 of 100 test messages right there, 90 here).
+
+**The LLM work is in this repo too:** a QLoRA fine-tune of Qwen2.5 1.5B served with vLLM and Transformers, then DPO, SGLang, TensorRT-LLM, distillation and two-GPU runs. Code: [`llm/`](llm/). Results and logs: [`docs/llm/`](docs/llm/README.md).
 
 ## Try it
 
-The trained model is published with the repo, so no GPU or training is needed. With Docker and Python installed:
+The trained model is published with the repo: no GPU or training needed. With Docker and Python installed:
 
 ```bash
 git clone https://github.com/Exalt24/AreteusML
@@ -26,7 +28,7 @@ python3 scripts/download_model.py   # `python` on Windows. The INT8 model from t
 docker compose up --build
 ```
 
-Then open the dashboard at `http://localhost:8501` and type a message such as "where is my card". It answers with the intent, the next two candidates and the words that mattered. The API is at `http://localhost:8000/docs`.
+Then open the dashboard at `http://localhost:8501` and type a message such as "where is my card". The API is at `http://localhost:8000/docs`.
 
 ## Key Results
 
