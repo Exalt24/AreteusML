@@ -1327,3 +1327,26 @@ def test_a_correction_whose_reply_was_lost_can_be_taken_back(monkeypatch):
     assert not at.exception, at.exception
     assert sent == [1, 0]
     assert "nothing to correct" not in words(at.warning)
+
+
+def test_an_earlier_choice_is_sent_again_after_a_lost_reply(monkeypatch):
+    sent = []
+
+    def post(url, **kw):
+        sent.append(kw["json"]["correct_label"])
+        if len(sent) == 2:
+            raise httpx.ReadTimeout("saved, but the reply never came")
+        return reply({"feedback_id": "f"})
+
+    monkeypatch.setenv("IN_PROCESS_MODEL", "0")
+    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 1}))
+    at = run("Feedback")
+    at.text_input(key="feedback_id_box").input(PID).run()
+    for label in (1, 2, 1):
+        at.selectbox(key="correct_label_box").set_value((label, LABEL_NAMES[label])).run()
+        click(at, "Submit Feedback")
+    assert not at.exception, at.exception
+    assert sent == [1, 2, 1]
+    click(at, "Submit Feedback")  # answered now, so the same choice is not sent twice
+    assert sent == [1, 2, 1]

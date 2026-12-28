@@ -104,6 +104,7 @@ def page_feedback() -> None:
         submit
         and prediction_id.strip()
         and correction in st.session_state.get("saved", set())
+        and not unanswered  # a later choice may have been saved without saying so
         # Going back to an earlier choice is a change, so only the standing one is refused.
         and st.session_state.get("corrected_to", {}).get(prediction_id.strip())
         == (correct_label_name or str(correct_label))
