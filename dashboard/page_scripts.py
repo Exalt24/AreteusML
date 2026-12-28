@@ -58,11 +58,28 @@ if ({to_results}) {{
 </script>"""
 
 
+# The hosted demo's outer page adds a history entry each time it is told the address changed, and Streamlit
+# tells it so on every Back, which left the next Back doing nothing. Only that message, sent while a Back is
+# being handled, is held. A cross origin outer page refuses the change and is left alone.
+HOLD_BACK = """
+  if (window.parent !== window) {
+    try {
+      const tell = window.parent.postMessage.bind(window.parent);
+      window.parent.postMessage = (message, ...rest) => {
+        const goingBack = window.event?.type === 'popstate' && history.state?.areteusPage;
+        if (goingBack && message?.type === 'SET_QUERY_PARAM') return;
+        tell(message, ...rest);
+      };
+    } catch (refused) {}
+  }
+"""
+
+
 # Added once per visit. A keyboard press on the menu button (detail 0) lands on the current page name,
 # focus leaving a phone's menu closes it, however it was opened, and Back shows the page in the address.
 MENU_FOCUS = """<script>
 if (!window.areteusMenuFocus) {
-  window.areteusMenuFocus = true;
+  window.areteusMenuFocus = true;%HOLD_BACK%
   document.addEventListener('focusout', (event) => {
     const menu = event.target.closest?.('[data-testid="stSidebar"]');
     const next = event.relatedTarget;
@@ -104,6 +121,9 @@ if (!window.areteusMenuFocus) {
   });
 }
 </script>"""
+
+
+MENU_FOCUS = MENU_FOCUS.replace("%HOLD_BACK%", HOLD_BACK)
 
 
 # Added once per visit, beside the menu script. Streamlit drops focus to the page when a picture goes full screen or
