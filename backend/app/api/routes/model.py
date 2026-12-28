@@ -1,6 +1,7 @@
 """Model management endpoints."""
 
 from datetime import UTC, datetime
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from loguru import logger
@@ -33,7 +34,7 @@ async def model_info():
     state = model_state()
     return ModelInfo(
         model_name=state.get("model_name", "unknown"),
-        model_path=state.get("model_path", "unknown"),
+        model_path=Path(state.get("model_path", "unknown")).name,  # no folders of the server
         backend=state.get("backend", "unknown"),
         loaded_at=state.get("loaded_at"),
         status=state.get("status", "unknown"),

@@ -38,8 +38,15 @@ class TestSecurityHeaders:
                 "Access-Control-Request-Method": "GET",
             },
         )
-        # CORS preflight should not error
-        assert resp.status_code in (200, 405)
+        assert resp.status_code == 200
+        assert resp.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+    def test_the_tokenizer_is_capped_at_512_word_pieces(self):
+        from backend.app.services.inference import _tokenize
+
+        seen = {}
+        _tokenize(lambda text, **kwargs: seen.update(kwargs), "a long message", "np")
+        assert seen["max_length"] == 512 and seen["truncation"] is True
 
     def test_no_server_version_exposed(self, test_client):
         resp = test_client.get("/health")

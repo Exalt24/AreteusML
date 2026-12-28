@@ -5,7 +5,7 @@
 ![License](https://img.shields.io/badge/License-MIT-green)
 ![Tests](https://img.shields.io/badge/Tests-200%2B-blue)
 
-Sorts a bank customer's message into one of 77 intents. A fine-tuned ModernBERT scores 93.2% on the official Banking77 test set, and the served INT8 export scores 92.8% at about 7 ms on a CPU.
+Sorts a bank customer's message into one of 77 intents. A fine-tuned ModernBERT scores 93.2% on the official Banking77 test set (five retrainings of the same recipe scored 92.4% to 92.8%), and the served INT8 export scores 92.8% at about 7 ms on a CPU.
 
 The pipeline runs from data validation through class-weighted training on 8,502 messages to ONNX export, a FastAPI service and a Streamlit dashboard.
 
@@ -37,12 +37,14 @@ Then open the dashboard at `http://localhost:8501` and type a message such as "w
 | **ModernBERT-base (fine-tuned)** | **93.2%** | **93.2%** | 20.2 ms (PyTorch) |
 | ONNX FP32 | 93.2% | 93.2% | 10.8 ms |
 | **ONNX INT8 (served)** | **92.8%** | **92.8%** | **6.6 ms** |
+| Frozen all-mpnet-base-v2 encoder + linear classifier (INT8) | 93.5% | 93.5% | 2.8 ms |
 | Frozen bge-small encoder + linear SVM (INT8) | 93.3% | 93.3% | 1.7 ms |
+| Frozen all-MiniLM-L6-v2 encoder + linear classifier (INT8) | 92.9% | 92.9% | 0.9 ms |
 | TF-IDF + SVM | 89.0% | 89.0% | 0.2 ms |
 | TF-IDF + Logistic Regression | 86.6% | 86.6% | 0.2 ms |
 | TF-IDF + Random Forest | 85.3% | 85.3% | 27 ms |
 
-On this task the cheap route is as good as the fine-tuned model: [bge-small](https://huggingface.co/BAAI/bge-small-en-v1.5) left untrained with a linear classifier on top is a 34 MB file, and its 0.5 point lead over the served file is within noise on 3,080 messages (McNemar p = 0.22). The service still serves ModernBERT, since fine-tuning, exporting and quantizing it is what the pipeline here does; for this task alone, start with the small encoder. It is one of three encoders tried. The largest, all-mpnet-base-v2, did better on validation and test, at three times the size. The 93.3% is also the best of bge-small's five training splits (mean 93.0%). To reproduce the comparison, run `scripts/download_model.py`, then `scripts/rigor_ablations.py cheap`, then `scripts/rigor_ablations.py summary`.
+On this task the cheap route is as good as the fine-tuned model: [bge-small](https://huggingface.co/BAAI/bge-small-en-v1.5) left untrained with a linear classifier on top is a 34 MB file, and its 0.5 point lead over the served file is within noise on 3,080 messages (McNemar p = 0.22). The service still serves ModernBERT, since fine-tuning, exporting and quantizing it is what the pipeline here does; for sorting messages that belong to one of the 77 intents, start with the small encoder. Messages about something else are another matter: in a side check the small encoder let clearly more of them through without a review mark than the fine-tuned model. It is one of three encoders tried: all-mpnet-base-v2 did best on validation and test at three times bge-small's size (110 MB), and all-MiniLM-L6-v2 is the smallest (23 MB). The 93.3% is also the best of bge-small's five training splits (mean 93.0%). To reproduce the comparison, run `scripts/download_model.py`, then `scripts/rigor_ablations.py cheap`, then `scripts/rigor_ablations.py summary`.
 
 All scored on the official Banking77 test set (3,080 messages, 40 per intent). Times are means over 100 test messages, one at a time, on a Ryzen 7 9800X3D. The figures come from the files in [`results/`](results/), and the served model is the one in the [model-v2 release](https://github.com/Exalt24/AreteusML/releases/tag/model-v2). The [model card](docs/model-card.md) covers intended use and limits.
 

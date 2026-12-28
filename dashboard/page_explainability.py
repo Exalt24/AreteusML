@@ -8,6 +8,7 @@ from pathlib import Path
 import options
 import pandas as pd
 import streamlit as st
+from loguru import logger
 from options import ATTENTION, DASHBOARD_DIR, PROJECT_ROOT, SHAP
 from shared import download_table, empty_state, label_names, load_json, readable, show_image
 
@@ -111,9 +112,21 @@ def page_explainability() -> None:
         "drift looks like, not incoming messages."
     )
     if report_path.exists():
+        try:
+            report = report_path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            logger.error(f"Unreadable report file {report_path}: {exc}")
+            st.error(
+                f"{report_path.name} is damaged and could not be read. Delete it and run the step that made it again."
+            )
+            return
         st.download_button("Download the report", report_path.read_bytes(), "drift_report.html", "text/html")
-        # The one rule lets the report's table scroll sideways, so a phone can reach the drift column.
-        report = report_path.read_text(encoding="utf-8") + "<style>.MuiCardContent-root{overflow-x:auto}</style>"
+        # The table scrolls sideways so a phone reaches the drift column, and the counters stack on a narrow one.
+        report += (
+            "<style>.MuiCardContent-root{overflow-x:auto}"
+            "@media (max-width:420px){.MuiCardContent-root .MuiGrid-container>.MuiGrid-item"
+            "{flex-basis:100%;max-width:100%}}</style>"
+        )
         st.iframe(report, height=800, alt="Evidently drift report")
     else:
         st.info("No drift report yet. Build one with `python scripts/generate_drift_report.py`, then reload the page.")

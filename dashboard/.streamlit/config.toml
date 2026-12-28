@@ -15,3 +15,5 @@ maxUploadSize = 2
 
 [client]
 toolbarMode = "minimal"
+# A visitor sees the kind of error, never paths on the server.
+showErrorDetails = "type"

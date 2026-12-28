@@ -12,7 +12,7 @@ from loguru import logger
 from options import MAX_CHARS, MAX_MESSAGES, MODEL_CARD, SAMPLE_MESSAGES, TEMPLATE_CSV, in_process
 from page_feedback import start_correction
 from page_scripts import SHOW_ANSWER
-from shared import label_names, plain_error, robustness
+from shared import label_names, plain_error, readable, robustness
 
 
 def use_sample(message: str) -> None:
@@ -49,7 +49,7 @@ def page_inference():
             "A message about anything else is still given one of them."
         )
         with st.expander(f"The {len(names)} intents"):
-            st.text(", ".join(name.replace("_", " ") for _, name in names))
+            st.text(", ".join(readable(name).lower() for _, name in names))
 
     for column, (name, message) in zip(st.columns(len(SAMPLE_MESSAGES)), SAMPLE_MESSAGES.items(), strict=True):
         with column:
@@ -67,7 +67,10 @@ def page_inference():
         placeholder="Paste the message you want to classify...",
         key="message_box",
     )
-    st.caption(f"Up to {MAX_CHARS:,} characters per message, up to {MAX_MESSAGES} messages at once.")
+    st.caption(
+        f"Up to {MAX_CHARS:,} characters per message, up to {MAX_MESSAGES} messages at once. "
+        "The model reads only the first 512 word pieces of each, about 2,000 characters."
+    )
     as_one = st.empty()
     if not one_per_line and len(split_messages(text, one_per_line=True)) > 1:
         as_one.caption("This will be read as one message. Tick the box above to classify each line.")

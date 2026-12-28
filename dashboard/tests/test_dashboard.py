@@ -253,9 +253,9 @@ def test_the_committed_reports_are_on_screen(monkeypatch):
     baselines = json.loads((results / "baseline" / "baseline_metrics.json").read_text())
     at = run("Model Comparison")
     shown = {m.label: m.value for m in at.metric}
-    assert shown["ModernBERT accuracy"] == f"{modernbert['accuracy'] * 100:.1f}%"
+    assert shown["ModernBERT"] == f"{modernbert['accuracy'] * 100:.1f}%"
     for name, saved in baselines.items():
-        assert shown[f"{name} accuracy"] == f"{saved['accuracy'] * 100:.1f}%"
+        assert shown[name] == f"{saved['accuracy'] * 100:.1f}%"
 
 
 def test_your_own_reports_replace_the_published_ones(tmp_path):
@@ -417,7 +417,7 @@ def test_a_score_that_is_not_a_number_never_crashes_the_comparison(no_reports, f
     (no_reports / "modernbert" / "test_metrics.json").write_text(json.dumps(good), encoding="utf-8")
     (no_reports / file).write_text(text, encoding="utf-8")
     at = run("Model Comparison")
-    assert ("ModernBERT accuracy", "90.0%") in [(m.label, m.value) for m in at.metric]
+    assert ("ModernBERT", "90.0%") in [(m.label, m.value) for m in at.metric]
     if file.startswith("baseline"):
         assert "does not hold the expected scores" in words(at.error)
 
@@ -506,7 +506,7 @@ def test_only_models_with_saved_scores_get_a_card(no_reports):
         json.dumps({"TF-IDF + SVM": {"accuracy": 0.875, "f1_macro": 0.7, "latency_ms": 0.42}}), encoding="utf-8"
     )
     at = run("Model Comparison")
-    assert [(m.label, m.value) for m in at.metric] == [("TF-IDF + SVM accuracy", "87.5%")]
+    assert [(m.label, m.value) for m in at.metric] == [("TF-IDF + SVM", "87.5%")]
     assert "F1: 0.700 | 0.4ms" in words(at.caption)
 
 
