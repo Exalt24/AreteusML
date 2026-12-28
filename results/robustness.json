@@ -1,0 +1,10 @@
+{
+  "test_rows": 3080,
+  "accuracy": {
+    "as_written": 0.9279,
+    "one_typo": 0.8179,
+    "two_typos": 0.6714,
+    "all_capitals_unchanged": 0.3847,
+    "all_capitals_as_served": 0.913
+  }
+}

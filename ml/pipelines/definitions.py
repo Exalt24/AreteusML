@@ -44,7 +44,7 @@ defs = Definitions(
     sensors=[monitoring_sensor],
     resources={
         "mlflow_resource": MLflowResource(
-            tracking_uri=sqlite_uri("mlops_store/mlflow.db"),
+            tracking_uri=sqlite_uri("mlflow.db"),
             experiment_name="banking77-modernbert",
         ),
         "model_paths": ModelPathResource(

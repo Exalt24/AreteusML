@@ -40,9 +40,15 @@ def _get_label_name(label: int, label_map: dict) -> str:
     return label_map.get(str(label), f"class_{label}")
 
 
+def as_written(text: str) -> str:
+    """The model tells capitals apart and learned from ordinary typing, so a message all in capitals is lowered."""
+    return text.lower() if text.isupper() else text
+
+
 def _probabilities(model_data: dict, text: str) -> np.ndarray:
     """How likely the model thinks each intent is for one message."""
     tokenizer = model_data["tokenizer"]
+    text = as_written(text)
     if model_data["backend"] == "onnx":
         inputs = _tokenize(tokenizer, text, "np")
         session = model_data["session"]

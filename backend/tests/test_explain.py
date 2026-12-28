@@ -66,3 +66,29 @@ def test_taking_a_word_out_keeps_the_line_breaks(monkeypatch):
         "Hi,\n\nmy card\ngone",
         "Hi,\n\nmy card\nis",
     ]
+
+
+def test_only_a_message_all_in_capitals_is_lowered():
+    assert inference.as_written("WHERE IS MY CARD?") == "where is my card?"
+    assert inference.as_written("Where is my PIN?") == "Where is my PIN?"
+    assert inference.as_written("12345 !!") == "12345 !!"
+
+
+def test_the_model_is_handed_a_capitals_message_in_lower_case(monkeypatch):
+    seen = []
+
+    def tokenize(tokenizer, text, tensors):
+        seen.append(text)
+        return {"input_ids": np.zeros((1, 3))}
+
+    class Session:
+        def get_inputs(self):
+            return [type("Input", (), {"name": "input_ids"})()]
+
+        def run(self, outputs, inputs):
+            return [np.array([[2.0, 1.0]])]
+
+    monkeypatch.setattr(inference, "_tokenize", tokenize)
+    inference._probabilities({"tokenizer": None, "backend": "onnx", "session": Session()}, "WHERE IS MY CARD")
+
+    assert seen == ["where is my card"]

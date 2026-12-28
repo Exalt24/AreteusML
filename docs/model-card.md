@@ -78,6 +78,10 @@ The INT8 model the API serves scores 0.9279 accuracy and 0.9278 macro F1 on the 
   (e.g., "card_arrival" vs "card_delivery_estimate"), which creates an
   inherent ceiling on achievable accuracy.
 - **Input length:** Trained on messages cut at 64 tokens; long messages are outside what it saw.
+- **Typing mistakes:** On the test file the INT8 model scores 92.8% as written, 81.8% with one
+  typo in each message and 67.1% with two (`results/robustness.json`).
+- **Capitals:** The model is case sensitive: 38.5% on the test file typed all in capitals. The API
+  lowers such a message before the model reads it, which scores 91.3%.
 - **Temporal drift:** Training data is static; real-world banking language
   evolves and may degrade performance over time.
 

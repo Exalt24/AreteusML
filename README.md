@@ -7,7 +7,7 @@
 
 Sorts a bank customer's message into one of 77 intents. A fine-tuned ModernBERT scores 93.2% on the official Banking77 test set, and the served INT8 export scores 92.8% at about 7 ms on a CPU.
 
-The pipeline runs from data validation through class-weighted training on 13,083 samples to ONNX export, a FastAPI service and a Streamlit dashboard.
+The pipeline runs from data validation through class-weighted training on 8,502 messages to ONNX export, a FastAPI service and a Streamlit dashboard.
 
 ![The dashboard classifying a typed message: intent, confidence, the next two candidates and the words the answer leaned on](docs/demo.gif)
 
@@ -60,8 +60,8 @@ graph LR
     D --> M[SHAP on the baselines]
     H --> Q["/predict/explain"]
     H --> N[Monitoring<br>SQLite + Alerts]
-    H --> P[Prometheus]
-    P --> O[Grafana Dashboard]
+    H --> R[Prometheus]
+    R --> O[Grafana Dashboard]
 ```
 
 ## Project Structure
@@ -200,6 +200,8 @@ The trained PyTorch model is exported to ONNX and quantized to INT8 using dynami
 - English only, and only the 77 Banking77 intents.
 - There is no "none of these" answer: a message about something else still gets the closest intent, so check the confidence.
 - Training cut messages at 64 tokens. The API reads up to 512, so scores on long messages were never measured.
+- Typing mistakes cost accuracy: on the test file the served model scores 92.8% as written, 81.8% with one typo in each message and 67.1% with two (`uv run python -m ml.training.robustness`).
+- The model tells capitals apart, so the API lowers a message typed all in capitals. That takes this case from 38.5% to 91.3%.
 
 ## Fine-tuning a small LLM with QLoRA, serving it and testing it against its base model
 

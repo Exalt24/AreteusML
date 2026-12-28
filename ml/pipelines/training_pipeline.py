@@ -22,7 +22,7 @@ REGISTERED_NAME = "banking77-modernbert"
 
 
 class MLflowResource(ConfigurableResource):
-    tracking_uri: str = sqlite_uri("mlops_store/mlflow.db")
+    tracking_uri: str = sqlite_uri("mlflow.db")
     experiment_name: str = "banking77-modernbert"
 
 

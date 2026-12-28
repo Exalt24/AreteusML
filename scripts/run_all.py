@@ -62,7 +62,7 @@ SERVICES = {
             "--port",
             "5000",
             "--backend-store-uri",
-            "sqlite:///mlops_store/mlflow.db",
+            "sqlite:///mlflow.db",
         ],
         "url": "http://localhost:5000",
         "label": "MLflow UI",
@@ -200,8 +200,6 @@ def main():
 
     signal.signal(signal.SIGINT, handle_signal)
     signal.signal(signal.SIGTERM, handle_signal)
-
-    (PROJECT_ROOT / "mlops_store").mkdir(exist_ok=True)
 
     print("AreteusML - Starting services...\n")
 

@@ -7,18 +7,18 @@ dev:
 	uv sync --extra dev
 
 lint:
-	uv run ruff check .
-	uv run ruff format --check .
+	uv run --extra dev ruff check .
+	uv run --extra dev ruff format --check .
 
 format:
-	uv run ruff check --fix .
-	uv run ruff format .
+	uv run --extra dev ruff check --fix .
+	uv run --extra dev ruff format .
 
 test:
-	uv run pytest -v --tb=short
+	uv run --extra dev pytest -v --tb=short
 
 test-cov:
-	uv run pytest -v --cov=backend --cov=ml --cov-report=html --tb=short
+	uv run --extra dev pytest -v --cov=backend --cov=ml --cov-report=html --tb=short
 
 train-baseline:
 	uv run python -m ml.training.train_baseline
