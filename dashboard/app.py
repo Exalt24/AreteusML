@@ -725,10 +725,16 @@ def words_behind(message: str) -> list[dict]:
         return []
 
 
+def readable(name: str) -> str:
+    """An intent name as words, so a long one wraps between words and not inside them."""
+    words = str(name).replace("_", " ")
+    return words[:1].upper() + words[1:]
+
+
 def show_runners_up(alternatives: list[dict] | None) -> None:
-    others = (alternatives or [])[1:]
+    others = [a for a in (alternatives or [])[1:] if a["confidence"] >= 0.0005]  # below that it prints as 0.0%
     if others:
-        listed = ", ".join(f"{a['label_name']} ({a['confidence'] * 100:.1f}%)" for a in others)
+        listed = ", ".join(f"{readable(a['label_name'])} ({a['confidence'] * 100:.1f}%)" for a in others)
         st.caption(f"Next most likely: {listed}")
 
 
@@ -741,7 +747,7 @@ def show_words(words: list[dict] | None) -> None:
         st.caption("No single word changes the answer much.")
         return
     st.caption("Words the answer leans on, by the points of confidence lost when each is removed:")
-    st.text("   ".join(f"{w['word']} {w['weight'] * 100:.0f}" for w in mattered))
+    st.text(", ".join(f"{w['word']} ({w['weight'] * 100:.0f} points)" for w in mattered))
 
 
 def announce(rows: list[dict]) -> None:
@@ -749,7 +755,7 @@ def announce(rows: list[dict]) -> None:
     if len(rows) == 1:
         confidence = rows[0].get("confidence", 0.0)
         name = rows[0].get("label_name", rows[0].get("label"))
-        st.toast(f"{name}: {confidence * 100:.0f}% sure ({confidence_word(confidence)})")
+        st.toast(f"{readable(name)}: {confidence * 100:.0f}% sure ({confidence_word(confidence)})")
     else:
         review = sum(1 for row in rows if row.get("low_confidence"))
         st.toast(f"{len(rows)} classified, {review} to review")
@@ -767,12 +773,11 @@ def show_results(rows: list[dict] | None) -> None:
         confidence = result.get("confidence", 0.0)
         st.caption("Message")
         st.text(result.get("text", ""))
-        c1, c2, c3 = st.columns(3)
+        st.metric("Intent", readable(result.get("label_name", result.get("label", "N/A"))))
+        c1, c2 = st.columns(2)
         with c1:
-            st.metric("Intent", result.get("label_name", str(result.get("label", "N/A"))))
-        with c2:
             st.metric("Confidence", f"{confidence * 100:.1f}%")
-        with c3:
+        with c2:
             st.metric("Time taken", f"{result.get('latency_ms', 0.0):.1f}ms")
         if result.get("low_confidence"):
             st.warning("Low confidence: a person should check this one.")

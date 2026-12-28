@@ -356,7 +356,7 @@ def test_a_result_can_be_sent_straight_to_the_feedback_page(monkeypatch):
     at.text_area(key="message_box").input("where is my card").run()
     click(at, "Predict")
     assert "where is my card" in words(at.text)
-    assert "card_arrival" in words(at.toast)
+    assert "Card arrival" in words(at.toast)
     click(at, "Wrong intent? Correct it")
     assert at.text_input(key="feedback_id_box").value == PID
     assert "where is my card" in words(at.text)
@@ -406,6 +406,7 @@ def test_the_words_behind_an_answer_are_shown(monkeypatch):
         runners_up = [
             {"label_name": "card_arrival", "confidence": 0.93},
             {"label_name": "lost_card", "confidence": 0.04},
+            {"label_name": "exchange_rate", "confidence": 0.00001},
         ]
         return reply({**prediction(), "alternatives": runners_up})
 
@@ -414,9 +415,10 @@ def test_the_words_behind_an_answer_are_shown(monkeypatch):
     at = run("Inference")
     at.text_area[0].set_value("my card").run()
     next(b for b in at.button if b.label == "Predict").click().run()
-    assert "Next most likely: lost_card (4.0%)" in words(at.caption)
-    assert "card 62" in words(at.text)
-    assert "my 0" not in words(at.text)
+    assert "Next most likely: Lost card (4.0%)" in words(at.caption)
+    assert "Exchange rate" not in words(at.caption)
+    assert "card (62 points)" in words(at.text)
+    assert "my (" not in words(at.text)
 
 
 def test_an_answer_still_shows_when_the_words_cannot_be_had(monkeypatch):
@@ -429,7 +431,7 @@ def test_an_answer_still_shows_when_the_words_cannot_be_had(monkeypatch):
     at = run("Inference")
     at.text_area[0].set_value("my card").run()
     next(b for b in at.button if b.label == "Predict").click().run()
-    assert at.metric[0].value == "card_arrival"
+    assert at.metric[0].value == "Card arrival"
     assert not at.error
 
 
