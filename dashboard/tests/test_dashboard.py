@@ -402,7 +402,8 @@ def test_only_models_with_saved_scores_get_a_card(no_reports):
 def test_the_words_behind_an_answer_are_shown(monkeypatch):
     def post(url, **kw):
         if url.endswith("/predict/explain"):
-            return reply({"words": [{"word": "my", "weight": 0.001}, {"word": "card", "weight": 0.62}]})
+            words_ = [{"word": "my", "weight": 0.001}, {"word": "card", "weight": 0.62}, {"word": "is", "weight": 0.01}]
+            return reply({"words": words_})
         runners_up = [
             {"label_name": "card_arrival", "confidence": 0.93},
             {"label_name": "lost_card", "confidence": 0.04},
@@ -417,7 +418,7 @@ def test_the_words_behind_an_answer_are_shown(monkeypatch):
     next(b for b in at.button if b.label == "Predict").click().run()
     assert "Next most likely: Lost card (4.0%)" in words(at.caption)
     assert "Exchange rate" not in words(at.caption)
-    assert "card (62 points)" in words(at.text)
+    assert "card (62 points), is (1 point)" in words(at.text)
     assert "my (" not in words(at.text)
 
 

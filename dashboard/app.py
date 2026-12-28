@@ -747,7 +747,8 @@ def show_words(words: list[dict] | None) -> None:
         st.caption("No single word changes the answer much.")
         return
     st.caption("Words the answer leans on, by the points of confidence lost when each is removed:")
-    st.text(", ".join(f"{w['word']} ({w['weight'] * 100:.0f} points)" for w in mattered))
+    lost = [(w["word"], round(w["weight"] * 100)) for w in mattered]
+    st.text(", ".join(f"{word} ({points} point{'' if points == 1 else 's'})" for word, points in lost))
 
 
 def announce(rows: list[dict]) -> None:
