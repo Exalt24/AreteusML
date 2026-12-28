@@ -3,15 +3,15 @@
 ![CI](https://github.com/Exalt24/AreteusML/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
-![Tests](https://img.shields.io/badge/Tests-214%20collected-blue)
+![Tests](https://img.shields.io/badge/Tests-217%20collected-blue)
 
 ML pipeline for Banking77 intent classification, from data validation through ONNX-optimized serving. Fine-tunes ModernBERT-base on 77 banking intent classes (13,083 samples) with class-weighted loss, scores 93.2% on the official test set, exports to ONNX INT8 for about 7 ms per message on a desktop CPU (PyTorch takes about 20 ms), and serves predictions through a FastAPI REST API with a Streamlit dashboard.
 
 **The LLM work is in this repo too:** a QLoRA fine-tune of Qwen2.5 1.5B served with vLLM and Transformers, then DPO, SGLang, TensorRT-LLM, distillation and two-GPU training runs. Code is in [`llm/`](llm/), results and training logs are in [`docs/llm/`](docs/llm/README.md).
 
-![terminal: pytest on a fresh clone, 86 passed and 5 skipped](docs/demo.gif)
+![The dashboard classifying a typed message: intent, confidence, the next two candidates and the words the answer leaned on](docs/demo.gif)
 
-*The test suite on a fresh clone: 86 passed, 5 skipped (the five are integration tests that need a running API). The clip replays the output of one real run. Full-quality clip: [`docs/demo.mp4`](docs/demo.mp4).*
+*A message typed into the dashboard and its answer: the intent, the two runners-up and how much each word mattered. Full quality: [`docs/demo.mp4`](docs/demo.mp4).*
 
 ## Try it
 
@@ -241,5 +241,5 @@ Later runs, each written up with its commands and limits in [`docs/llm/more-runs
 | Data Versioning | DVC |
 | Containerization | Docker, Docker Compose |
 | Linting | Ruff |
-| Testing | pytest (214 collected; integration tests need a running API and are skipped otherwise) |
+| Testing | pytest (217 collected; integration tests need a running API and are skipped otherwise) |
 | CI | GitHub Actions: ruff, pytest with coverage, pip-audit (no deploy workflow) |
