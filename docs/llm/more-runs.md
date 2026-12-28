@@ -69,10 +69,10 @@ The files are `results-finetuned-sglang.json`, `results-finetuned-sglang-run2.js
 - The count of answers that are not an intent name was 70 on vLLM and on the Transformers server but 7 to 9 on SGLang and TensorRT-LLM. The merged model's `generation_config.json` carries `repetition_penalty` 1.1, which vLLM and Hugging Face apply on their own and, going by the counts, the other two did not; label names appear in the prompt, so a repetition penalty pushes the model off them. Starting vLLM with `--generation-config vllm` (ignore the model's file) gave 70.9% with 8 invalid answers at 337.4 requests per second. So the 70.2% and 70.0% rows elsewhere in these docs include that penalty, and every Transformers row (base, tuned, DPO, students) carries it equally, which keeps those comparisons fair; I did not rerun them without the penalty.
 
 ```
-docker run --rm --name sglang --gpus all --ipc=host -p 8031:30000 -v ./out/merged:/model:ro lmsysorg/sglang:latest python3 -m sglang.launch_server --model-path /model --host 0.0.0.0 --port 30000 --served-model-name finetuned-sglang --dtype bfloat16 --context-length 2048 --mem-fraction-static 0.6
+docker run --rm --name sglang --gpus all --ipc=host -p 127.0.0.1:8031:30000 -v ./out/merged:/model:ro lmsysorg/sglang:latest python3 -m sglang.launch_server --model-path /model --host 0.0.0.0 --port 30000 --served-model-name finetuned-sglang --dtype bfloat16 --context-length 2048 --mem-fraction-static 0.6
 python -m llm.evaluate --url http://127.0.0.1:8031 --model finetuned-sglang --out docs/llm/results-finetuned-sglang.json --workers 32
 # fp8 weights: the same command with --quantization fp8
-docker run --rm --name trtllm --gpus all --ipc host --ulimit memlock=-1 --ulimit stack=67108864 -p 8061:8000 -v ./out/merged:/model:ro nvcr.io/nvidia/tensorrt-llm/release:1.3.0rc29 trtllm-serve /model --host 0.0.0.0 --port 8000 --backend pytorch
+docker run --rm --name trtllm --gpus all --ipc host --ulimit memlock=-1 --ulimit stack=67108864 -p 127.0.0.1:8061:8000 -v ./out/merged:/model:ro nvcr.io/nvidia/tensorrt-llm/release:1.3.0rc29 trtllm-serve /model --host 0.0.0.0 --port 8000 --backend pytorch
 python -m llm.evaluate --url http://127.0.0.1:8061 --model /model --out docs/llm/results-finetuned-trtllm.json --workers 32
 ```
 

@@ -36,7 +36,7 @@ export-onnx:
 	uv run python -m ml.training.export_onnx
 
 serve:
-	uv run uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
+	uv run uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
 
 demo:
 	uv run streamlit run dashboard/app.py

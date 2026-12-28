@@ -147,7 +147,7 @@ Exports to ONNX format with INT8 dynamic quantization. Output in `ml/models/onnx
 ### Serve
 
 ```bash
-uv run uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
+uv run uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
 [`docs/dagster.md`](docs/dagster.md) covers running the same steps as Dagster assets.

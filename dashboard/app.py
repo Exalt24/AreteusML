@@ -175,10 +175,16 @@ def confidence_bar_html(confidence: float) -> str:
     )
 
 
+SIGNED_NUMBER = re.compile(r"[+-](\d+|\d{1,3}(,\d{3})+)(\.\d+)?")
+
+
 def spreadsheet_safe(value):
-    """A spreadsheet runs a cell that starts like a formula, so a customer's text gets a leading quote."""
+    """A spreadsheet runs a cell that starts like a formula, so such text gets a leading quote.
+
+    A signed number runs nothing and is left alone, so amounts and phone numbers come back as they went in.
+    """
     if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r")):
-        return "'" + value
+        return value if SIGNED_NUMBER.fullmatch(value) else "'" + value
     return value
 
 
@@ -246,7 +252,13 @@ def with_file_columns(table: pd.DataFrame, others: pd.DataFrame | None) -> pd.Da
     if others is None or len(others.columns) == 0 or len(others) != len(table):
         return table
     theirs = others.iloc[table["row"] - 1].reset_index(drop=True)
-    theirs.columns = [spreadsheet_safe(f"file {c}" if c in table.columns else str(c)) for c in theirs.columns]
+    names = list(table.columns)
+    for column in theirs.columns:
+        name = spreadsheet_safe(str(column))
+        while name in names:  # the table refuses two columns with one name
+            name = f"file {name}"
+        names.append(name)
+    theirs.columns = names[len(table.columns) :]
     return pd.concat([table.reset_index(drop=True), theirs], axis=1)
 
 
@@ -818,6 +830,7 @@ def show_results(rows: list[dict] | None) -> None:
     st.divider()
     st.subheader("Prediction", anchor=False)
     table = results_table(rows, st.session_state.get("corrected_to"))
+    complete = with_file_columns(table, st.session_state.get("file_columns"))
     if len(rows) == 1:
         result = rows[0]
         confidence = result.get("confidence", 0.0)
@@ -844,8 +857,8 @@ def show_results(rows: list[dict] | None) -> None:
             "Tick a row to read it in full and correct its intent. On a keyboard: arrow to the row, then Shift+Space."
         )
         picked = st.dataframe(
-            # The table has its own CSV button, so a message that reads as a formula is made safe here too.
-            table.assign(message=table["message"].map(spreadsheet_safe)),
+            # The table has its own CSV button, so it shows the file's columns and makes formulas safe too.
+            complete.map(spreadsheet_safe),
             width="stretch",
             hide_index=True,
             on_select="rerun",
@@ -853,7 +866,16 @@ def show_results(rows: list[dict] | None) -> None:
             key=f"batch_table_{st.session_state.get('run_number', 0)}",
             # A phone shows the first two columns, so they are what was said and what the model made of it.
             # The rows that need review are already sorted to the top.
-            column_order=("intent", "message", "needs review", "confidence %", "corrected to", "row", "prediction ID"),
+            column_order=(
+                "intent",
+                "message",
+                "needs review",
+                "confidence %",
+                "corrected to",
+                "row",
+                "prediction ID",
+                *complete.columns[len(table.columns) :],
+            ),
             column_config={
                 "intent": st.column_config.TextColumn(width=195),
                 "message": st.column_config.TextColumn(width="medium"),
@@ -865,7 +887,6 @@ def show_results(rows: list[dict] | None) -> None:
             st.text(row["message"])
             st.caption(f"The model said {row['intent']}, {row['confidence %']:.0f}% sure.")
             st.button("Correct this one", on_click=go_correct, args=(table.iloc[chosen[0]]["prediction ID"],))
-    complete = with_file_columns(table, st.session_state.get("file_columns"))
     download_table(complete, "predictions.csv", "predictions")
 
 

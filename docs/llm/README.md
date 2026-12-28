@@ -35,7 +35,7 @@ python -m llm.evaluate --url http://127.0.0.1:8000 --model finetuned --out docs/
 
 # vLLM instead of the Transformers server: merge the adapter, then serve the merged folder in Docker
 python -m llm.merge --base Qwen/Qwen2.5-1.5B-Instruct --adapter out/adapter --out out/merged
-docker run -d --name vllm --gpus all -p 8013:8000 -v ./out/merged:/model:ro vllm/vllm-openai:latest --model /model --served-model-name finetuned-vllm --dtype bfloat16 --max-model-len 2048 --gpu-memory-utilization 0.6
+docker run -d --name vllm --gpus all -p 127.0.0.1:8013:8000 -v ./out/merged:/model:ro vllm/vllm-openai:latest --model /model --served-model-name finetuned-vllm --dtype bfloat16 --max-model-len 2048 --gpu-memory-utilization 0.6
 python -m llm.evaluate --url http://127.0.0.1:8013 --model finetuned-vllm --out docs/llm/results-finetuned-vllm.json --workers 32
 ```
 

@@ -606,6 +606,24 @@ def test_downloaded_text_cannot_run_as_a_spreadsheet_formula():
     assert app.spreadsheet_safe(-0.5) == -0.5
 
 
+def test_a_signed_number_comes_back_as_it_went_in():
+    for number in ("-45.00", "-1200", "+639171234567", "-1,200.50"):
+        assert app.spreadsheet_safe(number) == number
+    for formula in ("-1+1", "-2*3", "+1)", "-1\n=2"):
+        assert app.spreadsheet_safe(formula) == "'" + formula
+
+
+def test_a_file_column_never_takes_the_name_of_another():
+    data = b"text,intent,file intent\nfirst,x,y\n"
+    _, others = app.read_upload("a.csv", data)
+    rows = [{**prediction(confidence=0.9), "text": "first"}]
+
+    complete = app.with_file_columns(app.results_table(rows), others)
+
+    assert len(set(complete.columns)) == len(complete.columns)
+    assert list(complete.columns[-2:]) == ["file intent", "file file intent"]
+
+
 def test_a_csv_gets_its_other_columns_back_beside_the_right_answers():
     data = b"ticket,text,intent\n7,first,x\n8,,y\n9,=second,z\n"
     messages, others = app.read_upload("a.csv", data)

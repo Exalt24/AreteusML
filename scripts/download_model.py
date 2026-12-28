@@ -69,7 +69,7 @@ def main() -> None:
     except PermissionError as error:
         sys.exit(
             f"Could not write the model: {error}. Docker on Linux creates a missing folder as root; "
-            'run `sudo chown -R "$USER" ml/models` and try again.'
+            'run `sudo chown -R "$USER" ml artifacts` and try again.'
         )
     except (OSError, ValueError) as error:
         sys.exit(f"Could not fetch the model: {error}")
