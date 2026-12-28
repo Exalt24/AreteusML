@@ -220,14 +220,15 @@ label[data-focus-visible] {
     outline-offset: 2px;
 }
 
+/* A tab row that does not fit starts a new line: scrolled sideways, nothing shows there are more */
+.stTabs [role="tablist"] {
+    flex-wrap: wrap;
+}
+
 /* Phone width: nothing cut off, no sideways scroll */
 @media (max-width: 640px) {
     .stApp {
         overflow-x: hidden;
-    }
-
-    .stTabs [role="tablist"] {
-        flex-wrap: wrap;
     }
 
     /* A finger-sized target for each page name */
@@ -257,6 +258,10 @@ label[data-focus-visible] {
     [data-testid="stColumn"]:has([data-testid="stPlotlyChart"]) {
         min-width: 20rem;
     }
+
+    [data-testid="stColumn"]:has([class*="st-key-sample_"]) {  /* the example names stay whole */
+        min-width: 8rem;
+    }
 }
 
 /* Edges that can be seen (3:1 against the page): the dropdown, the checkbox and the menu circles. */
@@ -277,6 +282,11 @@ label[data-focus-visible] {
 [data-testid="stMain"]:focus-visible {
     outline: 2px solid var(--accent) !important;
     outline-offset: -2px;
+}
+
+/* A toolbar shows while the keyboard is on one of its buttons */
+[data-testid="stElementToolbar"]:focus-within {
+    opacity: 1 !important;
 }
 
 [data-testid="stDataFrame"]:focus-within {

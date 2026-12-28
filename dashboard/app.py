@@ -1413,8 +1413,8 @@ if (main && (document.activeElement === document.body || main.contains(document.
 const close = document.querySelector('[data-testid="stSidebarCollapseButton"] button');
 const menu = document.querySelector('[data-testid="stSidebar"]');
 const byKeys = menu && menu.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
-// Below this the menu lies over the page. Arrow keys pick a page as they move, so a keyboard keeps it open.
-if (close && window.innerWidth < 768 && !byKeys) {{
+// Up to this width the menu lies over the page. Arrow keys pick a page as they move, so a keyboard keeps it open.
+if (close && window.innerWidth <= 768 && !byKeys) {{
   close.click();
   if (main) main.focus({{preventScroll: true}});  // the menu that held focus is now off screen
 }}
@@ -1437,18 +1437,18 @@ if ({to_results}) {{
 
 
 # Added once per visit. A keyboard press on the menu button (detail 0) lands on the current page name,
-# and focus leaving a phone's menu closes it, however it was opened.
+# focus leaving a phone's menu closes it, however it was opened, and Back shows the page in the address.
 MENU_FOCUS = """<script>
 if (!window.areteusMenuFocus) {
   window.areteusMenuFocus = true;
   document.addEventListener('focusout', (event) => {
     const menu = event.target.closest?.('[data-testid="stSidebar"]');
     const next = event.relatedTarget;
-    if (!menu || window.innerWidth >= 768 || !next || menu.contains(next)) return;
+    if (!menu || window.innerWidth > 768 || !next || menu.contains(next)) return;
     menu.querySelector('[data-testid="stSidebarCollapseButton"] button')?.click();
   });
   document.addEventListener('click', (event) => {
-    if (event.detail !== 0 || window.innerWidth >= 768) return;
+    if (event.detail !== 0 || window.innerWidth > 768) return;
     if (!event.target.closest('[data-testid="stExpandSidebarButton"]')) return;
     const focus = (started) => {
       const current = document.querySelector('[data-testid="stSidebar"] input[type="radio"]:checked');
@@ -1457,6 +1457,23 @@ if (!window.areteusMenuFocus) {
     };
     setTimeout(focus, 350, Date.now());
   }, true);
+  // Streamlit redraws nothing on Back, so the menu item the address names is picked again. The address
+  // write that follows replaces the entry Back landed on instead of adding one, so Forward keeps working.
+  let returning = false;
+  const push = history.pushState.bind(history);
+  history.pushState = (state, title, url) => {
+    if (!returning) return push(state, title, url);
+    returning = false;
+    return history.replaceState(state, title, url);
+  };
+  window.addEventListener('popstate', () => {
+    const pages = [...document.querySelectorAll('[data-testid="stSidebar"] label:has(input[type="radio"])')];
+    const want = new URLSearchParams(location.search).get('page');
+    const item = pages.find((page) => page.textContent.trim() === want) || pages[0];
+    if (!item || item.querySelector('input').checked) return;
+    returning = true;
+    item.click();
+  });
 }
 </script>"""
 

@@ -97,7 +97,7 @@ class WeightedTrainer(Trainer):
 
 
 # A card reports a little less than the size on its box (a 12 GB card shows 12,287 MB), so the line sits below 12
-LARGE_CARD_BYTES = 11 * 1024**3
+LARGE_CARD_BYTES = int(11.5 * 1024**3)
 
 
 def memory_settings(total_vram: int | None) -> dict:

@@ -7,7 +7,7 @@ from ml.training.train import memory_settings
 GIB = 1024**3
 
 
-@pytest.mark.parametrize("vram", [None, 6 * GIB, 8 * GIB])
+@pytest.mark.parametrize("vram", [None, 6 * GIB, 8 * GIB, 11 * GIB])
 def test_small_cards_use_small_batches(vram):
     s = memory_settings(vram)
     assert s["per_device_train_batch_size"] == 2 and s["optim"] == "adafactor" and s["gradient_checkpointing"]

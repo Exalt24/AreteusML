@@ -26,6 +26,7 @@ import pandas as pd
 from onnxruntime.quantization import QuantType, quantize_dynamic
 from transformers import AutoConfig, AutoTokenizer
 
+from ml.int8 import session_options
 from ml.training.export_onnx import MODEL_DIR, ONNX_DIR, feed_forward_output_layers
 
 VAL_FILE = ROOT / "ml" / "data" / "processed" / "val.parquet"
@@ -34,7 +35,7 @@ OUTPUT = ROOT / "results" / "int8_layer_sweep.json"
 
 def score(path: Path, tokenizer, frame: pd.DataFrame) -> tuple[float, float]:
     """Accuracy on the frame and mean milliseconds per message, one message at a time."""
-    session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+    session = ort.InferenceSession(str(path), session_options(), providers=["CPUExecutionProvider"])
     right, spent = 0, 0.0
     for text, label in zip(frame["text"], frame["label"], strict=True):
         x = tokenizer(text, return_tensors="np", truncation=True, max_length=64)

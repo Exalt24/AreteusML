@@ -840,3 +840,10 @@ def test_a_note_never_moves_the_clear_button_from_under_the_focus():
 
     at.button(key="sample_Exchange rate").click().run()
     assert "Press Clear" in words(at.info) and place_of_clear(at) == place
+
+
+def test_back_picks_the_page_the_address_names_without_adding_history():
+    script = app.MENU_FOCUS
+    assert "addEventListener('popstate'" in script and "history.replaceState" in script
+    at = run("Inference")
+    assert any("popstate" in str(node.proto) for node in at.sidebar if node.type == "html")

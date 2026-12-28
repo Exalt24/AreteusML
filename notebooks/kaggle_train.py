@@ -110,10 +110,8 @@ class WeightedTrainer(Trainer):
 
 # ---- Load data ----
 print("Loading Banking77 dataset from HF parquet export...")
-train_url = (
-    "https://huggingface.co/datasets/PolyAI/banking77/resolve/refs%2Fconvert%2Fparquet/default/train/0000.parquet"
-)
-test_url = "https://huggingface.co/datasets/PolyAI/banking77/resolve/refs%2Fconvert%2Fparquet/default/test/0000.parquet"
+train_url = "https://huggingface.co/datasets/PolyAI/banking77/resolve/5724874eb34f7571b611868e14cba91202b9b2a9/default/train/0000.parquet"
+test_url = "https://huggingface.co/datasets/PolyAI/banking77/resolve/5724874eb34f7571b611868e14cba91202b9b2a9/default/test/0000.parquet"
 
 hf_train = pd.read_parquet(train_url)
 hf_test = pd.read_parquet(test_url)
