@@ -135,8 +135,8 @@ def load_metrics() -> dict | None:
     data = load_json(path)
     if data is None:
         return None
-    present = isinstance(data, dict) and "accuracy" in data and "f1_macro" in data
-    if present and all(isinstance(data.get(key, 0), int | float) for key in METRIC_KEYS):
+    scored = isinstance(data, dict) and "accuracy" in data and "f1_macro" in data
+    if isinstance(data, dict) and scored and all(isinstance(data.get(key, 0), int | float) for key in METRIC_KEYS):
         return data
     st.error(f"{path.name} does not hold the expected scores. Run the step that made it again.")
     return None
@@ -393,14 +393,17 @@ def classify(messages: list[str]) -> list[dict]:
     if len(messages) == 1:
         resp = httpx.post(f"{API_URL}/predict", json={"text": messages[0]}, timeout=60)
         resp.raise_for_status()
-        rows = [read_reply(resp)]
+        rows: list | None = [read_reply(resp)]
     else:
         resp = httpx.post(f"{API_URL}/predict/batch", json={"texts": messages}, timeout=60)
         resp.raise_for_status()
         rows = read_reply(resp).get("predictions")
-    complete = isinstance(rows, list) and len(rows) == len(messages)
-    if not complete or not all(
-        isinstance(row, dict) and "label" in row and isinstance(row.get("confidence"), int | float) for row in rows
+    if (
+        not isinstance(rows, list)
+        or len(rows) != len(messages)
+        or not all(
+            isinstance(row, dict) and "label" in row and isinstance(row.get("confidence"), int | float) for row in rows
+        )
     ):
         raise ValueError("the reply does not hold one prediction per message")
     return [{**row, "text": message} for message, row in zip(messages, rows, strict=True)]
@@ -417,7 +420,7 @@ def results_table(rows: list[dict], corrected: dict[str, str] | None = None) -> 
                 "intent": r.get("label_name", str(r.get("label", ""))),
                 "message": r.get("text", ""),
                 "row": number,
-                "corrected to": (corrected or {}).get(r.get("prediction_id"), ""),
+                "corrected to": (corrected or {}).get(r.get("prediction_id", ""), ""),
                 "prediction ID": r.get("prediction_id", ""),
             }
             for number, r in ordered
@@ -608,8 +611,8 @@ def page_overview() -> None:
         needle = st.text_input("Find an intent", placeholder="for example card", key="per_class_filter")
         if needle.strip():
             names = per_class.iloc[:, 0].astype(str).str.replace("_", " ")
-            wanted = needle.strip().replace("_", " ")  # found however it is typed
-            per_class = per_class[names.str.contains(wanted, case=False, regex=False)]
+            sought = needle.strip().replace("_", " ")  # found however it is typed
+            per_class = per_class[names.str.contains(sought, case=False, regex=False)]
         if per_class.empty:
             st.info("No intent matches that search. Clear the box to see all of them.")
         else:
@@ -636,14 +639,8 @@ def page_model_comparison() -> None:
         "otherwise the figures recorded from the published run."
     )
 
-    baselines = [
-        {
-            "model": name,
-            "cm": BASELINE_DIR / f"{name.replace(' ', '_')}_confusion_matrix.png",
-        }
-        for name in ("TF-IDF + SVM", "TF-IDF + LogReg", "TF-IDF + RandomForest")
-    ]
-    all_models = comparison_rows([b["model"] for b in baselines])
+    baselines = ["TF-IDF + SVM", "TF-IDF + LogReg", "TF-IDF + RandomForest"]
+    all_models = comparison_rows(baselines)
 
     # --- Metric cards ---
     if not all_models:
@@ -703,20 +700,21 @@ def page_model_comparison() -> None:
 
     # --- Confusion matrices in tabs ---
     st.subheader("Confusion Matrices", anchor=False)
-    tab_names = [b["model"] for b in baselines] + ["ModernBERT"]
+    tab_names = [*baselines, "ModernBERT"]
     tabs = st.tabs(tab_names)
 
-    for i, b in enumerate(baselines):
+    for i, name in enumerate(baselines):
         with tabs[i]:
-            if b["cm"].exists():
+            matrix = BASELINE_DIR / f"{name.replace(' ', '_')}_confusion_matrix.png"
+            if matrix.exists():
                 st.image(
-                    str(b["cm"]),
-                    caption=f"Confusion matrix for {b['model']}",
+                    str(matrix),
+                    caption=f"Confusion matrix for {name}",
                     width="stretch",
-                    alt=f"Confusion matrix for {b['model']}",
+                    alt=f"Confusion matrix for {name}",
                 )
             else:
-                empty_state(f"confusion matrix for {b['model']}", TRAIN_BASELINE)
+                empty_state(f"confusion matrix for {name}", TRAIN_BASELINE)
 
     with tabs[-1]:
         cm_path = MODERNBERT_DIR / "test_confusion_matrix.png"
@@ -993,7 +991,7 @@ def announce(rows: list[dict]) -> None:
     """Say the answer in a toast, since the result can be below the screen."""
     if len(rows) == 1:
         confidence = rows[0].get("confidence", 0.0)
-        name = rows[0].get("label_name", rows[0].get("label"))
+        name = rows[0].get("label_name") or str(rows[0].get("label"))
         st.toast(f"{readable(name)}: {percent(confidence)} sure ({confidence_word(confidence)})")
     else:
         review = sum(1 for row in rows if row.get("low_confidence"))
@@ -1095,6 +1093,8 @@ def label_names() -> list[tuple[int, str]]:
     if not path.exists():
         return []
     spec = importlib.util.spec_from_file_location("labels", path)
+    if spec is None or spec.loader is None:
+        return []
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return list(enumerate(module.LABEL_NAMES))
@@ -1143,7 +1143,7 @@ def page_explainability() -> None:
     features = load_json(EXPLAINABILITY_DIR / "top_features_per_class.json")
     if features and not isinstance(features, dict):
         st.error("top_features_per_class.json does not hold one list per intent. Run the step that made it again.")
-    elif features:
+    elif isinstance(features, dict) and features:
         # The SHAP step keys intents by number when the data it read had no names.
         names = {str(i): name for i, name in label_names()}
         features = {names.get(key, key): value for key, value in features.items()}
@@ -1381,7 +1381,10 @@ KEPT = ("message_box", "one_per_line", "per_class_filter", "feedback_id_box", "c
 
 def remember_page() -> None:
     """Keep the open page in the address, so a reload comes back to it."""
-    st.query_params["page"] = st.session_state["page"]
+    # The one process demo runs inside a host page that adds its own history entry for every address change,
+    # so Back would need several presses for each page opened. It leaves the address alone.
+    if not IN_PROCESS:
+        st.query_params["page"] = st.session_state["page"]
     st.session_state["page_turns"] = st.session_state.get("page_turns", 0) + 1
 
 

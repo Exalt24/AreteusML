@@ -170,10 +170,6 @@ class PerformanceTracker:
 
         return summary
 
-    def get_metrics(self) -> dict:
-        """Backward-compatible shorthand for get_metrics_summary('5min')."""
-        return self.get_metrics_summary("5min")
-
     def close(self) -> None:
         """Clean up resources."""
         with self._lock:

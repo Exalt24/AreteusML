@@ -5,6 +5,9 @@ import secrets
 from pydantic import Field
 from pydantic_settings import BaseSettings
 
+# What the served files were fine-tuned from. It describes them, so it is not a setting.
+MODEL_NAME = "answerdotai/ModernBERT-base"
+
 
 class Settings(BaseSettings):
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
@@ -29,7 +32,6 @@ class Settings(BaseSettings):
     redis_password: str = ""
 
     # Model
-    model_name: str = "answerdotai/ModernBERT-base"
     model_path: str = "ml/models/production"
     onnx_model_path: str = "ml/models/onnx/int8"
 

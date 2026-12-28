@@ -13,7 +13,7 @@ def fake_probabilities(model_data, text):
 def use_stand_in(monkeypatch):
     model = {"label_map": {"0": "other", "1": "card_arrival", "2": "change_pin"}}
     monkeypatch.setattr(inference, "get_model", lambda: model)
-    monkeypatch.setattr(inference, "_probabilities", fake_probabilities)
+    monkeypatch.setattr(inference, "intent_probabilities", fake_probabilities)
 
 
 def test_the_word_that_carries_the_answer_weighs_most(monkeypatch):
@@ -33,7 +33,7 @@ def test_a_long_message_says_how_many_words_were_skipped(monkeypatch):
 
 def test_alternatives_come_best_first(monkeypatch):
     use_stand_in(monkeypatch)
-    result = inference._classify(inference.get_model(), "my card")
+    result = inference.classify_text(inference.get_model(), "my card")
     assert result.alternatives[0]["label_name"] == "card_arrival"
     assert [a["confidence"] for a in result.alternatives] == [0.8, 0.1, 0.1]
 
@@ -54,7 +54,7 @@ def test_taking_a_word_out_keeps_the_line_breaks(monkeypatch):
         seen.append(text)
         return np.array([0.9, 0.1])
 
-    monkeypatch.setattr(inference, "_probabilities", probabilities)
+    monkeypatch.setattr(inference, "intent_probabilities", probabilities)
     monkeypatch.setattr(inference, "get_model", lambda: {"label_map": {}})
 
     inference.explain("Hi,\n\nmy card\nis gone")
@@ -98,7 +98,7 @@ def stand_in_tokenizer(monkeypatch):
 
 def test_the_model_is_handed_a_capitals_message_in_lower_case(monkeypatch):
     seen, model = stand_in_tokenizer(monkeypatch)
-    inference._classify(model, "WHERE IS MY CARD")
+    inference.classify_text(model, "WHERE IS MY CARD")
 
     assert seen == ["where is my card"]
 

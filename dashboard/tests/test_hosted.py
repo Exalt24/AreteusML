@@ -88,7 +88,7 @@ def test_one_long_list_does_not_hold_the_model_between_messages(monkeypatch):
         return SimpleNamespace(label=11, confidence=0.9, label_name="card_arrival", latency_ms=1.0, alternatives=[])
 
     monkeypatch.setattr(local_model, "model", dict)
-    monkeypatch.setattr(inference, "_classify", stand_in)
+    monkeypatch.setattr(inference, "classify_text", stand_in)
     free = []
     monkeypatch.setattr(local_model.time, "sleep", lambda seconds: free.append(not local_model._busy.locked()))
 
@@ -126,7 +126,7 @@ def test_explaining_a_long_message_frees_the_model_between_runs(monkeypatch):
 
     monkeypatch.setattr(local_model, "model", dict)
     monkeypatch.setattr(inference, "get_model", dict)
-    monkeypatch.setattr(inference, "_probabilities", stand_in)
+    monkeypatch.setattr(inference, "intent_probabilities", stand_in)
     free = []
     monkeypatch.setattr(local_model.time, "sleep", lambda seconds: free.append(not local_model._busy.locked()))
 

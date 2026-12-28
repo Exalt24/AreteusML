@@ -137,7 +137,7 @@ async def test_the_model_runs_off_the_event_loop(monkeypatch):
 
     ran_on = []
     monkeypatch.setattr(inference, "get_model", lambda: {})
-    monkeypatch.setattr(inference, "_classify", lambda model, text: ran_on.append(threading.get_ident()))
+    monkeypatch.setattr(inference, "classify_text", lambda model, text: ran_on.append(threading.get_ident()))
 
     await inference.predict_single("one")
     await inference.predict_batch(["two"])

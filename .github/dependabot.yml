@@ -7,7 +7,7 @@ updates:
     cooldown:
       default-days: 7
     ignore:
-      # evidently cannot import pandas 3 yet (monitoring/drift_detection.py)
+      # evidently cannot import pandas 3 yet
       - dependency-name: "pandas"
         update-types: ["version-update:semver-major"]
       # transformers caps tokenizers below 1.0, and evidently caps plotly below 6

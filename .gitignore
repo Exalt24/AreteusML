@@ -98,3 +98,6 @@ runpod/.local_out/
 # Local training outputs
 out/
 mlflow.db
+
+# written by scripts/run_all.py while services run
+.run_all.pid

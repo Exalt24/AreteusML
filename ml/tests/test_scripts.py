@@ -113,6 +113,7 @@ def test_the_launcher_ends_when_another_terminal_stops_it(tmp_path, monkeypatch,
     pids = tmp_path / "pids"
     pids.write_text("x=1", encoding="utf-8")
     monkeypatch.setattr(run_all, "PID_FILE", pids)
+    monkeypatch.setattr(run_all, "written", "x=1")
     monkeypatch.setitem(run_all.SERVICES, "x", {"cmd": [], "label": "Thing", "url": ""})
     gone = subprocess.Popen([sys.executable, "-c", "raise SystemExit(3)"])
     gone.wait()
@@ -130,3 +131,18 @@ def test_the_launcher_ends_when_another_terminal_stops_it(tmp_path, monkeypatch,
 
     out = capsys.readouterr().out
     assert out.count("exited with code 3") == 1 and "Stopped from another terminal" in out
+
+
+def test_the_launcher_leaves_the_pid_file_of_a_later_run(tmp_path, monkeypatch, capsys):
+    pids = tmp_path / "pids"
+    pids.write_text("x=2", encoding="utf-8")  # a new run wrote this after ours was stopped
+    monkeypatch.setattr(run_all, "PID_FILE", pids)
+    monkeypatch.setattr(run_all, "written", "x=1")
+    monkeypatch.setattr(run_all, "processes", {})
+    monkeypatch.setattr(run_all, "shutting_down", False)
+
+    run_all.watch(pause=0)
+    run_all.stop_all()
+
+    assert "Stopped from another terminal" in capsys.readouterr().out
+    assert pids.read_text(encoding="utf-8") == "x=2"

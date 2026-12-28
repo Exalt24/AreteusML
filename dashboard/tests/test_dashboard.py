@@ -9,6 +9,7 @@ import tempfile
 import threading
 import uuid
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -847,3 +848,12 @@ def test_back_picks_the_page_the_address_names_without_adding_history():
     assert "addEventListener('popstate'" in script and "history.replaceState" in script
     at = run("Inference")
     assert any("popstate" in str(node.proto) for node in at.sidebar if node.type == "html")
+
+
+@pytest.mark.parametrize("in_process, address", [(False, {"page": "Overview"}), (True, {})])
+def test_only_the_two_process_dashboard_writes_the_page_into_the_address(monkeypatch, in_process, address):
+    page = SimpleNamespace(query_params={}, session_state={"page": "Overview"})
+    monkeypatch.setattr(app, "st", page)
+    monkeypatch.setattr(app, "IN_PROCESS", in_process)
+    app.remember_page()
+    assert page.query_params == address

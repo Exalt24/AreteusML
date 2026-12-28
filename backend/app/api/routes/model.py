@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from backend.app.core.model_loader import get_model, model_state, reload_model
 from backend.app.core.security import get_current_user
+from backend.app.services.inference import intent_probabilities
 
 router = APIRouter(prefix="/model")
 
@@ -43,21 +44,7 @@ async def model_info():
 async def model_health(response: Response):
     """Run a dummy prediction to verify model health."""
     try:
-        model = get_model()
-        tokenizer = model["tokenizer"]
-        inputs = tokenizer("health check", return_tensors="np", truncation=True, max_length=128)
-
-        if model["backend"] == "onnx":
-            session = model["session"]
-            ort_inputs = {k: v for k, v in inputs.items() if k in [i.name for i in session.get_inputs()]}
-            session.run(None, ort_inputs)
-        else:
-            import torch
-
-            pt_model = model["model"]
-            pt_inputs = tokenizer("health check", return_tensors="pt", truncation=True, max_length=128)
-            with torch.no_grad():
-                pt_model(**pt_inputs)
+        intent_probabilities(get_model(), "health check")  # the path a prediction takes
 
         return ModelHealth(healthy=True, inference_ok=True, message="Model is operational")
     except Exception as e:

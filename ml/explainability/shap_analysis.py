@@ -31,7 +31,6 @@ ARTIFACTS_DIR = PROJECT_ROOT / "artifacts" / "baseline"
 PIPELINE_PATH = ARTIFACTS_DIR / "best_pipeline.pkl"
 
 N_DISPLAY_FEATURES = 20
-N_FORCE_SAMPLES = 5
 
 
 def load_pipeline():

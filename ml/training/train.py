@@ -32,7 +32,7 @@ from ml.training.evaluate import (
     per_class_report,
     plot_confusion_matrix,
 )
-from ml.training.labels import LABEL_NAMES, load_label_names  # noqa: F401
+from ml.training.labels import load_label_names
 from ml.utils.reproducibility import SEED, cleanup_mlflow_nulls, get_device, set_seed
 
 # ---------------------------------------------------------------------------
@@ -92,10 +92,6 @@ class WeightedTrainer(Trainer):
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-# LABEL_NAMES and load_label_names are re-exported from ml.training.labels
-# (imported above) for backward compatibility.
-
-
 # A card reports a little less than the size on its box (a 12 GB card shows 12,287 MB), so the line sits below 12
 LARGE_CARD_BYTES = int(11.5 * 1024**3)
 

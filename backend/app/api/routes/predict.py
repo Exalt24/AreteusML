@@ -14,7 +14,13 @@ from backend.app.core import model_loader
 from backend.app.core.cache import cache_prediction, get_cached_prediction
 from backend.app.middleware.rate_limit import limiter
 from backend.app.services.audit import log_prediction, remember
-from backend.app.services.inference import explain, predict_batch, predict_single
+from backend.app.services.inference import (
+    PredictionResult,
+    explain,
+    needs_review,
+    predict_batch,
+    predict_single,
+)
 from monitoring.alerts import AlertManager
 from monitoring.performance_tracker import PerformanceTracker
 
@@ -24,7 +30,6 @@ _alert_manager = AlertManager()
 router = APIRouter(prefix="/predict")
 
 # Below this an answer is marked for review. results/robustness.json says what that catches.
-CONFIDENCE_THRESHOLD = 0.8
 ALERT_MIN_MESSAGES = 20
 
 PREDICTION_CONFIDENCE = Histogram(
@@ -101,6 +106,20 @@ def _no_model(error: OSError) -> HTTPException:
     return HTTPException(status_code=503, detail="No trained model is available.")
 
 
+def _answer(result: PredictionResult, prediction_id: str, latency_ms: float) -> PredictionResponse:
+    review = needs_review(result.confidence)
+    return PredictionResponse(
+        label=result.label,
+        confidence=result.confidence,
+        label_name=result.label_name,
+        prediction_id=prediction_id,
+        latency_ms=round(latency_ms, 2),
+        low_confidence=review,
+        message="Low confidence - consider human review" if review else None,
+        alternatives=result.alternatives,
+    )
+
+
 @router.post("", response_model=PredictionResponse)
 @limiter.limit("100/minute")
 async def predict(request: Request, body: PredictRequest, background_tasks: BackgroundTasks):
@@ -131,16 +150,7 @@ async def predict(request: Request, body: PredictRequest, background_tasks: Back
     prediction_id = uuid.uuid4().hex
     remember(prediction_id)
 
-    response = PredictionResponse(
-        label=result.label,
-        confidence=result.confidence,
-        label_name=result.label_name,
-        prediction_id=prediction_id,
-        latency_ms=round(latency_ms, 2),
-        low_confidence=result.confidence < CONFIDENCE_THRESHOLD,
-        message="Low confidence - consider human review" if result.confidence < CONFIDENCE_THRESHOLD else None,
-        alternatives=result.alternatives,
-    )
+    response = _answer(result, prediction_id, latency_ms)
 
     PREDICTION_CONFIDENCE.observe(result.confidence)
     await cache_prediction(cache_key, response.model_dump())
@@ -173,16 +183,7 @@ async def predict_batch_endpoint(request: Request, body: PredictBatchRequest, ba
 
     predictions = []
     for text, result in zip(body.texts, results, strict=False):
-        pred = PredictionResponse(
-            label=result.label,
-            confidence=result.confidence,
-            label_name=result.label_name,
-            prediction_id=uuid.uuid4().hex,
-            latency_ms=round(result.latency_ms, 2),
-            low_confidence=result.confidence < CONFIDENCE_THRESHOLD,
-            message="Low confidence - consider human review" if result.confidence < CONFIDENCE_THRESHOLD else None,
-            alternatives=result.alternatives,
-        )
+        pred = _answer(result, uuid.uuid4().hex, result.latency_ms)
         predictions.append(pred)
         remember(pred.prediction_id)
         PREDICTION_CONFIDENCE.observe(result.confidence)

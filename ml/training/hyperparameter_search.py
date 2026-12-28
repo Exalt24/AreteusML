@@ -23,6 +23,7 @@ from transformers import (
 )
 
 from ml.training.evaluate import log_metrics_to_mlflow
+from ml.training.labels import load_label_names
 from ml.training.train import Banking77Dataset, WeightedTrainer, make_hf_compute_metrics
 from ml.utils.reproducibility import SEED, set_seed
 
@@ -40,12 +41,6 @@ N_TRIALS = 20
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-def load_label_names() -> list[str]:
-    from ml.training.train import LABEL_NAMES
-
-    return LABEL_NAMES
-
-
 def load_splits() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     splits = {}
     for name in ("train", "val", "test"):

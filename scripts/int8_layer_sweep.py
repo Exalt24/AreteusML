@@ -90,7 +90,6 @@ def main() -> None:
         "matmul_per_channel": per_channel | matmul,
         "uint8_per_channel": {"weight_type": QuantType.QUInt8, "per_channel": True},
         "embeddings_only": {"weight_type": QuantType.QUInt8, "op_types_to_quantize": ["Gather"]},
-        "matmul_weights_only": per_channel | {"extra_options": {"MatMulConstBOnly": True}},
         "eight_bit_weights": None,
         "released": per_channel | {"nodes_to_exclude": closing},
         "opening_layers_full": per_channel | {"nodes_to_exclude": opening},
@@ -103,14 +102,14 @@ def main() -> None:
         source = Path(folder) / "source.onnx"
         onnx.save(model, str(source))
         del model
-        if "full_precision" not in results["variants"]:
-            accuracy, ms = score(fp32, tokenizer, frame)
-            size = sum(f.stat().st_size for f in fp32.parent.glob("model.onnx*"))
-            results["variants"]["full_precision"] = {
-                "accuracy": round(accuracy, 4),
-                "mib": round(size / 1024**2),
-                "ms": round(ms, 1),
-            }
+        # Scored every time: a retrained model must not be compared with an old baseline
+        accuracy, ms = score(fp32, tokenizer, frame)
+        size = sum(f.stat().st_size for f in fp32.parent.glob("model.onnx*"))
+        results["variants"]["full_precision"] = {
+            "accuracy": round(accuracy, 4),
+            "mib": round(size / 1024**2),
+            "ms": round(ms, 1),
+        }
         for name in wanted:
             out = Path(folder) / name
             out.mkdir()

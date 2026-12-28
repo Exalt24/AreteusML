@@ -9,7 +9,7 @@ from pathlib import Path
 from loguru import logger
 from transformers import AutoTokenizer
 
-from backend.app.core.config import settings
+from backend.app.core.config import MODEL_NAME, settings
 from ml.int8 import session_options
 from ml.training.labels import LABEL_NAMES
 
@@ -150,7 +150,7 @@ def cleanup_model():
 def model_state() -> dict:
     """Return current model state metadata."""
     return {
-        "model_name": settings.model_name,
+        "model_name": MODEL_NAME,
         "model_path": _model_instance["model_path"] if _model_instance else "not loaded",
         "backend": _backend or "not loaded",
         "loaded_at": _loaded_at,

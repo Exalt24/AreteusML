@@ -35,8 +35,7 @@ dev = [
     "pytest-asyncio>=1.0.0,<2",
     "pytest-cov==7.1.0",
     "ruff==0.17.8",
-    "pre-commit==4.7.0",
-    "locust==2.48.0",
+    "mypy==2.5.0",
     "ipykernel==7.4.0",
     "jupyter==1.1.1",
     "matplotlib==3.11.2",
@@ -65,7 +64,6 @@ training = [
     "pathspec<2",
     "mlflow>=3.11.1,<4",
     "onnx>=1.22.0,<2",
-    "optimum>=2.2.0,<3",
     "evidently==0.7.23",
     "streamlit>=1.68.0,<2",
     "plotly>=5.10.0,<6",
@@ -137,6 +135,15 @@ ignore = [
 "llm/*" = ["T20", "S310"]  # command line scripts that print their results; the URL is the local server
 "llm/tests/*" = ["S101"]
 "ml/utils/reproducibility.py" = ["T20"]
+
+[tool.mypy]
+files = ["backend", "dashboard", "monitoring"]
+exclude = "tests"
+explicit_package_bases = true
+ignore_missing_imports = true
+
+[tool.coverage.run]
+omit = ["*/tests/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests", "ml/tests", "llm/tests", "dashboard/tests", "monitoring/tests"]

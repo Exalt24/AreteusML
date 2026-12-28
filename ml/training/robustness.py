@@ -20,9 +20,8 @@ import pandas as pd
 from loguru import logger
 from sklearn.metrics import f1_score
 
-from backend.app.api.routes.predict import CONFIDENCE_THRESHOLD
 from backend.app.core.model_loader import get_model
-from backend.app.services.inference import as_written
+from backend.app.services.inference import CONFIDENCE_THRESHOLD, as_written
 from ml.training.labels import LABEL_NAMES
 
 ROOT = Path(__file__).resolve().parents[2]

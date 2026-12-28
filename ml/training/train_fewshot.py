@@ -19,6 +19,7 @@ from setfit import Trainer as SetFitTrainer
 from setfit import TrainingArguments as SetFitArgs
 
 from ml.training.evaluate import compute_metrics, log_metrics_to_mlflow
+from ml.training.labels import load_label_names
 from ml.utils.reproducibility import SEED, set_seed
 
 # ---------------------------------------------------------------------------
@@ -34,13 +35,6 @@ SHOT_COUNTS = [2, 4, 8, 16, 32]
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-def load_label_names() -> list[str]:
-    """Return Banking77 canonical label names."""
-    from ml.training.train import LABEL_NAMES
-
-    return LABEL_NAMES
-
-
 def load_splits() -> tuple[pd.DataFrame, pd.DataFrame]:
     """Load train and test parquet splits."""
     train_df = pd.read_parquet(DATA_DIR / "train.parquet")

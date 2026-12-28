@@ -94,6 +94,9 @@ def start_service(name: str) -> subprocess.Popen:
     return proc
 
 
+written = ""  # what this run put in the PID file
+
+
 def stop_all():
     global shutting_down
     if shutting_down:
@@ -116,9 +119,14 @@ def stop_all():
         else:
             print(f"  {label} already exited")
 
-    if PID_FILE.exists():
+    if owns_pid_file():  # a later run's file is left for it
         PID_FILE.unlink()
     print("All services stopped.")
+
+
+def owns_pid_file() -> bool:
+    """True while the PID file still holds what this run wrote."""
+    return bool(written) and PID_FILE.exists() and PID_FILE.read_text(encoding="utf-8") == written
 
 
 def kill_tree(pid: int) -> None:
@@ -162,6 +170,7 @@ def stop_from_pid_file():
         return
 
     pids = PID_FILE.read_text(encoding="utf-8").strip().splitlines()
+    PID_FILE.unlink()  # first, so the run that wrote it does not report its services as crashing
     print(f"Stopping {len(pids)} processes from previous run...")
 
     for line in pids:
@@ -178,7 +187,6 @@ def stop_from_pid_file():
         except (OSError, ProcessLookupError):
             print(f"  {label} (PID {pid}) already gone")
 
-    PID_FILE.unlink()
     print("Done.")
 
 
@@ -187,7 +195,7 @@ def watch(pause: float = 5.0) -> None:
     reported = set()
     while not shutting_down:
         time.sleep(pause)
-        if not PID_FILE.exists():  # `stop` removes it after ending the services
+        if not owns_pid_file():  # `stop` removed it, and a new run may have written its own
             print("Stopped from another terminal.")
             return
         for name, proc in list(processes.items()):
@@ -199,7 +207,9 @@ def watch(pause: float = 5.0) -> None:
 
 def save_pid_file():
     lines = [f"{name}={proc.pid}@{started_at(proc.pid)}" for name, proc in processes.items()]
-    PID_FILE.write_text("\n".join(lines), encoding="utf-8")
+    global written
+    written = "\n".join(lines)
+    PID_FILE.write_text(written, encoding="utf-8")
 
 
 def check_health(name: str) -> bool:

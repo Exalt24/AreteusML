@@ -12,6 +12,8 @@ from backend.app.core.model_loader import get_model
 
 TOP_K = 3
 MAX_EXPLAINED_WORDS = 40
+# An answer less sure than this is marked for a person to look at
+CONFIDENCE_THRESHOLD = 0.8
 
 # The fast tokenizer raises "Already borrowed" when two threads use it at once. Model runs are safe side by side.
 _tokenizer_lock = threading.Lock()
@@ -29,6 +31,10 @@ class PredictionResult:
     label_name: str
     latency_ms: float
     alternatives: list[dict] = field(default_factory=list)
+
+
+def needs_review(confidence: float) -> bool:
+    return confidence < CONFIDENCE_THRESHOLD
 
 
 def _softmax(logits: np.ndarray) -> np.ndarray:
@@ -53,7 +59,7 @@ def as_written(text: str) -> str:
     return "\n".join(line.lower() if _mostly_capitals(line) else line for line in text.split("\n"))
 
 
-def _probabilities(model_data: dict, text: str) -> np.ndarray:
+def intent_probabilities(model_data: dict, text: str) -> np.ndarray:
     """How likely the model thinks each intent is for one message."""
     tokenizer = model_data["tokenizer"]
     if model_data["backend"] == "onnx":
@@ -71,10 +77,10 @@ def _probabilities(model_data: dict, text: str) -> np.ndarray:
     return _softmax(logits[0])
 
 
-def _classify(model_data: dict, text: str) -> PredictionResult:
+def classify_text(model_data: dict, text: str) -> PredictionResult:
     label_map = model_data.get("label_map", {})
     start = time.perf_counter()
-    probs = _probabilities(model_data, as_written(text))
+    probs = intent_probabilities(model_data, as_written(text))
     latency_ms = (time.perf_counter() - start) * 1000
 
     ranked = np.argsort(probs)[::-1][:TOP_K]
@@ -92,7 +98,7 @@ def _classify(model_data: dict, text: str) -> PredictionResult:
 
 async def predict_single(text: str) -> PredictionResult:
     """Run inference on a single text, off the event loop so other requests are still answered."""
-    return await run_in_threadpool(lambda: _classify(get_model(), text))
+    return await run_in_threadpool(lambda: classify_text(get_model(), text))
 
 
 async def predict_batch(texts: list[str]) -> list[PredictionResult]:
@@ -100,7 +106,7 @@ async def predict_batch(texts: list[str]) -> list[PredictionResult]:
 
     def classify_all() -> list[PredictionResult]:
         model_data = get_model()
-        return [_classify(model_data, text) for text in texts]
+        return [classify_text(model_data, text) for text in texts]
 
     return await run_in_threadpool(classify_all)
 
@@ -121,7 +127,7 @@ def explain(text: str, probabilities=None) -> dict:
     `probabilities` stands in for the model run, for a caller that takes turns between runs.
     """
     model_data = get_model()
-    run = probabilities or _probabilities
+    run = probabilities or intent_probabilities
     # Decided once for the whole message: taking a word out must not switch the lowering on or off.
     read = as_written(text)
     probs = run(model_data, read)

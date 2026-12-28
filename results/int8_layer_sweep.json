@@ -35,11 +35,6 @@
       "mib": 460,
       "ms": 12.7
     },
-    "matmul_weights_only": {
-      "accuracy": 0.8368,
-      "mib": 144,
-      "ms": 6.1
-    },
     "released": {
       "accuracy": 0.9147,
       "mib": 199,
