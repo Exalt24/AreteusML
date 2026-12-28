@@ -76,26 +76,23 @@ if (!window.areteusMenuFocus) {
     };
     setTimeout(focus, 350, Date.now());
   }, true);
-  // Streamlit redraws nothing on Back, so the menu item the address names is picked again. A write of that
-  // same page replaces the entry Back landed on instead of adding one, so Forward keeps working. Streamlit
-  // often writes nothing then, so any write ends the wait: the next page picked adds its entry as usual.
-  let returning = null;
+  // Streamlit redraws nothing on Back, so the menu item the address names is picked again. The address is
+  // already right then, and with several quick presses Streamlit writes pages from earlier ones late, so
+  // nothing is added to history until the visitor does something. The pick made here is not the visitor.
+  let returned = false;
   const push = history.pushState.bind(history);
   history.pushState = (state, title, url) => {
-    const back = returning;
-    returning = null;
-    if (back && new URL(url, location.href).searchParams.get('page') === back) {
-      return history.replaceState(state, title, url);
-    }
-    return push(state, title, url);
+    if (!returned) return push(state, title, url);
   };
+  for (const name of ['pointerdown', 'keydown', 'click']) {
+    window.addEventListener(name, (event) => { if (event.isTrusted) returned = false; }, true);
+  }
   window.addEventListener('popstate', () => {
+    returned = true;
     const pages = [...document.querySelectorAll('[data-testid="stSidebar"] label:has(input[type="radio"])')];
     const want = new URLSearchParams(location.search).get('page');
     const item = pages.find((page) => page.textContent.trim() === want) || pages[0];
-    if (!item || item.querySelector('input').checked) return;
-    returning = item.textContent.trim();
-    item.click();
+    if (item && !item.querySelector('input').checked) item.click();
   });
 }
 </script>"""

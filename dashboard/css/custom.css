@@ -33,6 +33,19 @@ section[data-testid="stSidebar"] .stRadio label {
     font-weight: 500;
 }
 
+/* At tablet width the open menu covers the page: show its close button before anything inside is touched. */
+@media (max-width: 768px) {
+    section[data-testid="stSidebar"][data-collapsed="false"] [data-testid="stSidebarCollapseButton"],
+    section[data-testid="stSidebar"][data-collapsed="false"] [data-testid="stSidebarCollapseButton"] button {
+        visibility: visible !important;
+    }
+}
+
+/* Shift+Tab scrolls a control to the very top, where the fixed header would hide it */
+[data-testid="stMain"] {
+    scroll-padding-top: 4rem;
+}
+
 /* Metric cards */
 div[data-testid="stMetric"] {
     background-color: #1A1D23;

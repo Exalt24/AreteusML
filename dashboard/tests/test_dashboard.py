@@ -950,41 +950,49 @@ def test_a_note_never_moves_the_clear_button_from_under_the_focus():
 
 def test_back_picks_the_page_the_address_names_without_adding_history():
     script = page_scripts.MENU_FOCUS
-    assert "addEventListener('popstate'" in script and "history.replaceState" in script
+    assert "addEventListener('popstate'" in script
     at = run("Inference")
     assert any("popstate" in str(node.proto) for node in at.sidebar if node.type == "html")
 
 
 BACK_HARNESS = """
 const script = process.argv[1];
-const code = script.slice(script.indexOf('let returning'), script.lastIndexOf('}\\n</script>'));
+const code = script.slice(script.indexOf('let returned'), script.lastIndexOf('}\\n</script>'));
 const log = [];
-const history = { pushState: (s, t, url) => log.push('push ' + url), replaceState: (s, t, url) => log.push('replace ' + url) };
-let back = null;
-const window = { addEventListener: (name, fn) => { back = fn; } };
+const history = { pushState: (s, t, url) => log.push(url) };
+const heard = {};
+const window = { addEventListener: (name, fn) => { heard[name] = fn; } };
 const location = { href: 'http://app/?page=Overview', search: '?page=Overview' };
 const item = (name, checked) => ({ textContent: name, click() {}, querySelector: () => ({ checked }) });
 const document = { querySelectorAll: () => [item('Overview', false), item('Feedback', true)] };
 new Function('history', 'window', 'location', 'document', code)(history, window, location, document);
-back();
-for (const url of process.argv.slice(2)) history.pushState(null, '', url);
+for (const step of process.argv.slice(2)) {
+  const [kind, value] = step.split(':');
+  if (kind === 'back') heard.popstate();
+  else if (kind === 'write') history.pushState(null, '', value);
+  else heard[kind]({ isTrusted: value !== 'scripted' });
+}
 console.log(JSON.stringify(log));
 """
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs node to run the page script")
 @pytest.mark.parametrize(
-    "writes, expected",
+    "steps, written",
     [
-        (["?page=Overview"], ["replace ?page=Overview"]),
-        (["?page=Feedback"], ["push ?page=Feedback"]),  # Streamlit wrote nothing on Back: this is the next pick
-        (["?page=Overview", "?page=Feedback"], ["replace ?page=Overview", "push ?page=Feedback"]),
+        (["write:a"], ["a"]),
+        (["back", "write:a", "back", "write:b", "write:c"], []),  # quick presses: late writes add nothing
+        (["back", "pointerdown", "write:a"], ["a"]),
+        (["back", "keydown", "write:a"], ["a"]),
+        (["back", "click", "write:a"], ["a"]),  # a screen reader may send nothing but the click
+        (["back", "click:scripted", "write:a"], []),
+        (["keydown", "back", "write:a"], []),  # Alt and Left arrive before the page hears of it
     ],
 )
-def test_after_back_only_a_write_of_the_same_page_replaces_the_entry(writes, expected):
-    command = ["node", "-e", BACK_HARNESS, "--", page_scripts.MENU_FOCUS, *writes]
+def test_after_back_nothing_joins_history_until_the_visitor_acts(steps, written):
+    command = ["node", "-e", BACK_HARNESS, "--", page_scripts.MENU_FOCUS, *steps]
     ran = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=60, check=True)  # noqa: S603
-    assert json.loads(ran.stdout) == expected
+    assert json.loads(ran.stdout) == written
 
 
 @pytest.mark.parametrize(
