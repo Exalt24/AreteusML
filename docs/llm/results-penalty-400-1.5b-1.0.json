@@ -1,0 +1,10 @@
+{
+ "model": "base-1.5b",
+ "rows": 400,
+ "accuracy": 0.4425,
+ "f1_macro": 0.3976,
+ "not_an_intent_name": 20,
+ "wall_seconds": 14.2,
+ "batch_size": 16,
+ "repetition_penalty": 1.0
+}

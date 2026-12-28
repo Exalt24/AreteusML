@@ -124,7 +124,10 @@ def stop_all():
 def kill_tree(pid: int) -> None:
     """End a service and what it started: Dagster and MLflow serve from child processes."""
     if sys.platform == "win32":
-        done = subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], capture_output=True)
+        try:
+            done = subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], capture_output=True, timeout=30)
+        except subprocess.TimeoutExpired as exc:
+            raise OSError(f"taskkill did not finish for {pid}") from exc
         if done.returncode != 0:
             raise ProcessLookupError(f"No process {pid}")
     else:
@@ -134,7 +137,7 @@ def kill_tree(pid: int) -> None:
 def started_at(pid: int) -> str:
     """When a process began, or "" if there is none. Process numbers are reused; this is not."""
     if sys.platform != "win32":
-        shown = subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True)
+        shown = subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True, timeout=30)
         return shown.stdout.strip()
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel.OpenProcess.restype = wintypes.HANDLE

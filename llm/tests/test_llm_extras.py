@@ -134,3 +134,14 @@ def test_lenient_scoring_takes_the_intent_name_that_appears_first_in_a_chatty_re
 
 def test_active_parameter_share_of_a_mixture_of_experts_model():
     assert active_fraction(8, 64) == 0.125
+
+
+def test_direct_scoring_counts_an_answer_that_is_not_a_name_as_wrong():
+    from llm.score_direct import score
+
+    answers = iter([LABEL_NAMES[0], "no idea", LABEL_NAMES[1]])
+    result = score(lambda batch, _: [(next(answers), 1) for _ in batch], ["a", "b", "c"], [0, 0, 1], batch_size=2)
+
+    assert result["accuracy"] == 0.6667
+    assert result["not_an_intent_name"] == 1
+    assert result["rows"] == 3

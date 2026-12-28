@@ -110,7 +110,8 @@ def make_app(generate_batch, model_name: str, max_batch: int = 16) -> FastAPI:
     return app
 
 
-def load_generator(base: str, adapter: str | None, load_4bit: bool = False):
+def load_generator(base: str, adapter: str | None, load_4bit: bool = False, repetition_penalty: float | None = None):
+    """The batch generator. `repetition_penalty` replaces the one in the model's own generation config."""
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
@@ -134,6 +135,8 @@ def load_generator(base: str, adapter: str | None, load_4bit: bool = False):
         from peft import PeftModel
 
         model = PeftModel.from_pretrained(model, adapter).merge_and_unload()
+    if repetition_penalty is not None:
+        model.generation_config.repetition_penalty = repetition_penalty
     model.eval()
 
     @torch.inference_mode()

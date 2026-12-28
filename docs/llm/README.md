@@ -24,7 +24,7 @@ What this does and does not show:
 - The base is 1.5B parameters. `--base` takes a larger model and the code path is the same, but I have only run the 1.5B one and did not try 7B.
 - The adapter weights (74 MB) are not in the repo. `llm/Dockerfile` is the training image for a Blackwell card; I have not built it.
 
-Repeat it (Python 3.12, `pip install torch transformers peft bitsandbytes accelerate pandas pyarrow scikit-learn fastapi uvicorn`; a CUDA 12.8 build of torch for an RTX 50 series card):
+Repeat it (Python 3.12, `pip install torch "transformers==4.57.6" "peft<1" bitsandbytes accelerate pandas pyarrow scikit-learn fastapi uvicorn`, with the transformers version these runs used; a CUDA 12.8 build of torch for an RTX 50 series card):
 
 ```
 python -m llm.train_qlora --out out/adapter --limit 1000 --bs 4 --accum 2
@@ -39,5 +39,5 @@ docker run -d --name vllm --gpus all -p 127.0.0.1:8013:8000 -v ./out/merged:/mod
 python -m llm.evaluate --url http://127.0.0.1:8013 --model finetuned-vllm --out docs/llm/results-finetuned-vllm.json --workers 32
 ```
 
-Seven tests in `llm/tests/test_llm.py` cover the label mask (prompt tokens ignored, answer tokens kept), truncation, batch padding, the OpenAI-shaped response, batching that keeps each answer with its caller, and a failing batch that returns an error while the server keeps working. Ten more in `llm/tests/test_llm_extras.py` cover the preference pairs and the held-out row selection, the DPO loss and pair encoding, the teacher reply parser, the synthetic row reader, the receipt scorer and the lenient intent matcher. They load no model and need no GPU.
+Seven tests in `llm/tests/test_llm.py` cover the label mask (prompt tokens ignored, answer tokens kept), truncation, batch padding, the OpenAI-shaped response, batching that keeps each answer with its caller, and a failing batch that returns an error while the server keeps working. Eleven more in `llm/tests/test_llm_extras.py` cover the preference pairs and the held-out row selection, the DPO loss and pair encoding, the teacher reply parser, the synthetic row reader, the receipt scorer, the lenient intent matcher and the direct scorer, and `llm/tests/test_ddp.py` covers the two-GPU training helpers. They load no model and need no GPU.
 

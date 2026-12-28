@@ -1,6 +1,6 @@
 # More LLM runs: DPO, SGLang, TensorRT-LLM, distillation, a mixture of experts, receipts and two GPUs
 
-Seven more runs on top of the QLoRA fine-tune in [README.md](README.md), all on 2026-12-19 on the same local RTX 5070 Ti (16 GB, Windows with Docker Desktop), The text classification rows are scored by `llm/evaluate.py` on the same 1,963 Banking77 test rows (stratified 70/15/15 split, seed 42) with the same prompt, unless a section says otherwise: receipts are a different task, the teacher was scored on 300 rows and two OLMoE rows on 500. An answer that is not one of the 77 intent names counts as wrong and is counted on its own. Each section has the table row, the exact commands and the limits. Two additions are dated 2026-12-28: the DPO control row, and the two-GPU run in section 6, which used a rented machine and its own scoring script. One run of each, so a gap of a point or two between rows is inside what a rerun can move.
+Seven more runs on top of the QLoRA fine-tune in [README.md](README.md), all on 2026-12-19 on the same local RTX 5070 Ti (16 GB, Windows with Docker Desktop). The text classification rows are scored by `llm/evaluate.py` on the same 1,963 Banking77 test rows (stratified 70/15/15 split, seed 42) with the same prompt, unless a section says otherwise: receipts are a different task, the teacher was scored on 300 rows and two OLMoE rows on 500. An answer that is not one of the 77 intent names counts as wrong and is counted on its own. Each section has the table row, the exact commands and the limits. Two additions are dated 2026-12-28: the DPO control row, and the two-GPU run in section 6, which used a rented machine and its own scoring script. One run of each, so a gap of a point or two between rows is inside what a rerun can move.
 
 | Run | Model | Accuracy | F1 macro | Not an intent name | Requests per second |
 |-----|-------|----------|----------|--------------------|---------------------|
@@ -28,9 +28,9 @@ The Transformers rows use 16 client threads, the SGLang, TensorRT-LLM and vLLM r
 
 `llm/prefs.py` runs a model over 4,000 training rows (never the 1,000 the QLoRA run used, never validation or test rows) and turns every wrong answer into a pair: chosen is the gold intent name, rejected is what the model said, kept as it came out. The base model was right on 42.4% of those rows and gave 2,303 pairs; the tuned model was right on 70.3% and gave 1,188. [`train_dpo.py`](../../llm/train_dpo.py) trains a rank 16 LoRA adapter on 1,000 pairs in a plain PyTorch loop: the policy is the model with the adapter on, the reference is the same weights with the adapter switched off, beta 0.1, learning rate 5e-5, 125 steps of 8 pairs, 219 seconds and 4.2 GB of GPU memory ([`train_log_dpo_base.json`](train_log_dpo_base.json), [`train_log_dpo_tuned.json`](train_log_dpo_tuned.json)). The pairs are in [`preferences-base-model-errors.jsonl`](preferences-base-model-errors.jsonl) and [`preferences-tuned-model-errors.jsonl`](preferences-tuned-model-errors.jsonl).
 
-- Plain DPO broke the model: 5.9% accuracy, and 1,711 of 1,963 answers were not an intent name ([`results-dpo-base-plain.json`](results-dpo-base-plain.json)). The model names a label and then keeps writing more labels. DPO lowers the probability of the rejected sequence, and the end token after a wrong label is part of that sequence, so the model stopped stopping. Training had reported a clean loss (0.14 at step 120) and 97.5% of pairs preferred over the reference, which is why the held-out score is the number to read ([`train_log_dpo_plain.json`](train_log_dpo_plain.json)).
+- Plain DPO broke the model: 5.9% accuracy, and 1,711 of 1,963 answers were not an intent name ([`results-dpo-base-plain.json`](results-dpo-base-plain.json)). The model names a label and then keeps writing more labels. DPO lowers the probability of the rejected sequence, and the end token after a wrong label is part of that sequence, so the model stopped stopping. The model's own repetition penalty of 1.1 also covers tokens in the prompt, where the end token appears, which may add to it; I did not test the two apart. Training had reported a clean loss (0.14 at step 120) and 97.5% of pairs preferred over the reference, which is why the held-out score is the number to read ([`train_log_dpo_plain.json`](train_log_dpo_plain.json)).
 - Adding the length-normalised log likelihood of the chosen answer to the loss (`--sft-alpha 1.0`, the RPO loss) fixed that: the base model went from 42.1% to 62.5% with 27 invalid answers.
-- The control answers whether DPO itself did anything. The same loop with the preference loss switched off (`--no-dpo`) trains only on the right answers, with the same pairs, steps and settings. It scored 62.9%, level with the 62.5% of DPO plus the term, so on this task the gain came from the right answers and not from the preference loss ([`results-dpo-control-supervised-only.json`](results-dpo-control-supervised-only.json), [`train_log_dpo_control_supervised-only.json`](train_log_dpo_control_supervised-only.json)). Both arms were then scored the same way, with the server's generator called directly in batches of 16 and not over HTTP: DPO plus the term, retrained for this check, scored 61.8% with 26 invalid answers ([`results-dpo-control-dpo-plus-term.json`](results-dpo-control-dpo-plus-term.json)), and the control 62.9% with 46. A gap of one point is inside what a rerun can move.
+- The control answers whether DPO itself did anything. The same loop with the preference loss switched off (`--no-dpo`) trains only on the right answers, with the same pairs, steps and settings. It scored 62.9%, level with the 62.5% of DPO plus the term, so on this task the gain came from the right answers and not from the preference loss ([`results-dpo-control-supervised-only.json`](results-dpo-control-supervised-only.json), [`train_log_dpo_control_supervised-only.json`](train_log_dpo_control_supervised-only.json)). Both arms were then scored the same way, with the server's generator called directly in batches of 16 and not over HTTP: DPO plus the term, retrained for this check, scored 61.8% with 26 invalid answers ([`results-dpo-control-dpo-plus-term.json`](results-dpo-control-dpo-plus-term.json)), and the control 62.9% with 46. A gap of one point is inside what a rerun can move. [`score_direct.py`](../../llm/score_direct.py) does that scoring.
 - On top of the already tuned model the same recipe gave 67.6%, below the 70.2% it started from, though invalid answers fell from 70 to 3. I did not tune beta, the learning rate or the pair count, so I read this as "preference pairs from the model's own mistakes did not beat more supervised data here" and nothing wider.
 
 ```
@@ -38,7 +38,16 @@ python -m llm.prefs --base Qwen/Qwen2.5-1.5B-Instruct --out out/prefs-base.jsonl
 python -m llm.train_dpo --base Qwen/Qwen2.5-1.5B-Instruct --prefs out/prefs-base.jsonl --out out/dpo-base            # add --sft-alpha 0 for plain DPO
 python -m llm.serve --base Qwen/Qwen2.5-1.5B-Instruct --adapter out/dpo-base --port 8000
 python -m llm.evaluate --url http://127.0.0.1:8000 --model dpo-base --out docs/llm/results-dpo-base.json --workers 16
-# on the tuned model: the same with --base out/merged for prefs, train_dpo and serve (no --adapter change needed there)
+
+# the same on the tuned model (out/merged comes from llm.merge)
+python -m llm.prefs --base out/merged --out out/prefs-tuned.jsonl --rows 4000
+python -m llm.train_dpo --base out/merged --prefs out/prefs-tuned.jsonl --out out/dpo-tuned
+python -m llm.serve --base out/merged --adapter out/dpo-tuned --port 8000
+python -m llm.evaluate --url http://127.0.0.1:8000 --model dpo-tuned --out docs/llm/results-dpo-tuned.json --workers 16
+
+# the control, scored in this process and not over HTTP
+python -m llm.train_dpo --base Qwen/Qwen2.5-1.5B-Instruct --prefs out/prefs-base.jsonl --out out/dpo-control --no-dpo
+python -m llm.score_direct --base Qwen/Qwen2.5-1.5B-Instruct --adapter out/dpo-control --name dpo-control-supervised-only --out docs/llm/results-dpo-control-supervised-only.json
 ```
 
 Limits: one run per setting, 1,000 pairs, no reward model and no online sampling, so this is offline DPO and not an RL loop. The plain DPO row came from the loop before the likelihood term was added, which is the same loop with `--sft-alpha 0`.
@@ -66,7 +75,7 @@ The files are `results-finetuned-sglang.json`, `results-finetuned-sglang-run2.js
 - The quantisation comparison is SGLang's own `--quantization fp8` flag on the same merged model, which stores the weights in 8 bits at load time. The weights take 1.76 GB against 3.03 GB and accuracy moved by 0.1 points, inside run to run noise. Speed did not improve (197.6 against 206.7 requests per second) because a 1.5B model on a 16 GB card is not limited by weight memory at this load. I did not compare AWQ or GPTQ.
 - TensorRT-LLM is NVIDIA's `nvcr.io/nvidia/tensorrt-llm/release:1.3.0rc29` (54 GB) running `trtllm-serve /model --backend pytorch`. That is the PyTorch backend of TensorRT-LLM 1.3, which compiled its FlashInfer sampling kernels for the card on first start (about two minutes in the log). I did not build a separate TensorRT engine with `trtllm-build`, so this row is TensorRT-LLM's runtime and not an ahead-of-time engine. It ran on the RTX 5070 Ti and answered all 1,963 requests.
 - vLLM, run again in the same session as the others, was the fastest: 346.7 requests per second against 286.8 for TensorRT-LLM and 206.7 for SGLang, so on this card and this short classification load the order is vLLM, TensorRT-LLM, SGLang. The first vLLM write-up (328.4) agrees with it.
-- The count of answers that are not an intent name was 70 on vLLM and on the Transformers server but 7 to 9 on SGLang and TensorRT-LLM. The merged model's `generation_config.json` carries `repetition_penalty` 1.1, which vLLM and Hugging Face apply on their own and, going by the counts, the other two did not; label names appear in the prompt, so a repetition penalty pushes the model off them. Starting vLLM with `--generation-config vllm` (ignore the model's file) gave 70.9% with 8 invalid answers at 337.4 requests per second. So the 70.2% and 70.0% rows elsewhere in these docs include that penalty, and every Transformers row (base, tuned, DPO, students) carries it equally, which keeps those comparisons fair; I did not rerun them without the penalty.
+- The count of answers that are not an intent name was 70 on vLLM and on the Transformers server but 7 to 9 on SGLang and TensorRT-LLM. The merged model's `generation_config.json` carries `repetition_penalty` 1.1, which vLLM and Hugging Face apply on their own and, going by the counts, the other two did not; label names appear in the prompt, so a repetition penalty pushes the model off them. Starting vLLM with `--generation-config vllm` (ignore the model's file) gave 70.9% with 8 invalid answers at 337.4 requests per second. So the 70.2% and 70.0% rows elsewhere in these docs include that penalty, and so does every Transformers row (base, tuned, DPO, students). It does not cost every model the same. On 400 of the test rows, turning it off moved the untrained 1.5B model from 43.0% to 44.3% and the untrained 0.5B model from 20.0% to 24.5% (`results-penalty-400-*.json`), while the tuned model moved 0.7 points on vLLM. So the untrained rows are held down more than the tuned ones, and the gains over them would be somewhat smaller without the penalty. I did not rerun the full table without it.
 
 ```
 docker run --rm --name sglang --gpus all --ipc=host -p 127.0.0.1:8031:30000 -v ./out/merged:/model:ro lmsysorg/sglang:latest python3 -m sglang.launch_server --model-path /model --host 0.0.0.0 --port 30000 --served-model-name finetuned-sglang --dtype bfloat16 --context-length 2048 --mem-fraction-static 0.6
@@ -74,6 +83,8 @@ python -m llm.evaluate --url http://127.0.0.1:8031 --model finetuned-sglang --ou
 # fp8 weights: the same command with --quantization fp8
 docker run --rm --name trtllm --gpus all --ipc host --ulimit memlock=-1 --ulimit stack=67108864 -p 127.0.0.1:8061:8000 -v ./out/merged:/model:ro nvcr.io/nvidia/tensorrt-llm/release:1.3.0rc29 trtllm-serve /model --host 0.0.0.0 --port 8000 --backend pytorch
 python -m llm.evaluate --url http://127.0.0.1:8061 --model /model --out docs/llm/results-finetuned-trtllm.json --workers 32
+# the repetition penalty check: 1.5B and 0.5B, each at 1.1 and 1.0
+python -m llm.score_direct --base Qwen/Qwen2.5-1.5B-Instruct --limit 400 --repetition-penalty 1.0 --name base-1.5b --out docs/llm/results-penalty-400-1.5b-1.0.json
 ```
 
 Limits: one GPU, one model size, a short prompt with a 24 token answer and no streaming, so these numbers say how the three servers batch short classification requests on this card and not how they compare on long generations. Serving one model split across two GPUs was measured later, in section 6.
@@ -89,7 +100,7 @@ A larger teacher writes the training rows and a smaller student learns from them
 | Control | 1,000 real Banking77 rows | 57.9% | 56.3% | 45 |
 | Teacher, Qwen3 14B zero shot | none (300 test rows) | 64.7% | not computed | 3 |
 
-Synthetic text from a name alone took the 0.5B model from 19.3% to 52.5% on real messages, 5.4 points under the same model trained on 1,000 real rows, and 12.2 points under its own teacher. The files are [`results-student-synthetic.json`](results-student-synthetic.json), [`results-student-real.json`](results-student-real.json), [`results-base-0.5b.json`](results-base-0.5b.json) and [`results-teacher-qwen3-14b.json`](results-teacher-qwen3-14b.json).
+Synthetic text from a name alone took the 0.5B model from 19.3% to 52.5% on real messages, 5.4 points under the same model trained on 1,000 real rows. Its teacher scored 64.7% on its own 300 row sample. The files are [`results-student-synthetic.json`](results-student-synthetic.json), [`results-student-real.json`](results-student-real.json), [`results-base-0.5b.json`](results-base-0.5b.json) and [`results-teacher-qwen3-14b.json`](results-teacher-qwen3-14b.json).
 
 ```
 python -m llm.synth --model qwen3:14b --per-style 10 --styles 3 --out out/synth.jsonl
@@ -97,6 +108,15 @@ python -m llm.synth --model qwen3:14b --score-teacher 300 --out docs/llm/results
 python -m llm.train_qlora --base Qwen/Qwen2.5-0.5B-Instruct --data docs/llm/synthetic-banking77.jsonl --out out/student-synth --bs 4 --accum 2
 python -m llm.serve --base Qwen/Qwen2.5-0.5B-Instruct --adapter out/student-synth --port 8000
 python -m llm.evaluate --url http://127.0.0.1:8000 --model student-synth --out docs/llm/results-student-synthetic.json --workers 16
+
+# the control: the same student on 1,000 real rows
+python -m llm.train_qlora --base Qwen/Qwen2.5-0.5B-Instruct --limit 1000 --out out/student-real --bs 4 --accum 2
+python -m llm.serve --base Qwen/Qwen2.5-0.5B-Instruct --adapter out/student-real --port 8000
+python -m llm.evaluate --url http://127.0.0.1:8000 --model student-real --out docs/llm/results-student-real.json --workers 16
+
+# the untrained student
+python -m llm.serve --base Qwen/Qwen2.5-0.5B-Instruct --port 8000
+python -m llm.evaluate --url http://127.0.0.1:8000 --model base-0.5b --out docs/llm/results-base-0.5b.json --workers 16
 ```
 
 Limits: the student has 2.3 times as many rows as the control, so this is not a matched comparison of synthetic against real text. The teacher's labels are the intent it was asked to write about, with no second pass to check that a message really belongs to it, so some rows are probably mislabelled; I did not measure how many. The teacher score is on a 300 row sample (seed 42) and not the full test set. The student copies the teacher's labels and not its probabilities, so this is data distillation and not logit distillation.
@@ -113,6 +133,7 @@ OLMoE-1B-7B-0924-Instruct has 64 experts per layer and sends each token to 8. [`
 python -m llm.moe_stats allenai/OLMoE-1B-7B-0924-Instruct
 python -m llm.serve --base allenai/OLMoE-1B-7B-0924-Instruct --load-4bit --port 8000
 python -m llm.evaluate --url http://127.0.0.1:8000 --model olmoe --out docs/llm/results-olmoe.json --workers 16
+python -m llm.evaluate --url http://127.0.0.1:8000 --model olmoe --out docs/llm/results-olmoe-500-zeroshot.json --limit 500 --lenient --workers 16
 python -m llm.evaluate --url http://127.0.0.1:8000 --model olmoe --out docs/llm/results-olmoe-500-10shot.json --limit 500 --lenient --shots 10 --workers 16
 ```
 
@@ -131,7 +152,7 @@ Limits: one MoE model, not fine-tuned, and the few-shot rows are a 500 row sampl
 | First item price | 49 | 43 | 87.8% |
 | First item name | 50 | 31 | 62.0% |
 
-Valid JSON on 47 of 50 receipts, 3.0 seconds per receipt on the GPU, and 27 receipts with every amount present in the labels (total, subtotal, tax) exactly right. The full output is [`results-receipts.json`](results-receipts.json) and the log is [`logs/receipts.log`](logs/receipts.log).
+Valid JSON on 47 of 50 receipts, 3.0 seconds per receipt on the GPU, and 27 receipts with every amount present in the labels (total, subtotal, tax) exactly right. The scores and five example records are in [`results-receipts.json`](results-receipts.json) and the log is [`logs/receipts.log`](logs/receipts.log).
 
 ```
 pip install pillow torchvision huggingface_hub     # on top of the packages above
@@ -151,7 +172,7 @@ Training: [`train_ddp.py`](../../llm/train_ddp.py) is the QLoRA run under PyTorc
 | 1 GPU | 125 | 107 | 6.6 GB |
 | 2 GPUs | 125 | 57 | 6.5 GB |
 
-Serving: each merged model was scored on the 1,963 test rows with vLLM 0.11.0's offline engine ([`eval_vllm.py`](../../llm/eval_vllm.py)), on one GPU and split across two with tensor parallelism.
+Serving: each merged model was scored on the 1,963 test rows with vLLM 0.11.0's offline engine ([`eval_vllm.py`](../../llm/eval_vllm.py)), on one GPU and split across two with tensor parallelism. `eval_vllm.py` ignores the model's generation config, so these rows run without the repetition penalty and compare with the 70.9% row in section 2, not with the 70.2% one.
 
 | Model | Tensor parallel | Accuracy | F1 macro | Not an intent name | Requests per second |
 |-------|-----------------|----------|----------|--------------------|---------------------|
