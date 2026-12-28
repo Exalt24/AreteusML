@@ -20,6 +20,18 @@ updates:
         update-types: [minor, patch]
         patterns:
           - "*"
+  # The pins the hosted demo installs from
+  - package-ecosystem: "pip"
+    directory: "/hosted"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      hosted-dependencies:
+        update-types: [minor, patch]
+        patterns:
+          - "*"
   - package-ecosystem: "docker"
     directories:
       - "/backend"

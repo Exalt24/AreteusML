@@ -1,0 +1,17 @@
+[theme]
+base = "dark"
+primaryColor = "#4FC3F7"
+backgroundColor = "#0D1117"
+secondaryBackgroundColor = "#1A1D23"
+textColor = "#FAFAFA"
+font = "sans serif"
+
+[server]
+# The repo's own config binds to this machine only; a host has to reach the app.
+address = '0.0.0.0'
+headless = true
+port = 8501
+maxUploadSize = 2
+
+[client]
+toolbarMode = "minimal"

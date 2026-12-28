@@ -1,5 +1,6 @@
 """Model loading with ONNX primary and PyTorch fallback. Singleton pattern."""
 
+import os
 import threading
 from datetime import UTC, datetime
 from importlib.util import find_spec
@@ -36,7 +37,9 @@ def _load_onnx(onnx_dir: Path, tokenizer):
 
     model_path = onnx_files[0]
     logger.info(f"Loading ONNX model from {model_path}")
-    session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = int(os.getenv("ORT_THREADS", "0"))  # 0 lets ONNX Runtime choose
+    session = ort.InferenceSession(str(model_path), options, providers=["CPUExecutionProvider"])
 
     label_map = {str(i): name for i, name in enumerate(LABEL_NAMES)}
 

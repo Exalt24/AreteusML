@@ -1,0 +1,58 @@
+"""Predictions made inside the dashboard process, for a host that runs only this one process."""
+
+from __future__ import annotations
+
+import sys
+import threading
+import uuid
+from pathlib import Path
+
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+REVIEW_UNDER = 0.8  # the API's CONFIDENCE_THRESHOLD
+# One visitor's model runs at a time: eight long messages side by side ran a 690 MB host out of memory.
+_busy = threading.Lock()
+
+
+@st.cache_resource(show_spinner="Starting the model. The first start downloads 180 MB...")
+def model() -> dict:
+    from backend.app.core.model_loader import get_model
+    from scripts.download_model import download
+
+    download()
+    return get_model()
+
+
+def classify(messages: list[str]) -> list[dict]:
+    from backend.app.services.inference import _classify
+
+    data = model()
+    rows = []
+    with _busy:
+        for message in messages:
+            r = _classify(data, message.strip())
+            rows.append(
+                {
+                    "label": r.label,
+                    "confidence": r.confidence,
+                    "label_name": r.label_name,
+                    "latency_ms": r.latency_ms,
+                    "low_confidence": r.confidence < REVIEW_UNDER,
+                    "alternatives": r.alternatives,
+                    "prediction_id": uuid.uuid4().hex,
+                    "text": message,
+                }
+            )
+    return rows
+
+
+def explain(message: str) -> dict:
+    from backend.app.services.inference import explain as run
+
+    model()
+    with _busy:
+        return run(message.strip())

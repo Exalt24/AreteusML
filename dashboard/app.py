@@ -25,6 +25,7 @@ DASHBOARD_DIR = Path(__file__).parent
 CSS_FILE = DASHBOARD_DIR / "css" / "custom.css"
 # The address, not the name: on Windows `localhost` tries IPv6 first and loses two seconds a call.
 API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
+IN_PROCESS = os.getenv("IN_PROCESS_MODEL") == "1"  # no API: the model runs in this process
 
 # The reports of the published run are committed here, so a fresh checkout has something to show.
 PUBLISHED = PROJECT_ROOT / "results"
@@ -288,6 +289,8 @@ def check_messages(messages: list[str]) -> str | None:
 
 def plain_error(exc: Exception) -> str:
     """A failed API call as one sentence a person can act on."""
+    if IN_PROCESS and isinstance(exc, OSError):  # the download or the model file
+        return "The model could not be loaded. Wait a minute, then press Predict again."
     if isinstance(exc, httpx.HTTPStatusError):
         code = exc.response.status_code
         if code == 429:
@@ -320,6 +323,10 @@ def read_reply(resp: httpx.Response) -> dict:
 
 def classify(messages: list[str]) -> list[dict]:
     """One request for one message or for many."""
+    if IN_PROCESS:
+        import local_model
+
+        return local_model.classify(messages)
     if len(messages) == 1:
         resp = httpx.post(f"{API_URL}/predict", json={"text": messages[0]}, timeout=60)
         resp.raise_for_status()
@@ -766,7 +773,7 @@ def page_inference() -> None:
                     st.session_state["words"], st.session_state["words_left_out"] = words, left_out
                 announce(st.session_state["results"])
                 answered = True
-            except (httpx.HTTPError, ValueError) as exc:
+            except (httpx.HTTPError, ValueError, OSError) as exc:
                 logger.error(f"Inference failed: {exc}")
                 st.error(plain_error(exc))
                 st.toast(plain_error(exc), duration="long")
@@ -784,6 +791,15 @@ def words_behind(message: str) -> tuple[list[dict], int]:
 
     Empty when the API cannot say: the prediction still stands.
     """
+    if IN_PROCESS:
+        import local_model
+
+        try:
+            reply = local_model.explain(message)
+        except (OSError, ValueError) as exc:  # the answer stands without its explanation
+            logger.warning(f"Could not explain the prediction: {exc}")
+            return [], 0
+        return sorted(reply["words"], key=lambda w: w["weight"], reverse=True), reply["words_left_out"]
     try:
         resp = httpx.post(f"{API_URL}/predict/explain", json={"text": message}, timeout=60)
         resp.raise_for_status()
@@ -1070,6 +1086,12 @@ def page_feedback() -> None:
         say(st.warning, "That is what the model already said, so there is nothing to correct.")
     elif submit and prediction_id.strip() and correction in st.session_state.get("saved", set()):
         say(st.info, "That correction is already saved.")
+    elif submit and prediction_id.strip() and IN_PROCESS:
+        st.session_state.setdefault("saved", set()).add(correction)
+        st.session_state.setdefault("corrected_to", {})[prediction_id.strip()] = correct_label_name or str(
+            correct_label
+        )
+        say(st.success, "Correction noted for this visit. This demo does not store it.")
     elif submit and prediction_id.strip():
         saved_keys = st.session_state.setdefault("saved", set())
         chosen_intents = st.session_state.setdefault("corrected_to", {})
@@ -1107,6 +1129,10 @@ def page_feedback() -> None:
 
     # --- Feedback Stats ---
     st.subheader("Feedback Statistics", anchor=False)
+    if IN_PROCESS:
+        st.info("This demo keeps corrections for your visit only. The full app stores them through its API.")
+        st.metric("Your corrections", len(st.session_state.get("corrected_to", {})))
+        return
 
     try:
         with st.spinner("Reading the statistics...", show_time=True):
@@ -1249,7 +1275,10 @@ def main() -> None:
         # Inside Docker the address is a service name no browser can open, so only a local one is shown.
         local = httpx.URL(API_URL).host in ("localhost", "127.0.0.1")
         source = f"`{API_URL}`" if local else "the API service"
-        st.caption(f"Live predictions come from {source}. The other pages read saved reports.")
+        if IN_PROCESS:
+            st.caption("The model runs inside this demo. Messages are not stored, so do not type real account details.")
+        else:
+            st.caption(f"Live predictions come from {source}. The other pages read saved reports.")
 
     PAGES[page]()
     with st.sidebar:
