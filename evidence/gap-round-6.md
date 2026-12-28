@@ -5,3 +5,4 @@ Three fresh reviewers after the round 5 fix. The first use review and the keyboa
 | Found by | Gap | Fix |
 |----------|-----|-----|
 | Failures | The per class word list showed intent numbers when the SHAP step had no names in its data | Numbers are turned into intent names |
+| Follow-up check | The baseline trainer labelled its confusion matrix pictures, which the dashboard shows, with numbers | The trainer uses the intent names |

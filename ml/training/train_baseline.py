@@ -26,6 +26,7 @@ from ml.training.evaluate import (
     per_class_report,
     plot_confusion_matrix,
 )
+from ml.training.labels import LABEL_NAMES
 from ml.utils.reproducibility import SEED, set_seed
 
 # ---------------------------------------------------------------------------
@@ -162,7 +163,7 @@ def main() -> None:
 
     X_train, y_train = train_df["text"], train_df["label"]
     X_test, y_test = test_df["text"], test_df["label"]
-    label_names = [str(i) for i in sorted(y_train.unique().tolist())]
+    label_names = [LABEL_NAMES[i] for i in sorted(y_train.unique().tolist())]
 
     logger.info(f"Classes: {len(label_names)} | Train: {len(X_train)} | Test: {len(X_test)}")
 
