@@ -148,8 +148,17 @@ def messages_from_file(name: str, data: bytes) -> list[str]:
             frame = pd.read_csv(StringIO(decoded))
         except (pd.errors.ParserError, pd.errors.EmptyDataError) as exc:
             raise ValueError("That CSV could not be read. Start from the template and add it again.") from exc
-        column = "text" if "text" in frame.columns else frame.columns[0]
-        return [str(v).strip() for v in frame[column].dropna() if str(v).strip()]
+        named = {str(c).strip().lower(): c for c in frame.columns}
+        if "text" in named:
+            values = list(frame[named["text"]].dropna())
+        elif len(frame.columns) == 1:
+            heading = str(frame.columns[0]).strip()
+            values = list(frame.iloc[:, 0].dropna())
+            if heading.lower() not in ("message", "messages"):
+                values = [heading, *values]  # no heading row: the first line is a message too
+        else:
+            raise ValueError("That CSV has several columns and none is named text. Rename the message column to text.")
+        return [str(v).strip() for v in values if str(v).strip()]
     return split_messages(decoded, one_per_line=True)
 
 
@@ -458,6 +467,8 @@ def page_inference() -> None:
     uploaded = st.file_uploader(
         "Or add a file: .txt with one message per line, or .csv with a column named text", type=["txt", "csv"]
     )
+    if uploaded is not None:
+        st.info(f"Predict will classify {uploaded.name}, not the box. Remove the file to use the box.")
     st.download_button("Download the CSV template", TEMPLATE_CSV, "messages_template.csv", "text/csv")
 
     predict = st.button("Predict", type="primary")
@@ -480,11 +491,16 @@ def page_inference() -> None:
             try:
                 with st.spinner(f"Classifying {len(messages)} {noun}...", show_time=True):
                     st.session_state["results"] = classify(messages)
-                st.session_state["last_prediction_id"] = st.session_state["results"][0].get("prediction_id", "")
+                single = len(messages) == 1
+                st.session_state["feedback_id_box"] = (
+                    st.session_state["results"][0].get("prediction_id", "") if single else ""
+                )
             except (httpx.HTTPError, KeyError, ValueError) as exc:
                 logger.error(f"Inference failed: {exc}")
                 st.error(plain_error(exc))
                 st.caption("Your text is still here. Press Predict to try again.")
+                if st.session_state.get("results"):
+                    st.caption("The result below is from your last successful run.")
 
     show_results(st.session_state.get("results"))
 
@@ -599,8 +615,6 @@ def page_feedback() -> None:
     # --- Submit Feedback ---
     st.subheader("Submit Correction")
 
-    if "feedback_id_box" not in st.session_state:
-        st.session_state["feedback_id_box"] = st.session_state.get("last_prediction_id", "")
     prediction_id = st.text_input(
         "Prediction ID", placeholder="Copy it from the Inference page", key="feedback_id_box", max_chars=64
     )
@@ -621,7 +635,10 @@ def page_feedback() -> None:
 
     submit = st.button("Submit Feedback", type="primary")
 
-    if submit and prediction_id.strip():
+    correction = (prediction_id.strip(), correct_label, comment)
+    if submit and prediction_id.strip() and st.session_state.get("saved_correction") == correction:
+        st.info("That correction is already saved.")
+    elif submit and prediction_id.strip():
         try:
             with st.spinner("Saving your correction...", show_time=True):
                 resp = httpx.post(
@@ -637,6 +654,7 @@ def page_feedback() -> None:
                 resp.raise_for_status()
             st.success(f"Correction saved. Its ID is {resp.json().get('feedback_id', 'not given')}.")
             st.toast("Correction saved")
+            st.session_state["saved_correction"] = correction
         except (httpx.HTTPError, ValueError) as exc:
             logger.error(f"Feedback failed: {exc}")
             st.error(plain_error(exc))

@@ -230,3 +230,57 @@ def test_the_page_is_kept_in_the_address():
     assert at.header[0].value == "Model Comparison"
     at.sidebar.radio[0].set_value("Overview").run()
     assert at.query_params["page"] in ("Overview", ["Overview"])
+
+
+def test_a_csv_without_a_text_column_never_loses_or_guesses_a_column():
+    assert app.messages_from_file("a.csv", b"where is my card\nchange my pin\n") == [
+        "where is my card",
+        "change my pin",
+    ]
+    assert app.messages_from_file("a.csv", b"Text,id\nhello,7\n") == ["hello"]
+    with pytest.raises(ValueError, match="Rename the message column"):
+        app.messages_from_file("a.csv", b"id,body\n7,hello\n")
+
+
+def test_a_new_prediction_replaces_the_id_on_the_feedback_page(monkeypatch):
+    ids = iter(["first-id", "second-id"])
+    monkeypatch.setattr(httpx, "post", lambda url, **kw: reply(prediction(pid=next(ids))))
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0, "top_corrected_classes": []}))
+    at = run("Inference")
+    for message, expected in (("one", "first-id"), ("two", "second-id")):
+        at.sidebar.radio[0].set_value("Inference").run()
+        at.text_area(key="message_box").input(message).run()
+        next(b for b in at.button if b.label == "Predict").click().run()
+        at.sidebar.radio[0].set_value("Feedback").run()
+        assert at.text_input(key="feedback_id_box").value == expected
+
+
+def test_a_failed_run_labels_the_older_result(monkeypatch):
+    monkeypatch.setattr(httpx, "post", lambda url, **kw: reply(prediction()))
+    at = run("Inference")
+    at.text_area(key="message_box").input("one").run()
+    next(b for b in at.button if b.label == "Predict").click().run()
+
+    def down(url, **kw):
+        raise httpx.ConnectError("refused")
+
+    monkeypatch.setattr(httpx, "post", down)
+    next(b for b in at.button if b.label == "Predict").click().run()
+    assert "from your last successful run" in words(at.caption)
+
+
+def test_the_same_correction_is_not_recorded_twice(monkeypatch):
+    calls = []
+
+    def post(url, **kw):
+        calls.append(kw["json"])
+        return reply({"status": "recorded", "feedback_id": "fb1"})
+
+    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 1, "top_corrected_classes": []}))
+    at = run("Feedback")
+    at.text_input(key="feedback_id_box").input("abc123").run()
+    for _ in range(2):
+        next(b for b in at.button if b.label == "Submit Feedback").click().run()
+    assert len(calls) == 1
+    assert "already saved" in words(at.info)
