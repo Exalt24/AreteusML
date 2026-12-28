@@ -232,8 +232,8 @@ def test_statistics_offer_another_try_when_the_api_is_off(monkeypatch):
 
 def test_the_published_comparison_figures_are_on_screen(no_reports):
     at = run("Model Comparison")
-    assert [m.label for m in at.metric][-1] == "ModernBERT"
-    assert at.metric[-1].value == "91.3% acc"
+    assert [m.label for m in at.metric][-1] == "ModernBERT accuracy"
+    assert at.metric[-1].value == "91.3%"
 
 
 def test_the_page_is_kept_in_the_address():
@@ -374,7 +374,7 @@ def test_baseline_accuracy_comes_from_the_saved_report(no_reports):
         "class,precision,recall,f1-score,support\na,1,0.5,0.6,10\nb,1,1.0,0.8,30\n", encoding="utf-8"
     )
     at = run("Model Comparison")
-    assert at.metric[0].value == "87.5% acc"
+    assert at.metric[0].value == "87.5%"
 
 
 def test_each_page_change_is_counted_once_so_the_browser_step_runs_once(monkeypatch):

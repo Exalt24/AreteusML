@@ -476,7 +476,7 @@ def page_model_comparison() -> None:
     cols = st.columns(len(all_models))
     for idx, m in enumerate(all_models):
         with cols[idx]:
-            st.metric(m["model"], f"{m['accuracy'] * 100:.1f}% acc")
+            st.metric(f"{m['model']} accuracy", f"{m['accuracy'] * 100:.1f}%")
             st.caption(f"F1: {m['f1_macro']:.3f} | {m['latency_ms']}ms")
     st.caption("ModernBERT accuracy and F1 are the PyTorch model's. Its 10ms is the INT8 ONNX export the API serves.")
 

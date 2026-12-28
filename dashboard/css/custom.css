@@ -255,6 +255,17 @@ label[data-focus-visible] {
     text-overflow: clip !important;
 }
 
+/* Between a phone and a wide screen, cards and charts move to a new row instead of shrinking. */
+@media (min-width: 641px) {
+    [data-testid="stColumn"]:has([data-testid="stMetric"]) {
+        min-width: 9rem;
+    }
+
+    [data-testid="stColumn"]:has([data-testid="stPlotlyChart"]) {
+        min-width: 20rem;
+    }
+}
+
 /* Input edges that can be seen (3:1 against the page) */
 [data-baseweb="textarea"],
 [data-baseweb="input"],
