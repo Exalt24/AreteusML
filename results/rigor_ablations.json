@@ -749,91 +749,91 @@
     "answerdotai/ModernBERT-base": {
       "weights_on": {
         "test_accuracy": {
-          "n": 3,
-          "mean": 0.927056277056277,
-          "sample_std": 0.001043685147293603,
-          "min": 0.9262987012987013,
+          "n": 5,
+          "mean": 0.925974025974026,
+          "sample_std": 0.0017180203318601032,
+          "min": 0.9237012987012987,
           "max": 0.9282467532467532
         },
         "test_f1_macro": {
-          "n": 3,
-          "mean": 0.9267775233595222,
-          "sample_std": 0.0009443639840899463,
-          "min": 0.9261607362367733,
+          "n": 5,
+          "mean": 0.9258506698984255,
+          "sample_std": 0.001481956483953069,
+          "min": 0.923932088952083,
           "max": 0.9278647003107776
         },
         "int8_accuracy": {
-          "n": 3,
-          "mean": 0.927056277056277,
-          "sample_std": 0.00037490277220107184,
-          "min": 0.9266233766233766,
+          "n": 5,
+          "mean": 0.9251948051948051,
+          "sample_std": 0.0025729367215790748,
+          "min": 0.922077922077922,
           "max": 0.9272727272727272
         },
         "int8_f1_macro": {
-          "n": 3,
-          "mean": 0.9269099341590737,
-          "sample_std": 0.0002953687376593285,
-          "min": 0.9265879183912241,
+          "n": 5,
+          "mean": 0.9251153698252745,
+          "sample_std": 0.0024895263344751448,
+          "min": 0.9219423676913732,
           "max": 0.9271682666294535
         },
         "int8_ms_per_message": {
-          "n": 3,
-          "mean": 12.1108686667867,
-          "sample_std": 4.885084386496358,
+          "n": 5,
+          "mean": 14.424690200248733,
+          "sample_std": 4.816007897600031,
           "min": 6.493729000212625,
-          "max": 15.366491000168025
+          "max": 19.45976800052449
         }
       },
       "weights_off": {
         "test_accuracy": {
-          "n": 2,
-          "mean": 0.928409090909091,
-          "sample_std": 0.006198663341570455,
+          "n": 5,
+          "mean": 0.9290909090909091,
+          "sample_std": 0.003605212114932825,
           "min": 0.924025974025974,
           "max": 0.9327922077922078
         },
         "test_f1_macro": {
-          "n": 2,
-          "mean": 0.9284253096721986,
-          "sample_std": 0.006344137229409956,
+          "n": 5,
+          "mean": 0.9291263322363239,
+          "sample_std": 0.0036810346279194835,
           "min": 0.9239393272165047,
           "max": 0.9329112921278924
         },
         "int8_accuracy": {
-          "n": 2,
-          "mean": 0.9256493506493506,
-          "sample_std": 0.006428243465332292,
+          "n": 5,
+          "mean": 0.9261688311688312,
+          "sample_std": 0.003378807984609809,
           "min": 0.9211038961038961,
           "max": 0.9301948051948052
         },
         "int8_f1_macro": {
-          "n": 2,
-          "mean": 0.9255276156466632,
-          "sample_std": 0.0067104359387273535,
+          "n": 5,
+          "mean": 0.926176878888558,
+          "sample_std": 0.003536636312681644,
           "min": 0.9207826208896712,
           "max": 0.9302726104036553
         },
         "int8_ms_per_message": {
-          "n": 2,
-          "mean": 14.372130499687046,
-          "sample_std": 8.053064476016013,
+          "n": 5,
+          "mean": 19.771302199922502,
+          "sample_std": 6.476580786957763,
           "min": 8.677753999363631,
-          "max": 20.06650700001046
+          "max": 24.87250000005588
         }
       },
       "on_minus_off_same_seed": {
         "accuracy": {
-          "n": 2,
-          "mean": -0.0011363636363636576,
-          "sample_std": 0.007576144084141632,
-          "min": -0.006493506493506551,
+          "n": 5,
+          "mean": -0.0031168831168831177,
+          "sample_std": 0.004786071106893728,
+          "min": -0.008116883116883078,
           "max": 0.004220779220779236
         },
         "f1_macro": {
-          "n": 2,
-          "mean": -0.001412591398423091,
-          "sample_std": 0.007549021781036656,
-          "min": -0.006750555891119059,
+          "n": 5,
+          "mean": -0.003275662337898555,
+          "sample_std": 0.004673168975934711,
+          "min": -0.007908457285315973,
           "max": 0.003925373094272877
         }
       }
@@ -939,6 +939,30 @@
     {
       "model": "answerdotai/ModernBERT-base",
       "seed": 44,
+      "class_weights": "off",
+      "epochs_run": 10,
+      "best_epoch": 7.0,
+      "train_seconds": 399.4,
+      "val": {
+        "accuracy": 0.9187208527648234,
+        "f1_macro": 0.9187749873584518
+      },
+      "test": {
+        "accuracy": 0.9298701298701298,
+        "f1_macro": 0.9300099344648411
+      },
+      "int8": {
+        "test": {
+          "accuracy": 0.9262987012987013,
+          "f1_macro": 0.9264657581894129
+        },
+        "ms_per_message": 24.87250000005588,
+        "quantization": "repository rule"
+      }
+    },
+    {
+      "model": "answerdotai/ModernBERT-base",
+      "seed": 44,
       "class_weights": "on",
       "epochs_run": 10,
       "best_epoch": 9.0,
@@ -957,6 +981,102 @@
           "f1_macro": 0.9271682666294535
         },
         "ms_per_message": 14.472385999979451,
+        "quantization": "repository rule"
+      }
+    },
+    {
+      "model": "answerdotai/ModernBERT-base",
+      "seed": 45,
+      "class_weights": "off",
+      "epochs_run": 10,
+      "best_epoch": 7.0,
+      "train_seconds": 368.4,
+      "val": {
+        "accuracy": 0.9193870752831446,
+        "f1_macro": 0.9170898801655828
+      },
+      "test": {
+        "accuracy": 0.926948051948052,
+        "f1_macro": 0.9269305611349826
+      },
+      "int8": {
+        "test": {
+          "accuracy": 0.9253246753246753,
+          "f1_macro": 0.9253465986146032
+        },
+        "ms_per_message": 23.710628000553697,
+        "quantization": "repository rule"
+      }
+    },
+    {
+      "model": "answerdotai/ModernBERT-base",
+      "seed": 45,
+      "class_weights": "on",
+      "epochs_run": 10,
+      "best_epoch": 7.0,
+      "train_seconds": 394.7,
+      "val": {
+        "accuracy": 0.91672218520986,
+        "f1_macro": 0.9169515421830603
+      },
+      "test": {
+        "accuracy": 0.925,
+        "f1_macro": 0.9249886904614777
+      },
+      "int8": {
+        "test": {
+          "accuracy": 0.922077922077922,
+          "f1_macro": 0.9219423676913732
+        },
+        "ms_per_message": 16.331077000359073,
+        "quantization": "repository rule"
+      }
+    },
+    {
+      "model": "answerdotai/ModernBERT-base",
+      "seed": 46,
+      "class_weights": "off",
+      "epochs_run": 10,
+      "best_epoch": 9.0,
+      "train_seconds": 321.3,
+      "val": {
+        "accuracy": 0.9187208527648234,
+        "f1_macro": 0.9208183943109677
+      },
+      "test": {
+        "accuracy": 0.9318181818181818,
+        "f1_macro": 0.931840546237399
+      },
+      "int8": {
+        "test": {
+          "accuracy": 0.9279220779220779,
+          "f1_macro": 0.928016806345448
+        },
+        "ms_per_message": 21.529121999628842,
+        "quantization": "repository rule"
+      }
+    },
+    {
+      "model": "answerdotai/ModernBERT-base",
+      "seed": 46,
+      "class_weights": "on",
+      "epochs_run": 10,
+      "best_epoch": 7.0,
+      "train_seconds": 362.0,
+      "val": {
+        "accuracy": 0.9173884077281812,
+        "f1_macro": 0.9182950475317331
+      },
+      "test": {
+        "accuracy": 0.9237012987012987,
+        "f1_macro": 0.923932088952083
+      },
+      "int8": {
+        "test": {
+          "accuracy": 0.9227272727272727,
+          "f1_macro": 0.922904678957778
+        },
+        "ms_per_message": 19.45976800052449,
         "quantization": "repository rule"
       }
     }

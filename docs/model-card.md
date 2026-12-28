@@ -95,8 +95,9 @@ the exact kernels there (`ml/int8.py`), which brought the emulated run back to 0
   full diversity of real banking customers (accents, dialects, phrasing
   patterns across demographics).
 - **Class imbalance:** Some intents are underrepresented. Training weights the
-  loss by intent. On the first two training seeds, turning the weighting off moved test accuracy by under 1 point, up
-  on one seed and down on the other; `scripts/rigor_ablations.py` runs the comparison.
+  loss by intent. Over five training seeds the mean test accuracy was 92.6% with the weighting and 92.9% without it,
+  and seed by seed the gap went either way (under 1 point), so the weighting shows no clear effect;
+  `scripts/rigor_ablations.py` runs the comparison.
 - **Fairness:** No explicit fairness auditing has been performed across
   protected attributes (age, gender, ethnicity). Any production deployment
   should include bias testing with representative user populations.
