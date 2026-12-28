@@ -7,7 +7,7 @@
 
 ML pipeline for Banking77 intent classification, from data validation through ONNX-optimized serving. Fine-tunes ModernBERT-base on 77 banking intent classes (13,083 samples) with class-weighted loss, exports to ONNX INT8 for about 10 ms per request on CPU (10.11 ms mean over 100 samples; PyTorch 45.66 ms), and serves predictions through a FastAPI REST API.
 
-**The LLM work is in this repo too:** a QLoRA fine-tune of Qwen2.5 1.5B served with vLLM and Transformers, then DPO, SGLang, TensorRT-LLM and distillation runs. Code is in [`llm/`](llm/), results and training logs are in [`docs/llm/`](docs/llm/README.md), and [`docs/llm/more-runs.md`](docs/llm/more-runs.md) covers DPO and distillation.
+**The LLM work is in this repo too:** a QLoRA fine-tune of Qwen2.5 1.5B served with vLLM and Transformers, then DPO, SGLang, TensorRT-LLM, distillation and two-GPU training runs. Code is in [`llm/`](llm/), results and training logs are in [`docs/llm/`](docs/llm/README.md), and [`docs/llm/more-runs.md`](docs/llm/more-runs.md) covers DPO and distillation.
 
 ![terminal: pytest on a fresh clone, 86 passed and 5 skipped](docs/demo.gif)
 
@@ -208,7 +208,7 @@ The Banking77 task again, this time with a chat model that must answer with one 
 | Base model plus a DPO adapter, Transformers | 62.5% | 60.3% | 27 of 1,963 | 29.4 |
 | Tuned model plus a DPO adapter, Transformers | 67.6% | 66.2% | 3 of 1,963 | 28.4 |
 
-The vLLM row is the official `vllm/vllm-openai` image with the merged model mounted, which is how I ran vLLM on this Windows machine; it answers the same test rows about ten times faster than the Transformers server (32 client threads against 16, so a rough ratio), and its accuracy differs by a few rows from the Transformers run. It is not like for like with ModernBERT's 91.3% above, which trained on all the rows. I ran the 1.5B model only, not a 7B. Seventeen tests cover the label mask, the batcher, the endpoint, the preference pairs, the DPO loss, the synthetic data reader and the receipt scorer. The run, the repeat commands and the limits are in [`docs/llm/README.md`](docs/llm/README.md), and the later runs below are in [`docs/llm/more-runs.md`](docs/llm/more-runs.md).
+The vLLM row is the official `vllm/vllm-openai` image with the merged model mounted, which is how I ran vLLM on this Windows machine; it answers the same test rows about ten times faster than the Transformers server (32 client threads against 16, so a rough ratio), and its accuracy differs by a few rows from the Transformers run. It is not like for like with ModernBERT's 91.3% above, which trained on all the rows. I ran the 1.5B model only, not a 7B. Twenty one tests cover the label mask, the batcher, the endpoint, the preference pairs, the DPO loss, the synthetic data reader, the receipt scorer and the per-GPU data split. The run, the repeat commands and the limits are in [`docs/llm/README.md`](docs/llm/README.md), and the later runs below are in [`docs/llm/more-runs.md`](docs/llm/more-runs.md).
 
 Direct preference optimisation (DPO): `llm/prefs.py` turns a model's wrong answers on training rows into preference pairs (chosen is the gold intent name, rejected is the model's own answer) and `llm/train_dpo.py` runs DPO in a plain PyTorch loop, which took the base model from 42.1% to 62.5% on the test rows once a likelihood term on the chosen answer was added, while plain DPO broke it (5.9% accuracy, 1,711 answers that were not an intent name) and on top of the tuned model it scored 67.6%, below the 70.2% it started from. A control with the preference loss switched off (`--no-dpo`, same pairs and steps) scored 62.9% against 61.8% for DPO retrained and scored the same way, so the gain came from the right answers and not from DPO.
 
@@ -220,7 +220,7 @@ Mixture of experts: OLMoE-1B-7B-Instruct (6.92B parameters in total, 1.28B activ
 
 Multimodal document understanding: Qwen2-VL-2B, a vision language model, read 50 receipt photos from the CORD test split and returned valid JSON for 47, with the total exactly right on 39 of the 47 receipts that have one; it is not fine-tuned and tax was the weakest field at 8 of 23.
 
-Not run: multi-GPU inference and distributed training, because this machine has one GPU.
+Two GPUs: on a rented pair of RTX 5080s, the same QLoRA training under PyTorch DistributedDataParallel took 57 seconds against 107 on one card with the same accuracy, and splitting the served model across both with tensor parallelism answered fewer requests per second (176 against 215), so splitting is for a model that does not fit on one card ([details](docs/llm/more-runs.md)).
 
 ## More runs
 

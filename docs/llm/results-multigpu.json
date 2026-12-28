@@ -1,0 +1,245 @@
+{
+ "gpus_listed": [
+  "GPU 0: NVIDIA GeForce RTX 5080",
+  "GPU 1: NVIDIA GeForce RTX 5080"
+ ],
+ "train_1gpu": {
+  "base": "Qwen/Qwen2.5-1.5B-Instruct",
+  "gpus": 1,
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "rows": 1000,
+  "rows_per_step": 8,
+  "steps": 125,
+  "train_seconds": 107.0,
+  "adapter_sum_per_gpu": [
+   -37.558599616633174
+  ],
+  "log": [
+   {
+    "step": 10,
+    "of": 125,
+    "loss": 0.6227,
+    "seconds": 9,
+    "gpu_gb": 6.6
+   },
+   {
+    "step": 20,
+    "of": 125,
+    "loss": 0.3891,
+    "seconds": 17,
+    "gpu_gb": 6.6
+   },
+   {
+    "step": 30,
+    "of": 125,
+    "loss": 0.4423,
+    "seconds": 26,
+    "gpu_gb": 6.6
+   },
+   {
+    "step": 40,
+    "of": 125,
+    "loss": 0.2567,
+    "seconds": 34,
+    "gpu_gb": 6.6
+   },
+   {
+    "step": 50,
+    "of": 125,
+    "loss": 0.3062,
+    "seconds": 43,
+    "gpu_gb": 6.6
+   },
+   {
+    "step": 60,
+    "of": 125,
+    "loss": 0.2909,
+    "seconds": 51,
+    "gpu_gb": 6.6
+   },
+   {
+    "step": 70,
+    "of": 125,
+    "loss": 0.188,
+    "seconds": 60,
+    "gpu_gb": 6.6
+   },
+   {
+    "step": 80,
+    "of": 125,
+    "loss": 0.2287,
+    "seconds": 68,
+    "gpu_gb": 6.6
+   },
+   {
+    "step": 90,
+    "of": 125,
+    "loss": 0.2103,
+    "seconds": 77,
+    "gpu_gb": 6.6
+   },
+   {
+    "step": 100,
+    "of": 125,
+    "loss": 0.1901,
+    "seconds": 86,
+    "gpu_gb": 6.6
+   },
+   {
+    "step": 110,
+    "of": 125,
+    "loss": 0.1877,
+    "seconds": 94,
+    "gpu_gb": 6.6
+   },
+   {
+    "step": 120,
+    "of": 125,
+    "loss": 0.1911,
+    "seconds": 103,
+    "gpu_gb": 6.6
+   },
+   {
+    "step": 125,
+    "of": 125,
+    "loss": 0.207,
+    "seconds": 107,
+    "gpu_gb": 6.6
+   }
+  ]
+ },
+ "train_2gpu": {
+  "base": "Qwen/Qwen2.5-1.5B-Instruct",
+  "gpus": 2,
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "rows": 1000,
+  "rows_per_step": 8,
+  "steps": 125,
+  "train_seconds": 57.0,
+  "adapter_sum_per_gpu": [
+   -39.08769287915698,
+   -39.08769287915698
+  ],
+  "log": [
+   {
+    "step": 10,
+    "of": 125,
+    "loss": 0.6253,
+    "seconds": 5,
+    "gpu_gb": 6.5
+   },
+   {
+    "step": 20,
+    "of": 125,
+    "loss": 0.4002,
+    "seconds": 10,
+    "gpu_gb": 6.5
+   },
+   {
+    "step": 30,
+    "of": 125,
+    "loss": 0.4391,
+    "seconds": 14,
+    "gpu_gb": 6.5
+   },
+   {
+    "step": 40,
+    "of": 125,
+    "loss": 0.2685,
+    "seconds": 18,
+    "gpu_gb": 6.5
+   },
+   {
+    "step": 50,
+    "of": 125,
+    "loss": 0.3117,
+    "seconds": 23,
+    "gpu_gb": 6.5
+   },
+   {
+    "step": 60,
+    "of": 125,
+    "loss": 0.2905,
+    "seconds": 27,
+    "gpu_gb": 6.5
+   },
+   {
+    "step": 70,
+    "of": 125,
+    "loss": 0.183,
+    "seconds": 32,
+    "gpu_gb": 6.5
+   },
+   {
+    "step": 80,
+    "of": 125,
+    "loss": 0.2281,
+    "seconds": 36,
+    "gpu_gb": 6.5
+   },
+   {
+    "step": 90,
+    "of": 125,
+    "loss": 0.2303,
+    "seconds": 41,
+    "gpu_gb": 6.5
+   },
+   {
+    "step": 100,
+    "of": 125,
+    "loss": 0.2053,
+    "seconds": 46,
+    "gpu_gb": 6.5
+   },
+   {
+    "step": 110,
+    "of": 125,
+    "loss": 0.1891,
+    "seconds": 50,
+    "gpu_gb": 6.5
+   },
+   {
+    "step": 120,
+    "of": 125,
+    "loss": 0.1837,
+    "seconds": 55,
+    "gpu_gb": 6.5
+   },
+   {
+    "step": 125,
+    "of": 125,
+    "loss": 0.1891,
+    "seconds": 57,
+    "gpu_gb": 6.5
+   }
+  ]
+ },
+ "eval_adapter1_tp1": {
+  "tensor_parallel": 1,
+  "rows": 1963,
+  "accuracy": 0.7081,
+  "f1_macro": 0.706,
+  "not_an_intent": 3,
+  "seconds": 9.1,
+  "requests_per_second": 215.7
+ },
+ "eval_adapter2_tp1": {
+  "tensor_parallel": 1,
+  "rows": 1963,
+  "accuracy": 0.7106,
+  "f1_macro": 0.7096,
+  "not_an_intent": 6,
+  "seconds": 9.15,
+  "requests_per_second": 214.6
+ },
+ "eval_adapter2_tp2": {
+  "tensor_parallel": 2,
+  "rows": 1963,
+  "accuracy": 0.7101,
+  "f1_macro": 0.7092,
+  "not_an_intent": 6,
+  "seconds": 11.13,
+  "requests_per_second": 176.4
+ },
+ "price_per_hr_usd": 0.78
+}

@@ -1,6 +1,6 @@
-# More LLM runs: DPO, SGLang, TensorRT-LLM, distillation, a mixture of experts and receipts
+# More LLM runs: DPO, SGLang, TensorRT-LLM, distillation, a mixture of experts, receipts and two GPUs
 
-Seven more runs on top of the QLoRA fine-tune in [README.md](README.md), all on 2026-12-19 on the same local RTX 5070 Ti (16 GB, Windows with Docker Desktop), all scored by `llm/evaluate.py` on the same 1,963 Banking77 test rows (stratified 70/15/15 split, seed 42) with the same prompt. An answer that is not one of the 77 intent names counts as wrong and is counted on its own. Each section has the table row, the exact commands and the limits. One run of each, so a gap of a point or two between rows is inside what a rerun can move.
+Seven more runs on top of the QLoRA fine-tune in [README.md](README.md), all on 2026-12-19 on the same local RTX 5070 Ti (16 GB, Windows with Docker Desktop), all scored by `llm/evaluate.py` on the same 1,963 Banking77 test rows (stratified 70/15/15 split, seed 42) with the same prompt. An answer that is not one of the 77 intent names counts as wrong and is counted on its own. Each section has the table row, the exact commands and the limits. Two additions are dated 2026-12-28: the DPO control row, and the two-GPU run in section 6, which used a rented machine and its own scoring script. One run of each, so a gap of a point or two between rows is inside what a rerun can move.
 
 | Run | Model | Accuracy | F1 macro | Not an intent name | Requests per second |
 |-----|-------|----------|----------|--------------------|---------------------|
@@ -140,8 +140,36 @@ python -m llm.receipts --docs 50 --out docs/llm/results-receipts.json
 
 Limits: 50 receipts from one dataset, from Indonesian shops and restaurants, with one prompt and no tuning. I did not look into why tax is the weakest field, so I cannot say how much is the model and how much is the labels. Nothing here is fine-tuned.
 
-## 6. Not run
+## 6. Two GPUs: distributed training and tensor parallel serving
 
-- Distributed training and multi-GPU inference need a second GPU. This machine has one, and I have not rented a node, so neither has been run.
+Run 2026-12-28 on a rented RunPod machine with two RTX 5080 cards (0.78 USD an hour), because the local machine has one GPU. [`runpod/run_multigpu.py`](../../runpod/run_multigpu.py) rents the machine, runs [`multigpu_compare.py`](../../llm/multigpu_compare.py) on it, copies the results back and terminates it.
+
+Training: [`train_ddp.py`](../../llm/train_ddp.py) is the QLoRA run under PyTorch DistributedDataParallel. Each process holds the 4-bit base model on its own GPU, takes its own slice of the 1,000 rows, and the adapter gradients are averaged before each optimizer step. The effective step stays 8 rows either way.
+
+| Training | Steps | Seconds | Peak memory per GPU |
+|----------|-------|---------|---------------------|
+| 1 GPU | 125 | 107 | 6.6 GB |
+| 2 GPUs | 125 | 57 | 6.5 GB |
+
+Serving: each merged model was scored on the 1,963 test rows with vLLM 0.11.0's offline engine ([`eval_vllm.py`](../../llm/eval_vllm.py)), on one GPU and split across two with tensor parallelism.
+
+| Model | Tensor parallel | Accuracy | F1 macro | Not an intent name | Requests per second |
+|-------|-----------------|----------|----------|--------------------|---------------------|
+| Adapter trained on 1 GPU | 1 | 70.8% | 70.6% | 3 | 215.7 |
+| Adapter trained on 2 GPUs | 1 | 71.1% | 71.0% | 6 | 214.6 |
+| Adapter trained on 2 GPUs | 2 | 71.0% | 70.9% | 6 | 176.4 |
+
+Training on two cards took a bit over half the time and the model scored the same. Splitting this 1.5B model across two cards served fewer requests per second than one card, since the cards have to exchange data inside every layer, so splitting is for a model that does not fit on one.
+
+```
+python -m llm.multigpu_compare --out out/multigpu     # on a machine with two GPUs
+python runpod/run_multigpu.py                         # or rent one; needs RUNPOD_API_KEY
+```
+
+Limits: one run of each, two cards in one machine and not several machines, a small model, and offline batch scoring and not a live server under load. The full numbers are in [`results-multigpu.json`](results-multigpu.json) and the pod's log in [`logs/multigpu-runpod.log`](logs/multigpu-runpod.log). vLLM is pinned to 0.11.0 because the newest release failed on the rented host's GPU driver.
+
+## 7. Not run
+
+- Training across more than one machine, and tensor parallel serving of a model too large for one card, were not run.
 - Quantisation beyond the fp8 weights above (AWQ, GPTQ, vLLM's own fp8) and a 7B base model were not run.
 - Axolotl and a second MoE model were not run.
