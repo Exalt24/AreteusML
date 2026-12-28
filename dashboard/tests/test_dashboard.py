@@ -22,6 +22,8 @@ import page_scripts
 import pytest
 import shared
 import streamlit as st
+from streamlit.runtime.scriptrunner import get_script_run_ctx
+from streamlit.runtime.scriptrunner_utils.script_requests import RerunData
 from streamlit.testing.v1 import AppTest
 
 from dashboard import app
@@ -1350,3 +1352,42 @@ def test_an_earlier_choice_is_sent_again_after_a_lost_reply(monkeypatch):
     assert sent == [1, 2, 1]
     click(at, "Submit Feedback")  # answered now, so the same choice is not sent twice
     assert sent == [1, 2, 1]
+
+
+def click_during(post):
+    """Another click arriving while `post` waits: Streamlit stops the run as the spinner closes."""
+
+    def waiting(url, **kw):
+        ctx = get_script_run_ctx()
+        ctx.script_requests.request_rerun(
+            RerunData(query_string=ctx.query_string, page_script_hash=ctx.page_script_hash)
+        )
+        return post(url, **kw)
+
+    return waiting
+
+
+@pytest.mark.parametrize("lost", [False, True])
+def test_a_click_during_the_send_does_not_hide_what_was_saved(monkeypatch, lost):
+    sent = []
+
+    def post(url, **kw):
+        sent.append(kw["json"]["correct_label"])
+        if lost and len(sent) == 1:
+            raise httpx.ReadTimeout("saved, but the reply never came")
+        return reply({"feedback_id": "f"})
+
+    monkeypatch.setenv("IN_PROCESS_MODEL", "0")
+    monkeypatch.setattr(httpx, "post", click_during(post))
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 1}))
+    at = run("Feedback")
+    at.session_state["model_said"] = {PID: LABEL_NAMES[0]}
+    at.text_input(key="feedback_id_box").input(PID).run()
+    at.selectbox(key="correct_label_box").set_value((1, LABEL_NAMES[1])).run()
+    click(at, "Submit Feedback")
+    monkeypatch.setattr(httpx, "post", post)
+    at.selectbox(key="correct_label_box").set_value((0, LABEL_NAMES[0])).run()
+    click(at, "Submit Feedback")
+    assert not at.exception, at.exception
+    assert sent == [1, 0]
+    assert "nothing to correct" not in words(at.warning)
