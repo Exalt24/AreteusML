@@ -8,7 +8,7 @@ RUN pip install --no-cache-dir \
     "streamlit>=1.68.0,<2" \
     httpx==0.29.0 \
     "plotly>=5.10.0,<6" \
-    pandas==3.1.2 \
+    pandas==2.3.3 \
     loguru==0.8.0
 
 COPY dashboard/ ./dashboard/

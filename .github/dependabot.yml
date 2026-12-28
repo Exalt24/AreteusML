@@ -6,6 +6,10 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+    ignore:
+      # evidently cannot import pandas 3 yet (monitoring/drift_detection.py)
+      - dependency-name: "pandas"
+        update-types: ["version-update:semver-major"]
     groups:
       python-dependencies:
         update-types: [minor, patch]

@@ -4,9 +4,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import pandas as pd
-from evidently import ColumnMapping
-from evidently.metric_preset import DataDriftPreset, TextOverviewPreset
-from evidently.report import Report
+from evidently.legacy.metric_preset import DataDriftPreset
+from evidently.legacy.pipeline.column_mapping import ColumnMapping
+from evidently.legacy.report import Report
 from loguru import logger
 
 
@@ -23,7 +23,6 @@ class DriftResult:
 def detect_drift(
     reference_df: pd.DataFrame,
     current_df: pd.DataFrame,
-    text_columns: list[str] | None = None,
     column_mapping: ColumnMapping | None = None,
 ) -> DriftResult:
     """Compare current production data against reference data for drift.
@@ -31,7 +30,6 @@ def detect_drift(
     Args:
         reference_df: Reference dataset (test set predictions from training time).
         current_df: Current production predictions.
-        text_columns: Optional list of text column names for TextOverviewPreset.
         column_mapping: Optional Evidently column mapping.
 
     Returns:
@@ -43,13 +41,7 @@ def detect_drift(
         len(current_df),
     )
 
-    metrics = [DataDriftPreset()]
-    if text_columns:
-        for col in text_columns:
-            metrics.append(TextOverviewPreset(column_name=col))
-        logger.info("Including text drift analysis for columns: {}", text_columns)
-
-    report = Report(metrics=metrics)
+    report = Report(metrics=[DataDriftPreset()])
     report.run(
         reference_data=reference_df,
         current_data=current_df,
@@ -59,12 +51,13 @@ def detect_drift(
     result_dict = report.as_dict()
 
     # Extract data drift results from the report
-    data_drift = result_dict.get("metrics", [{}])[0].get("result", {})
+    # The preset returns the dataset verdict first and the per column table second.
+    results = [metric.get("result", {}) for metric in result_dict.get("metrics", [])]
+    data_drift = results[0] if results else {}
+    by_column = next((r["drift_by_columns"] for r in results if "drift_by_columns" in r), {})
     drift_detected = data_drift.get("dataset_drift", False)
     share_drifted = data_drift.get("share_of_drifted_columns", 0.0)
-    drifted_columns = [
-        col for col, info in data_drift.get("drift_by_columns", {}).items() if info.get("drift_detected", False)
-    ]
+    drifted_columns = [col for col, info in by_column.items() if info.get("drift_detected", False)]
 
     summary = {
         "number_of_columns": data_drift.get("number_of_columns", 0),
@@ -94,7 +87,6 @@ def generate_report(
     reference_df: pd.DataFrame,
     current_df: pd.DataFrame,
     output_path: str | Path = "monitoring/reports/drift_report.html",
-    text_columns: list[str] | None = None,
     column_mapping: ColumnMapping | None = None,
 ) -> Path:
     """Generate an HTML drift report and save to disk.
@@ -103,7 +95,6 @@ def generate_report(
         reference_df: Reference dataset.
         current_df: Current production predictions.
         output_path: Path to save the HTML report.
-        text_columns: Optional text columns for TextOverviewPreset.
         column_mapping: Optional Evidently column mapping.
 
     Returns:
@@ -114,12 +105,7 @@ def generate_report(
 
     logger.info("Generating drift report to {}", output_path)
 
-    metrics = [DataDriftPreset()]
-    if text_columns:
-        for col in text_columns:
-            metrics.append(TextOverviewPreset(column_name=col))
-
-    report = Report(metrics=metrics)
+    report = Report(metrics=[DataDriftPreset()])
     report.run(
         reference_data=reference_df,
         current_data=current_df,

@@ -20,7 +20,8 @@ dependencies = [
     "optuna==5.1.0",
     "shap==0.51.0",
     # Data
-    "pandas==3.1.2",
+    # Below 3 until evidently supports it: its import fails on pandas 3.
+    "pandas==2.3.3",
     "numpy==2.4.6",
     "pandera==0.36.0",
     "pathspec<2",
@@ -147,7 +148,7 @@ ignore = [
 "ml/utils/reproducibility.py" = ["T20"]
 
 [tool.pytest.ini_options]
-testpaths = ["backend/tests", "ml/tests", "llm/tests", "dashboard/tests"]
+testpaths = ["backend/tests", "ml/tests", "llm/tests", "dashboard/tests", "monitoring/tests"]
 asyncio_mode = "auto"
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",

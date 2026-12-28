@@ -3,8 +3,8 @@
 from pathlib import Path
 
 import pandas as pd
-from evidently.metric_preset import DataDriftPreset
-from evidently.report import Report
+from evidently.legacy.metric_preset import DataDriftPreset
+from evidently.legacy.report import Report
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 

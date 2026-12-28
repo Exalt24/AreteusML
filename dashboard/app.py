@@ -121,7 +121,8 @@ def notebook_state(what: str) -> None:
     """For the two files only the training notebook writes."""
     st.info(
         f"No {what} yet. These come from notebooks/kaggle_train.py: run it as a Kaggle notebook, copy "
-        "test_metrics.json and training_history.csv into artifacts/modernbert, then reload the page."
+        "test_metrics.json, training_history.csv, test_confusion_matrix.png and test_per_class_report.csv "
+        "into artifacts/modernbert, then reload the page."
     )
 
 
@@ -711,7 +712,7 @@ def label_names() -> list[tuple[int, str]]:
 def page_explainability() -> None:
     """Explainability page - SHAP, per-class features, attention, drift."""
     st.header("Explainability", anchor=False)
-    st.caption("Why the model answers as it does, and whether incoming messages have changed.")
+    st.caption("Why the model answers as it does, and a drift check on its predictions.")
 
     # --- SHAP summary ---
     st.subheader("SHAP Summary", anchor=False)
@@ -769,6 +770,10 @@ def page_explainability() -> None:
 
     # --- Evidently drift report ---
     st.subheader("Evidently Drift Report", anchor=False)
+    st.caption(
+        "The report that ships with the project is a sample: test set predictions against a copy altered "
+        "on purpose, not incoming messages."
+    )
     report_path = DASHBOARD_DIR / "reports" / "evidently_report.html"
     if report_path.exists():
         st.download_button("Download the report", report_path.read_bytes(), "drift_report.html", "text/html")
@@ -927,7 +932,10 @@ const main = document.querySelector('[data-testid="stMain"]');
 if (main) main.scrollTo(0, 0);
 if (main && document.activeElement === document.body) main.focus({{preventScroll: true}});
 const close = document.querySelector('[data-testid="stSidebarCollapseButton"] button');
-if (close && window.innerWidth <= 640) close.click();
+if (close && window.innerWidth <= 640) {{
+  close.click();
+  if (main) main.focus({{preventScroll: true}});  // the menu that held focus is now off screen
+}}
 if ({to_results}) {{
   const started = Date.now();
   const show = () => {{

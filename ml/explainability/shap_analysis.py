@@ -110,6 +110,10 @@ def run_shap_analysis(pipeline, X_test: pd.Series, label_names: list[str]) -> No
         show=False,
         plot_type="bar",
     )
+    # One legend entry per intent would cover the words the chart is about.
+    legend = plt.gca().get_legend()
+    if legend is not None:
+        legend.remove()
     plt.tight_layout()
     plt.savefig(OUTPUT_DIR / "shap_summary.png", dpi=150, bbox_inches="tight")
     plt.close()
