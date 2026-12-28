@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import contextlib
 from pathlib import Path
 
 import httpx
 import pytest
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from dashboard import app
@@ -444,3 +446,28 @@ def test_an_example_never_replaces_typed_text():
     click(at, "Card not arrived")
     assert at.text_area(key="message_box").value == "my own words"
     assert "Clear it first" in words(at.info)
+
+
+def test_a_correction_is_recorded_before_a_second_click_can_stop_the_run(monkeypatch):
+    class Stopped(contextlib.AbstractContextManager):
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __exit__(self, *exc):
+            if exc[0] is None:
+                raise RuntimeError("the second click arrived")
+
+    monkeypatch.setattr(httpx, "post", lambda url, **kw: reply({"feedback_id": "f1"}))
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0}))
+    at = run("Feedback")
+    at.text_input(key="feedback_id_box").input(PID).run()
+    at.selectbox(key="correct_label_box").set_value(INTENT).run()
+    monkeypatch.setattr(st, "spinner", Stopped)
+    click(at, "Submit Feedback")
+    assert len(at.session_state["saved"]) == 1
+
+
+def test_the_arrival_script_keeps_its_names_to_itself():
+    script = app.ARRIVE.format(turn=1, to_results="false")
+    body = [line for line in script.splitlines()[1:-1] if not line.startswith("//")]
+    assert body[0] == "{" and body[-1] == "}"

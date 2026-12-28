@@ -544,6 +544,7 @@ def id_changed() -> None:
 
 def back_to_results() -> None:
     st.session_state["page"] = "Inference"
+    st.session_state["to_results"] = True
     remember_page()
 
 
@@ -682,10 +683,13 @@ def show_results(rows: list[dict] | None) -> None:
             selection_mode="single-row",
             key=f"batch_table_{st.session_state.get('run_number', 0)}",
             column_order=("needs review", "message", "confidence %", "intent", "corrected", "row", "prediction ID"),
+            column_config={"message": st.column_config.TextColumn(width="medium")},
         )
         chosen = picked.selection.rows
         if chosen:
-            st.text(table.iloc[chosen[0]]["message"])
+            row = table.iloc[chosen[0]]
+            st.text(row["message"])
+            st.caption(f"The model said {row['intent']}, {row['confidence %']:.0f}% sure.")
             st.button("Correct this one", on_click=go_correct, args=(table.iloc[chosen[0]]["prediction ID"],))
     download_table(table, "predictions.csv", "predictions")
 
@@ -762,7 +766,7 @@ def page_explainability() -> None:
     report_path = DASHBOARD_DIR / "reports" / "evidently_report.html"
     if report_path.exists():
         st.download_button("Download the report", report_path.read_bytes(), "drift_report.html", "text/html")
-        st.components.v1.html(report_path.read_text(encoding="utf-8"), height=800, scrolling=True)
+        st.iframe(report_path, height=800, alt="Evidently drift report")
     else:
         st.info(
             "No drift report yet. Build one with generate_report in monitoring/drift_detection.py, save it as "
@@ -828,6 +832,7 @@ def page_feedback() -> None:
     elif submit and prediction_id.strip() and correction in st.session_state.get("saved", set()):
         st.info("That correction is already saved.")
     elif submit and prediction_id.strip():
+        saved_keys = st.session_state.setdefault("saved", set())
         try:
             with st.spinner("Saving your correction...", show_time=True):
                 resp = httpx.post(
@@ -842,9 +847,10 @@ def page_feedback() -> None:
                 )
                 resp.raise_for_status()
                 saved = read_reply(resp)
+                # Recorded here because a second click stops this run as soon as the spinner closes.
+                saved_keys.add(correction)
             st.success(f"Correction saved. Its ID is {saved.get('feedback_id', 'not given')}.")
             st.toast("Correction saved")
-            st.session_state.setdefault("saved", set()).add(correction)
         except (httpx.HTTPError, ValueError) as exc:
             logger.error(f"Feedback failed: {exc}")
             st.error(plain_error(exc))
@@ -907,11 +913,23 @@ def remember_page() -> None:
 
 # Run in the browser once per page change. The number makes each script new, so it runs again.
 ARRIVE = """<script>/* turn {turn} */
+// A block of its own: the page keeps every script, so a bare const would clash on the second run.
+{{
 const main = document.querySelector('[data-testid="stMain"]');
 if (main) main.scrollTo(0, 0);
 if (main && document.activeElement === document.body) main.focus({{preventScroll: true}});
 const close = document.querySelector('[data-testid="stSidebarCollapseButton"] button');
 if (close && window.innerWidth <= 640) close.click();
+if ({to_results}) {{
+  const started = Date.now();
+  const show = () => {{
+    const heading = [...document.querySelectorAll('h3')].find((h) => h.textContent.trim() === 'Prediction');
+    if (heading) heading.scrollIntoView();
+    else if (Date.now() - started < 3000) setTimeout(show, 100);
+  }};
+  show();
+}}
+}}
 </script>"""
 
 
@@ -920,7 +938,8 @@ def arrive_on_new_page() -> None:
     turn = st.session_state.get("page_turns", 0)
     if turn != st.session_state.get("turn_shown", 0):
         st.session_state["turn_shown"] = turn
-        st.html(ARRIVE.format(turn=turn), unsafe_allow_javascript=True)
+        to_results = "true" if st.session_state.pop("to_results", False) else "false"
+        st.html(ARRIVE.format(turn=turn, to_results=to_results), unsafe_allow_javascript=True)
 
 
 def main() -> None:
