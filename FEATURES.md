@@ -24,3 +24,5 @@ FEATURE presenter_fallback | USED | dashboard/app.py | report pages read saved f
 FEATURE copy_plain | USED | dashboard/app.py | plain sentences with no stack traces or local paths on screen | tested: dashboard/tests/test_dashboard.py
 FEATURE consistency | USED | dashboard/css/custom.css, dashboard/.streamlit/config.toml | one set of colour tokens and one theme | tested: dashboard/tests/test_dashboard.py
 FEATURE input_safety | USED | backend/app/api/routes/predict.py, backend/app/api/routes/feedback.py | the API caps text, batch and comment sizes with pydantic | tested: dashboard/tests/test_dashboard.py
+
+GAP_ROUND 1 | agents=3 | angles=first-time-use,keyboard-and-phone,failures-and-abuse | found=30 | fixed=30 | report=evidence/gap-round-1.md
