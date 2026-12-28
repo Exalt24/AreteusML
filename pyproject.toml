@@ -45,7 +45,6 @@ dependencies = [
     "prometheus-client==0.27.0",
     # Dashboard
     "streamlit>=1.54.0,<2",
-    "streamlit-shadcn-ui==1.6.0",
     "streamlit-elements==0.1.0",
     "plotly>=5.10.0,<6",
     # Orchestration
@@ -148,7 +147,7 @@ ignore = [
 "ml/utils/reproducibility.py" = ["T20"]
 
 [tool.pytest.ini_options]
-testpaths = ["backend/tests", "ml/tests", "llm/tests"]
+testpaths = ["backend/tests", "ml/tests", "llm/tests", "dashboard/tests"]
 asyncio_mode = "auto"
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",

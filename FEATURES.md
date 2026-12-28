@@ -1,0 +1,26 @@
+# Feature standard ledger
+
+_The interface is the Streamlit dashboard in `dashboard/`. One line per standard, filled from the source, then a gap sweep until a round finds nothing._
+
+FEATURE intake | USED | dashboard/app.py | message box, example buttons, .txt and .csv upload, CSV template, everything checked before a request | tested: dashboard/tests/test_dashboard.py
+FEATURE intake_shapes | USED | dashboard/app.py | paste one message, many lines as a batch, or a text or CSV file, with a refusal that says how to fix it | tested: dashboard/tests/test_dashboard.py
+FEATURE intake_feedback | USED | dashboard/app.py | the result, warning or error appears under the button, and a saved correction also shows a toast | tested: dashboard/tests/test_dashboard.py
+FEATURE undo | NA | the dashboard reads saved reports and only adds correction records; it never replaces or deletes anything
+FEATURE empty_state | USED | dashboard/app.py | every missing report says what is missing and the command that makes it | tested: dashboard/tests/test_dashboard.py
+FEATURE loading_state | USED | dashboard/app.py | a spinner with stage words for predictions, saving and statistics | tested: dashboard/tests/test_dashboard.py
+FEATURE error_state | USED | dashboard/app.py | API and damaged-file failures are one plain sentence with the fix, and the typed text stays | tested: dashboard/tests/test_dashboard.py
+FEATURE progress_cancel | NA | every action is a single request of at most 100 messages with a 60 second limit, so there is no long job to stop
+FEATURE wait_feedback | USED | dashboard/app.py | spinners show the elapsed time while a request is waiting | tested: dashboard/tests/test_dashboard.py
+FEATURE export | USED | dashboard/app.py | download of predictions, per-intent scores, comparison, top words, corrections and the drift report | tested: dashboard/tests/test_dashboard.py
+FEATURE filter_sort | USED | dashboard/app.py | per-intent table is searchable with the weakest first, batch results list the least sure first | tested: dashboard/tests/test_dashboard.py
+FEATURE persistence | USED | dashboard/app.py, backend/app/services/audit.py | the page is kept in the address, typed text across pages, corrections in the database | tested: dashboard/tests/test_dashboard.py
+FEATURE first_run | USED | dashboard/app.py | three numbered steps and example messages on the Inference page | tested: dashboard/tests/test_dashboard.py
+FEATURE limits_stated | USED | dashboard/app.py, dashboard/.streamlit/config.toml | character, message, comment and file size limits shown before they are hit | tested: dashboard/tests/test_dashboard.py
+FEATURE recovery | USED | dashboard/app.py | the last results and typed text are kept, with a press to try again | tested: dashboard/tests/test_dashboard.py
+FEATURE keyboard | USED | dashboard/css/custom.css, dashboard/app.py | every action is a native control with a visible focus ring, files can be chosen with a button | tested: dashboard/tests/test_dashboard.py
+FEATURE labels_a11y | USED | dashboard/app.py | every control is labelled, pictures are captioned, confidence is said in words beside the colour | tested: dashboard/tests/test_dashboard.py
+FEATURE responsive | USED | dashboard/css/custom.css | checked at 390 and 1280 px with no sideways scroll, tabs wrap on a phone | tested: dashboard/tests/test_dashboard.py
+FEATURE presenter_fallback | USED | dashboard/app.py | report pages read saved files and work with the API off, with sample messages for live use | tested: dashboard/tests/test_dashboard.py
+FEATURE copy_plain | USED | dashboard/app.py | plain sentences with no stack traces or local paths on screen | tested: dashboard/tests/test_dashboard.py
+FEATURE consistency | USED | dashboard/css/custom.css, dashboard/.streamlit/config.toml | one set of colour tokens and one theme | tested: dashboard/tests/test_dashboard.py
+FEATURE input_safety | USED | backend/app/api/routes/predict.py, backend/app/api/routes/feedback.py | the API caps text, batch and comment sizes with pydantic | tested: dashboard/tests/test_dashboard.py

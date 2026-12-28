@@ -5,12 +5,11 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 
 RUN pip install --no-cache-dir \
-    streamlit==1.41.* \
-    streamlit-shadcn-ui==0.1.* \
-    httpx==0.28.* \
-    plotly==6.0.* \
-    pandas==2.2.* \
-    loguru==0.7.*
+    "streamlit>=1.54.0,<2" \
+    httpx==0.29.0 \
+    "plotly>=5.10.0,<6" \
+    pandas==3.1.2 \
+    loguru==0.8.0
 
 COPY dashboard/ ./dashboard/
 

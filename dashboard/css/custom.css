@@ -200,3 +200,35 @@ hr {
     padding: 20px;
     margin-bottom: 16px;
 }
+
+/* Tokens: one set of colours for the whole dashboard */
+:root {
+    --bg: #0D1117;
+    --panel: #1A1D23;
+    --line: #21262D;
+    --text: #FAFAFA;
+    --muted: #8B949E;
+    --accent: #4FC3F7;
+}
+
+/* Keyboard focus is always visible */
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[role="tab"]:focus-visible,
+[role="radio"]:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Phone width: nothing cut off, no sideways scroll */
+@media (max-width: 640px) {
+    .stApp {
+        overflow-x: hidden;
+    }
+
+    .stTabs [data-baseweb="tab-list"] {
+        flex-wrap: wrap;
+    }
+}

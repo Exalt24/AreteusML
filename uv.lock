@@ -230,7 +230,6 @@ dependencies = [
     { name = "sqlalchemy" },
     { name = "streamlit" },
     { name = "streamlit-elements" },
-    { name = "streamlit-shadcn-ui" },
     { name = "tokenizers" },
     { name = "torch" },
     { name = "transformers" },
@@ -308,7 +307,6 @@ requires-dist = [
     { name = "sqlalchemy", specifier = "==2.1.10" },
     { name = "streamlit", specifier = ">=1.54.0,<2" },
     { name = "streamlit-elements", specifier = "==0.1.0" },
-    { name = "streamlit-shadcn-ui", specifier = "==1.6.0" },
     { name = "tensorflow-cpu", marker = "extra == 'tf'", specifier = ">=2.20,<3" },
     { name = "tokenizers", specifier = ">=0.22.0,<0.24" },
     { name = "torch", specifier = ">=2.6.0,<3", index = "https://download.pytorch.org/whl/cu126" },
@@ -4820,18 +4818,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/8d/53/6ecfba409b61cdf246d4138bd9c1bef4b79a03fbeeee513ab0c7d43f18cb/streamlit-elements-0.1.0.tar.gz", hash = "sha256:5f9f116f22df3ce4a8636b1dee7c2fd3dc3cb0c66267fd28c3e0314aa1d303a7", size = 6649428, upload-time = "2022-04-25T18:32:53.523Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/1f/0d/eecce69faeb4aec152f4036afe8a0f4f67b0af4fe0ff709243591ad2533d/streamlit_elements-0.1.0-py3-none-any.whl", hash = "sha256:593c4b88c399c55879aa76f7f42970f30106f66acaa4baada6338ae5571790df", size = 7833353, upload-time = "2022-04-25T18:32:49.447Z" },
-]
-
-[[package]]
-name = "streamlit-shadcn-ui"
-version = "1.6.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "streamlit" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/fa/20/d267f20c48fd45886c6a38f701b5e3f20cc2431c7ee69a85042ddabde5d0/streamlit_shadcn_ui-1.6.0.tar.gz", hash = "sha256:cc6c7ec09b7854b0a153dad27f1c2c9912bf9e1631d229ab120cb53ab0332daf", size = 490146, upload-time = "2026-12-01T22:42:36.766Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/6e/52/9a53661c62547ca3cd2c8850bcb3116536ec8f08923e8e36a9835a98bf5b/streamlit_shadcn_ui-1.6.0-py3-none-any.whl", hash = "sha256:b231777a2edef5c89209ac23ea371a58726a6cb9cebbfd0b46401a4c0fc1a957", size = 513121, upload-time = "2026-12-01T22:42:34.843Z" },
 ]
 
 [[package]]

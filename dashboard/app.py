@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import glob
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -12,7 +13,6 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
-import streamlit_shadcn_ui as ui
 from loguru import logger
 
 # ---------------------------------------------------------------------------
@@ -24,10 +24,27 @@ DASHBOARD_DIR = Path(__file__).parent
 CSS_FILE = DASHBOARD_DIR / "css" / "custom.css"
 API_URL = os.getenv("API_URL", "http://localhost:8000")
 
-ARTIFACTS = PROJECT_ROOT / "artifacts"
+ARTIFACTS = Path(os.getenv("ARTIFACTS_DIR", PROJECT_ROOT / "artifacts"))
 MODERNBERT_DIR = ARTIFACTS / "modernbert"
 BASELINE_DIR = ARTIFACTS / "baseline"
 EXPLAINABILITY_DIR = PROJECT_ROOT / "ml" / "explainability" / "outputs"
+
+# The same limits the API enforces (backend/app/api/routes), so the page refuses first and says why.
+MAX_CHARS = 10_000
+MAX_MESSAGES = 100
+MAX_COMMENT = 1_000
+
+TRAIN = "uv run python -m ml.training.train"
+TRAIN_BASELINE = "uv run python -m ml.training.train_baseline"
+SHAP = "uv run python -m ml.explainability.shap_analysis"
+ATTENTION = "uv run python -m ml.explainability.attention_viz"
+
+SAMPLE_MESSAGES = {
+    "Card not arrived": "I ordered my card two weeks ago and it still has not arrived.",
+    "Exchange rate": "What exchange rate will I get if I pay in euros?",
+    "Charged twice": "I was charged twice for the same coffee this morning.",
+}
+TEMPLATE_CSV = "text\nMy card has not arrived yet\nHow do I change my PIN?\n"
 
 PLOTLY_LAYOUT = dict(
     paper_bgcolor="#0D1117",
@@ -54,33 +71,146 @@ def load_css() -> None:
 
 
 def load_json(path: Path) -> dict | list | None:
-    """Load a JSON file, return None if missing."""
-    if path.exists():
+    """Load a JSON file. None if it is missing; a plain message and None if it cannot be read."""
+    if not path.exists():
+        return None
+    try:
         return json.loads(path.read_text(encoding="utf-8"))
-    return None
+    except (OSError, ValueError) as exc:
+        logger.error(f"Unreadable report file {path}: {exc}")
+        st.error(f"{path.name} is damaged and could not be read. Delete it and run the step that made it again.")
+        return None
 
 
 def load_csv(path: Path) -> pd.DataFrame | None:
-    """Load a CSV file, return None if missing."""
-    if path.exists():
+    """Load a CSV file. None if it is missing; a plain message and None if it cannot be read."""
+    if not path.exists():
+        return None
+    try:
         return pd.read_csv(path)
-    return None
+    except (OSError, ValueError, pd.errors.ParserError) as exc:
+        logger.error(f"Unreadable report file {path}: {exc}")
+        st.error(f"{path.name} is damaged and could not be read. Delete it and run the step that made it again.")
+        return None
+
+
+def empty_state(what: str, command: str) -> None:
+    """Say what is missing from the screen and the one command that fills it."""
+    st.info(f"No {what} yet. To add this, run the command below in the project folder, then reload the page.")
+    st.code(command, language="bash")
+
+
+def confidence_word(confidence: float) -> str:
+    """The word shown beside the colour, so colour is never the only signal."""
+    if confidence >= 0.8:
+        return "high"
+    if confidence >= 0.5:
+        return "medium"
+    return "low"
 
 
 def confidence_bar_html(confidence: float) -> str:
     """Return HTML for a styled confidence bar."""
     pct = confidence * 100
-    if confidence >= 0.8:
-        cls = "confidence-high"
-    elif confidence >= 0.5:
-        cls = "confidence-medium"
-    else:
-        cls = "confidence-low"
+    word = confidence_word(confidence)
     return (
-        f'<div class="confidence-bar">'
-        f'<div class="confidence-bar-fill {cls}" style="width:{pct:.1f}%"></div>'
-        f'<span class="confidence-label">{pct:.1f}%</span>'
+        f'<div class="confidence-bar" role="img" aria-label="Confidence {pct:.1f} percent, {word}">'
+        f'<div class="confidence-bar-fill confidence-{word}" style="width:{pct:.1f}%"></div>'
+        f'<span class="confidence-label">{pct:.1f}% ({word})</span>'
         f"</div>"
+    )
+
+
+def download_table(df: pd.DataFrame, file_name: str, key: str) -> None:
+    """Offer the table on screen as a CSV file."""
+    st.download_button(
+        "Download as CSV", df.to_csv(index=False).encode("utf-8"), file_name, "text/csv", key=f"download_{key}"
+    )
+
+
+def split_messages(text: str, one_per_line: bool) -> list[str]:
+    """The messages in the box: the whole text, or one per non-blank line."""
+    if one_per_line:
+        return [line.strip() for line in text.splitlines() if line.strip()]
+    return [text.strip()] if text.strip() else []
+
+
+def messages_from_file(name: str, data: bytes) -> list[str]:
+    """Messages from an uploaded .txt (one per line) or .csv (a `text` column, else the first column)."""
+    try:
+        decoded = data.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise ValueError("That file is not plain text. Save it as UTF-8 text or CSV and add it again.") from exc
+    if name.lower().endswith(".csv"):
+        from io import StringIO
+
+        try:
+            frame = pd.read_csv(StringIO(decoded))
+        except (pd.errors.ParserError, pd.errors.EmptyDataError) as exc:
+            raise ValueError("That CSV could not be read. Start from the template and add it again.") from exc
+        column = "text" if "text" in frame.columns else frame.columns[0]
+        return [str(v).strip() for v in frame[column].dropna() if str(v).strip()]
+    return split_messages(decoded, one_per_line=True)
+
+
+def check_messages(messages: list[str]) -> str | None:
+    """One sentence naming the first problem and its fix, or None when every message can be sent."""
+    if not messages:
+        return "Please type or paste a message first, or press one of the examples."
+    if len(messages) > MAX_MESSAGES:
+        return (
+            f"That is {len(messages)} messages and the limit is {MAX_MESSAGES} at once. "
+            "Split the list and send it in parts."
+        )
+    for number, message in enumerate(messages, 1):
+        if len(message) > MAX_CHARS:
+            return f"Message {number} is over {MAX_CHARS:,} characters. Shorten it and press Predict again."
+    return None
+
+
+def plain_error(exc: Exception) -> str:
+    """A failed API call as one sentence a person can act on."""
+    if isinstance(exc, httpx.HTTPStatusError):
+        code = exc.response.status_code
+        if code == 429:
+            return "The API is receiving too many requests. Wait a minute, then try again."
+        if code == 422:
+            return "The API did not accept that input. Check the message and the ID, then try again."
+        if code == 404:
+            return "The API does not know that address. Check that API_URL points at the AreteusML backend."
+        return "The API had a problem with that request. Try again, and check its log if it keeps happening."
+    if isinstance(exc, httpx.TimeoutException):
+        return "The API took longer than a minute to answer. Try again with fewer messages."
+    return "Could not reach the API. Start the backend (uv run uvicorn backend.app.main:app), then try again."
+
+
+def classify(messages: list[str]) -> list[dict]:
+    """One request for one message or for many."""
+    if len(messages) == 1:
+        resp = httpx.post(f"{API_URL}/predict", json={"text": messages[0]}, timeout=60)
+        resp.raise_for_status()
+        rows = [resp.json()]
+    else:
+        resp = httpx.post(f"{API_URL}/predict/batch", json={"texts": messages}, timeout=60)
+        resp.raise_for_status()
+        rows = resp.json()["predictions"]
+    return [{**row, "text": message} for message, row in zip(messages, rows, strict=False)]
+
+
+def results_table(rows: list[dict]) -> pd.DataFrame:
+    """Many predictions as a table, the ones that need a person first."""
+    ordered = sorted(rows, key=lambda r: r.get("confidence", 0.0))
+    return pd.DataFrame(
+        [
+            {
+                "message": r.get("text", ""),
+                "intent": r.get("label_name", str(r.get("label", ""))),
+                "confidence %": round(r.get("confidence", 0.0) * 100, 1),
+                "needs review": "yes" if r.get("low_confidence") else "no",
+                "prediction ID": r.get("prediction_id", ""),
+            }
+            for r in ordered
+        ]
     )
 
 
@@ -92,7 +222,7 @@ def confidence_bar_html(confidence: float) -> str:
 def page_overview() -> None:
     """Overview page - ModernBERT test metrics, training curves, confusion matrix."""
     st.header("Overview")
-    st.caption("ModernBERT fine-tuned model performance on Banking77 test set.")
+    st.caption("How the fine-tuned ModernBERT model did on the Banking77 test set.")
 
     # --- Metric cards from test_metrics.json ---
     metrics = load_json(MODERNBERT_DIR / "test_metrics.json")
@@ -107,16 +237,16 @@ def page_overview() -> None:
         ]
         for idx, (title, content) in enumerate(card_items):
             with cols[idx]:
-                ui.metric_card(title=title, content=content, key=f"overview_{idx}")
+                st.metric(title, content)
     else:
-        st.warning(f"test_metrics.json not found at {MODERNBERT_DIR}")
+        empty_state("test scores", TRAIN)
 
     st.divider()
 
     # --- Training curves from training_history.csv ---
     st.subheader("Training Curves")
     history = load_csv(MODERNBERT_DIR / "training_history.csv")
-    if history is not None:
+    if history is not None and "epoch" in history.columns:
         c1, c2 = st.columns(2)
 
         with c1:
@@ -140,11 +270,11 @@ def page_overview() -> None:
                         y=eval_loss["eval_loss"],
                         mode="lines+markers",
                         name="Eval Loss",
-                        line=dict(color="#FFB74D"),
+                        line=dict(color="#FFB74D", dash="dash"),
                     )
                 )
             fig.update_layout(**PLOTLY_LAYOUT, title="Loss", height=350)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
 
         with c2:
             if "eval_accuracy" in history.columns:
@@ -152,11 +282,11 @@ def page_overview() -> None:
                 fig = px.line(eval_acc, x="epoch", y="eval_accuracy", title="Eval Accuracy")
                 fig.update_layout(**PLOTLY_LAYOUT, height=350, yaxis_tickformat=".0%")
                 fig.update_traces(line_color="#81C784", mode="lines+markers")
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width="stretch")
             else:
-                st.info("No eval_accuracy column found in training_history.csv.")
+                empty_state("accuracy per epoch", TRAIN)
     else:
-        st.info("training_history.csv not found.")
+        empty_state("training curves", TRAIN)
 
     st.divider()
 
@@ -164,9 +294,9 @@ def page_overview() -> None:
     st.subheader("Confusion Matrix")
     cm_path = MODERNBERT_DIR / "test_confusion_matrix.png"
     if cm_path.exists():
-        st.image(str(cm_path), use_container_width=True)
+        st.image(str(cm_path), caption="Confusion matrix: true intent down, predicted intent across", width="stretch")
     else:
-        st.info("Confusion matrix image not found.")
+        empty_state("confusion matrix", TRAIN)
 
     st.divider()
 
@@ -176,15 +306,29 @@ def page_overview() -> None:
     if per_class is not None:
         if per_class.columns[0] == "Unnamed: 0" or per_class.columns[0] == "":
             per_class = per_class.rename(columns={per_class.columns[0]: "class"})
-        st.dataframe(per_class, use_container_width=True, hide_index=True, height=400)
+        if "f1-score" in per_class.columns:
+            per_class = per_class.sort_values("f1-score")
+            st.caption("The weakest intents are first. Press a column name to sort another way.")
+        needle = st.text_input("Find an intent", placeholder="for example card", key="per_class_filter")
+        if needle.strip():
+            names = per_class.iloc[:, 0].astype(str)
+            per_class = per_class[names.str.contains(needle.strip(), case=False, regex=False)]
+        if per_class.empty:
+            st.info("No intent matches that search. Clear the box to see all of them.")
+        else:
+            st.dataframe(per_class, width="stretch", hide_index=True, height=400)
+            download_table(per_class, "per_class_metrics.csv", "per_class")
     else:
-        st.info("test_per_class_report.csv not found.")
+        empty_state("per-intent scores", TRAIN)
 
 
 def page_model_comparison() -> None:
     """Model comparison page - baselines vs ModernBERT from artifacts."""
     st.header("Model Comparison")
-    st.caption("Side-by-side metrics for baseline models and fine-tuned ModernBERT.")
+    st.caption(
+        "Baseline models beside the fine-tuned ModernBERT. Saved report files are used when present, "
+        "otherwise the figures recorded from the published run."
+    )
 
     # --- Load ModernBERT metrics ---
     mb_metrics = load_json(MODERNBERT_DIR / "test_metrics.json")
@@ -237,12 +381,8 @@ def page_model_comparison() -> None:
     cols = st.columns(len(all_models))
     for idx, m in enumerate(all_models):
         with cols[idx]:
-            ui.metric_card(
-                title=m["model"],
-                content=f"{m['accuracy'] * 100:.1f}% acc",
-                description=f"F1: {m['f1_macro']:.3f} | {m['latency_ms']}ms",
-                key=f"cmp_{idx}",
-            )
+            st.metric(m["model"], f"{m['accuracy'] * 100:.1f}% acc")
+            st.caption(f"F1: {m['f1_macro']:.3f} | {m['latency_ms']}ms")
 
     st.divider()
 
@@ -255,12 +395,14 @@ def page_model_comparison() -> None:
     with c1:
         fig = px.bar(df, x="model", y="accuracy", title="Accuracy", color="model", color_discrete_sequence=colors)
         fig.update_layout(**PLOTLY_LAYOUT, showlegend=False, yaxis_tickformat=".0%")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
     with c2:
         fig = px.bar(df, x="model", y="f1_macro", title="F1 Macro", color="model", color_discrete_sequence=colors)
         fig.update_layout(**PLOTLY_LAYOUT, showlegend=False, yaxis_tickformat=".3f")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
+
+    download_table(df, "model_comparison.csv", "comparison")
 
     st.divider()
 
@@ -272,106 +414,151 @@ def page_model_comparison() -> None:
     for i, b in enumerate(baselines):
         with tabs[i]:
             if b["cm"].exists():
-                st.image(str(b["cm"]), use_container_width=True)
+                st.image(str(b["cm"]), caption=f"Confusion matrix for {b['model']}", width="stretch")
             else:
-                st.info(f"Confusion matrix not found: {b['cm'].name}")
+                empty_state(f"confusion matrix for {b['model']}", TRAIN_BASELINE)
 
     with tabs[-1]:
         cm_path = MODERNBERT_DIR / "test_confusion_matrix.png"
         if cm_path.exists():
-            st.image(str(cm_path), use_container_width=True)
+            st.image(str(cm_path), caption="Confusion matrix for ModernBERT", width="stretch")
         else:
-            st.info("ModernBERT confusion matrix not found.")
+            empty_state("confusion matrix for ModernBERT", TRAIN)
+
+
+def use_sample(message: str) -> None:
+    """Put an example into the message box."""
+    st.session_state["message_box"] = message
 
 
 def page_inference() -> None:
     """Inference page - submit text to live API."""
     st.header("Inference")
-    st.caption("Submit text to the model and view predictions.")
-
-    text = st.text_area(
-        "Input text",
-        height=160,
-        placeholder="Paste the text you want to classify...",
+    st.caption("Find out what a customer message is asking for.")
+    st.markdown(
+        "1. Type or paste a message, or press an example.\n"
+        "2. Press **Predict**, or Ctrl+Enter in the box and then Predict.\n"
+        "3. Read the intent and how sure the model is. Messages it is unsure about are marked for review."
     )
 
-    col_btn, _ = st.columns([1, 3])
-    with col_btn:
-        predict = st.button("Predict", type="primary", use_container_width=True)
+    for column, (name, message) in zip(st.columns(len(SAMPLE_MESSAGES)), SAMPLE_MESSAGES.items(), strict=True):
+        with column:
+            st.button(name, on_click=use_sample, args=(message,), key=f"sample_{name}", width="stretch")
 
-    if predict and text.strip():
-        with st.spinner("Running inference..."):
+    one_per_line = st.checkbox(f"Each line is its own message (up to {MAX_MESSAGES})", key="one_per_line")
+    text = st.text_area(
+        "Message",
+        height=160,
+        max_chars=MAX_CHARS * (MAX_MESSAGES if one_per_line else 1),
+        placeholder="Paste the message you want to classify...",
+        key="message_box",
+    )
+    st.caption(f"Up to {MAX_CHARS:,} characters per message, up to {MAX_MESSAGES} messages at once.")
+
+    uploaded = st.file_uploader(
+        "Or add a file: .txt with one message per line, or .csv with a column named text", type=["txt", "csv"]
+    )
+    st.download_button("Download the CSV template", TEMPLATE_CSV, "messages_template.csv", "text/csv")
+
+    predict = st.button("Predict", type="primary")
+
+    if predict:
+        try:
+            messages = (
+                messages_from_file(uploaded.name, uploaded.getvalue())
+                if uploaded is not None
+                else split_messages(text, one_per_line)
+            )
+            problem = check_messages(messages)
+        except ValueError as exc:
+            messages, problem = [], str(exc)
+
+        if problem:
+            st.warning(problem)
+        else:
+            noun = "message" if len(messages) == 1 else "messages"
             try:
-                resp = httpx.post(f"{API_URL}/predict", json={"text": text}, timeout=60)
-                resp.raise_for_status()
-                result = resp.json()
-            except httpx.HTTPError as exc:
+                with st.spinner(f"Classifying {len(messages)} {noun}...", show_time=True):
+                    st.session_state["results"] = classify(messages)
+                st.session_state["last_prediction_id"] = st.session_state["results"][0].get("prediction_id", "")
+            except (httpx.HTTPError, KeyError, ValueError) as exc:
                 logger.error(f"Inference failed: {exc}")
-                result = None
+                st.error(plain_error(exc))
+                st.caption("Your text is still here. Press Predict to try again.")
 
-        if result is None:
-            st.error("Could not reach the API. Is the backend running?")
-            return
+    show_results(st.session_state.get("results"))
 
-        st.divider()
 
-        label_name = result.get("label_name", str(result.get("label", "N/A")))
+def show_results(rows: list[dict] | None) -> None:
+    """The last successful prediction, kept on screen across reruns."""
+    if not rows:
+        return
+    st.divider()
+    st.subheader("Prediction")
+    table = results_table(rows)
+    if len(rows) == 1:
+        result = rows[0]
         confidence = result.get("confidence", 0.0)
-        latency = result.get("latency_ms", 0.0)
-        low_conf = result.get("low_confidence", False)
-
-        st.subheader("Prediction")
         c1, c2, c3 = st.columns(3)
         with c1:
-            ui.metric_card(title="Intent", content=label_name, key="pred_label")
+            st.metric("Intent", result.get("label_name", str(result.get("label", "N/A"))))
         with c2:
-            ui.metric_card(title="Confidence", content=f"{confidence * 100:.1f}%", key="pred_conf")
+            st.metric("Confidence", f"{confidence * 100:.1f}%")
         with c3:
-            ui.metric_card(title="Latency", content=f"{latency:.1f}ms", key="pred_lat")
-
-        if low_conf:
-            st.warning("Low confidence - this prediction may need human review.")
-
+            st.metric("Time taken", f"{result.get('latency_ms', 0.0):.1f}ms")
+        if result.get("low_confidence"):
+            st.warning("Low confidence: a person should check this one.")
         st.markdown(confidence_bar_html(confidence), unsafe_allow_html=True)
+        st.caption("Prediction ID, for the Feedback page:")
+        st.code(result.get("prediction_id", ""), language=None)
+    else:
+        review = int((table["needs review"] == "yes").sum())
+        st.write(f"{len(rows)} messages classified, {review} to review. The least sure are first.")
+        st.dataframe(table, width="stretch", hide_index=True)
+    download_table(table, "predictions.csv", "predictions")
 
-    elif predict:
-        st.warning("Please enter some text before predicting.")
+
+def label_names() -> list[tuple[int, str]]:
+    """The intent names from the training code, when it is present."""
+    path = PROJECT_ROOT / "ml" / "training" / "labels.py"
+    if not path.exists():
+        return []
+    spec = importlib.util.spec_from_file_location("labels", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return list(enumerate(module.LABEL_NAMES))
 
 
 def page_explainability() -> None:
     """Explainability page - SHAP, per-class features, attention, drift."""
     st.header("Explainability")
-    st.caption("Model interpretability and drift analysis.")
+    st.caption("Why the model answers as it does, and whether incoming messages have changed.")
 
     # --- SHAP summary ---
     st.subheader("SHAP Summary")
     shap_path = EXPLAINABILITY_DIR / "shap_summary.png"
     if shap_path.exists():
-        st.image(str(shap_path), use_container_width=True)
+        st.image(str(shap_path), caption="Words that move the predictions most", width="stretch")
     else:
-        st.info("SHAP summary not found. Run the explainability pipeline to generate it.")
+        empty_state("word importance chart", SHAP)
 
     st.divider()
 
     # --- Per-class feature importance ---
     st.subheader("Per-Class Feature Importance")
-    features_path = EXPLAINABILITY_DIR / "top_features_per_class.json"
-    features = load_json(features_path)
+    features = load_json(EXPLAINABILITY_DIR / "top_features_per_class.json")
     if features:
-        class_names = sorted(features.keys())
-        selected = st.selectbox("Select class", class_names)
+        selected = st.selectbox("Pick an intent (type to search)", sorted(features.keys()))
         if selected and selected in features:
             feat_list = features[selected]
-            if isinstance(feat_list, list) and len(feat_list) > 0:
-                if isinstance(feat_list[0], dict):
-                    st.dataframe(pd.DataFrame(feat_list), use_container_width=True, hide_index=True)
-                else:
-                    for i, f in enumerate(feat_list, 1):
-                        st.text(f"{i}. {f}")
+            if isinstance(feat_list, list) and feat_list and isinstance(feat_list[0], dict):
+                frame = pd.DataFrame(feat_list)
             else:
-                st.write(feat_list)
+                frame = pd.DataFrame({"word": feat_list if isinstance(feat_list, list) else [feat_list]})
+            st.dataframe(frame, width="stretch", hide_index=True)
+            download_table(frame, "top_words.csv", "features")
     else:
-        st.info("top_features_per_class.json not found.")
+        empty_state("top words per intent", SHAP)
 
     st.divider()
 
@@ -385,9 +572,9 @@ def page_explainability() -> None:
             cols = st.columns(cols_per_row)
             for idx, fpath in enumerate(row_files):
                 with cols[idx]:
-                    st.image(fpath, caption=Path(fpath).stem, use_container_width=True)
+                    st.image(fpath, caption=Path(fpath).stem.replace("_", " "), width="stretch")
     else:
-        st.info("No attention heatmaps found. Run the explainability pipeline to generate them.")
+        empty_state("attention pictures", ATTENTION)
 
     st.divider()
 
@@ -395,67 +582,67 @@ def page_explainability() -> None:
     st.subheader("Evidently Drift Report")
     report_path = DASHBOARD_DIR / "reports" / "evidently_report.html"
     if report_path.exists():
+        st.download_button("Download the report", report_path.read_bytes(), "drift_report.html", "text/html")
         st.components.v1.html(report_path.read_text(encoding="utf-8"), height=800, scrolling=True)
     else:
-        st.info("No Evidently report found. Generate one and place it at dashboard/reports/evidently_report.html.")
+        st.info(
+            "No drift report yet. Build one with generate_report in monitoring/drift_detection.py, save it as "
+            "dashboard/reports/evidently_report.html, then reload the page."
+        )
 
 
 def page_feedback() -> None:
     """Feedback page - submit corrections for predictions."""
     st.header("Feedback")
-    st.caption("Submit corrections for model predictions and view feedback statistics.")
+    st.caption("Tell the model which intent was right, and see what gets corrected most.")
 
     # --- Submit Feedback ---
     st.subheader("Submit Correction")
 
-    prediction_id = st.text_input("Prediction ID", placeholder="Enter the prediction_id from an API response")
+    if "feedback_id_box" not in st.session_state:
+        st.session_state["feedback_id_box"] = st.session_state.get("last_prediction_id", "")
+    prediction_id = st.text_input(
+        "Prediction ID", placeholder="Copy it from the Inference page", key="feedback_id_box", max_chars=64
+    )
 
-    # Load label names for dropdown
-    label_names_path = PROJECT_ROOT / "ml" / "training" / "labels.py"
-    label_options = []
-    if label_names_path.exists():
-        import importlib.util
-
-        spec = importlib.util.spec_from_file_location("labels", label_names_path)
-        labels_mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(labels_mod)
-        label_options = list(enumerate(labels_mod.LABEL_NAMES))
-
+    label_options = label_names()
     if label_options:
         selected = st.selectbox(
-            "Correct Label",
+            "Correct intent (type to search)",
             options=label_options,
             format_func=lambda x: f"{x[0]}: {x[1]}",
         )
-        correct_label = selected[0]
-        correct_label_name = selected[1]
+        correct_label, correct_label_name = selected
     else:
-        correct_label = st.number_input("Correct Label (index)", min_value=0, max_value=76, value=0)
-        correct_label_name = st.text_input("Label Name (optional)")
+        correct_label = st.number_input("Correct intent number", min_value=0, max_value=76, value=0)
+        correct_label_name = st.text_input("Intent name (optional)", max_chars=100)
 
-    comment = st.text_area("Comment (optional)", height=80)
+    comment = st.text_area(f"Comment (optional, up to {MAX_COMMENT:,} characters)", height=80, max_chars=MAX_COMMENT)
 
     submit = st.button("Submit Feedback", type="primary")
 
     if submit and prediction_id.strip():
         try:
-            resp = httpx.post(
-                f"{API_URL}/feedback",
-                json={
-                    "prediction_id": prediction_id.strip(),
-                    "correct_label": correct_label,
-                    "correct_label_name": correct_label_name if correct_label_name else None,
-                    "comment": comment if comment else None,
-                },
-                timeout=30,
-            )
-            resp.raise_for_status()
-            result = resp.json()
-            st.success(f"Feedback recorded! ID: {result.get('feedback_id', 'N/A')}")
-        except httpx.HTTPError as exc:
-            st.error(f"Failed to submit feedback: {exc}")
+            with st.spinner("Saving your correction...", show_time=True):
+                resp = httpx.post(
+                    f"{API_URL}/feedback",
+                    json={
+                        "prediction_id": prediction_id.strip(),
+                        "correct_label": correct_label,
+                        "correct_label_name": correct_label_name or None,
+                        "comment": comment or None,
+                    },
+                    timeout=30,
+                )
+                resp.raise_for_status()
+            st.success(f"Correction saved. Its ID is {resp.json().get('feedback_id', 'not given')}.")
+            st.toast("Correction saved")
+        except (httpx.HTTPError, ValueError) as exc:
+            logger.error(f"Feedback failed: {exc}")
+            st.error(plain_error(exc))
+            st.caption("What you typed is still here. Press Submit Feedback to try again.")
     elif submit:
-        st.warning("Please enter a prediction ID.")
+        st.warning("Please enter the prediction ID first. The Inference page shows it under each result.")
 
     st.divider()
 
@@ -463,25 +650,25 @@ def page_feedback() -> None:
     st.subheader("Feedback Statistics")
 
     try:
-        resp = httpx.get(f"{API_URL}/feedback/stats", timeout=10)
-        resp.raise_for_status()
-        stats = resp.json()
+        with st.spinner("Reading the statistics...", show_time=True):
+            resp = httpx.get(f"{API_URL}/feedback/stats", timeout=10)
+            resp.raise_for_status()
+            stats = resp.json()
+    except (httpx.HTTPError, ValueError) as exc:
+        st.info(plain_error(exc))
+        st.button("Try again", key="stats_retry")
+        return
 
-        ui.metric_card(
-            title="Total Corrections",
-            content=str(stats.get("total_corrections", 0)),
-            key="fb_total",
-        )
+    st.metric("Total Corrections", stats.get("total_corrections", 0))
 
-        top_classes = stats.get("top_corrected_classes", [])
-        if top_classes:
-            st.subheader("Most Corrected Classes")
-            df = pd.DataFrame(top_classes)
-            st.dataframe(df, use_container_width=True, hide_index=True)
-        else:
-            st.info("No feedback data yet.")
-    except httpx.HTTPError:
-        st.info("Could not reach the API for feedback statistics. Is the backend running?")
+    top_classes = stats.get("top_corrected_classes", [])
+    if top_classes:
+        st.subheader("Most Corrected Intents")
+        frame = pd.DataFrame(top_classes)
+        st.dataframe(frame, width="stretch", hide_index=True)
+        download_table(frame, "most_corrected.csv", "corrected")
+    else:
+        st.info("No corrections yet. Classify a message on the Inference page, then correct it here.")
 
 
 # ---------------------------------------------------------------------------
@@ -496,24 +683,41 @@ PAGES = {
     "Feedback": page_feedback,
 }
 
+# Widgets whose value should still be there after a visit to another page.
+KEPT = ("message_box", "one_per_line", "per_class_filter", "feedback_id_box")
+
+
+def remember_page() -> None:
+    """Keep the open page in the address, so a reload comes back to it."""
+    st.query_params["page"] = st.session_state["page"]
+
 
 def main() -> None:
     st.set_page_config(
         page_title="AreteusML Dashboard",
         page_icon="",
         layout="wide",
-        initial_sidebar_state="expanded",
+        initial_sidebar_state="auto",
     )
 
     load_css()
+
+    for key in KEPT:
+        if key in st.session_state:
+            st.session_state[key] = st.session_state[key]
+
+    names = list(PAGES)
+    if "page" not in st.session_state:
+        wanted = st.query_params.get("page", names[0])
+        st.session_state["page"] = wanted if wanted in PAGES else names[0]
 
     with st.sidebar:
         st.title("AreteusML")
         st.caption("Banking77 intent classification pipeline")
         st.divider()
-        page = st.radio("Navigation", list(PAGES.keys()), label_visibility="collapsed")
+        page = st.radio("Navigation", names, key="page", on_change=remember_page, label_visibility="collapsed")
         st.divider()
-        st.caption(f"API: `{API_URL}` (inference only)")
+        st.caption(f"Live predictions come from `{API_URL}`. The other pages read saved reports.")
 
     PAGES[page]()
 
