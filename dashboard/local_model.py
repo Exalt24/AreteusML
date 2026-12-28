@@ -53,8 +53,14 @@ def classify(messages: list[str]) -> list[dict]:
 
 
 def explain(message: str) -> dict:
-    from backend.app.services.inference import explain as run
+    from backend.app.services.inference import _probabilities, explain
 
     model()
-    with _busy:
-        return run(message.strip())
+
+    def in_turn(data, text):
+        with _busy:  # per run: a long message is dozens of runs, and others go between them
+            found = _probabilities(data, text)
+        time.sleep(0.01)
+        return found
+
+    return explain(message.strip(), in_turn)

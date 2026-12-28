@@ -54,7 +54,9 @@ def download(url: str = URL, sha256: str = SHA256, target: Path = TARGET) -> Pat
     with tempfile.TemporaryDirectory() as tmp:
         archive = Path(tmp) / "model.zip"
         print(f"Downloading {url}")
-        urllib.request.urlretrieve(url, archive)  # noqa: S310 - the address is this repo's release
+        # A timeout, so a stalled connection ends in a plain error and not a wait with no end.
+        with urllib.request.urlopen(url, timeout=60) as reply, archive.open("wb") as out:  # noqa: S310
+            shutil.copyfileobj(reply, out)
         found = hashlib.sha256(archive.read_bytes()).hexdigest()
         if found != sha256:
             raise ValueError(f"The download does not match the published file (sha256 {found}).")

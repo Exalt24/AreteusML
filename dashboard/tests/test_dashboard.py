@@ -655,3 +655,19 @@ def test_a_reply_to_feedback_is_also_said_in_a_toast():
     next(b for b in at.button if b.label == "Submit Feedback").click().run()
 
     assert at.warning and at.toast[0].value == at.warning[0].value
+
+
+def test_a_certain_answer_never_reads_as_a_flat_hundred():
+    assert ">99.9% (high)" in app.confidence_bar_html(0.99999).replace("&gt;", ">")
+    row = {"label": 11, "label_name": "card_arrival", "confidence": 0.99999, "text": "x", "prediction_id": "a" * 32}
+    assert list(app.results_table([row])["confidence %"]) == [99.9]
+
+
+def test_a_refused_explanation_says_why(monkeypatch):
+    request = httpx.Request("POST", "http://localhost:8000/predict/explain")
+    monkeypatch.setattr(httpx, "post", lambda url, **kw: httpx.Response(429, request=request))
+    state = {}
+    monkeypatch.setattr(app.st, "session_state", state)
+
+    assert app.words_behind("twice") == ([], 0)
+    assert state["words_busy"] is True

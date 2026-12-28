@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import glob
+import html
 import importlib.util
 import json
 import os
@@ -225,10 +226,12 @@ def confidence_bar_html(confidence: float) -> str:
     """Return HTML for a styled confidence bar."""
     pct = confidence * 100
     word = confidence_word(confidence)
+    shown = percent(confidence)  # the same text as the figure above the bar
+    spoken = shown.replace("%", " percent").replace(">", "over ")
     return (
-        f'<div class="confidence-bar" role="img" aria-label="Confidence {pct:.1f} percent, {word}">'
+        f'<div class="confidence-bar" role="img" aria-label="Confidence {spoken}, {word}">'
         f'<div class="confidence-bar-fill confidence-{word}" style="width:{pct:.1f}%"></div>'
-        f'<span class="confidence-label">{pct:.1f}% ({word})</span>'
+        f'<span class="confidence-label">{html.escape(shown)} ({word})</span>'
         f"</div>"
     )
 
@@ -407,7 +410,7 @@ def results_table(rows: list[dict], corrected: dict[str, str] | None = None) -> 
         [
             {
                 "needs review": "yes" if r.get("low_confidence") else "no",
-                "confidence %": round(r.get("confidence", 0.0) * 100, 1),
+                "confidence %": min(round(r.get("confidence", 0.0) * 100, 1), 99.9),  # never a flat 100
                 "intent": r.get("label_name", str(r.get("label", ""))),
                 "message": r.get("text", ""),
                 "row": number,
@@ -529,7 +532,7 @@ def page_overview() -> None:
                         line=dict(color="#FFB74D", dash="dash"),
                     )
                 )
-            fig.update_layout(**PLOTLY_LAYOUT, title="Loss", height=350)
+            fig.update_layout(**PLOTLY_LAYOUT, title="Loss", height=350, xaxis_title="Epoch")
             st.plotly_chart(fig, width="stretch", alt="Line chart of training and evaluation loss by epoch")
 
         with c2:
@@ -548,7 +551,21 @@ def page_overview() -> None:
             else:
                 notebook_state("accuracy per epoch")
         with st.expander("Numbers behind the curves"):
-            st.dataframe(history, width="stretch", hide_index=True)
+            epochs = history
+            if "eval_accuracy" in history.columns:  # one row an epoch, without the logging steps
+                wanted = ["epoch", "eval_loss", "eval_accuracy", "eval_f1_macro"]
+                epochs = history.dropna(subset=["eval_accuracy"])
+                epochs = epochs[[c for c in wanted if c in epochs.columns]]
+            st.dataframe(
+                epochs,
+                width="stretch",
+                hide_index=True,
+                column_config={
+                    "eval_loss": "validation loss",
+                    "eval_accuracy": "validation accuracy",
+                    "eval_f1_macro": "validation macro F1",
+                },
+            )
     else:
         notebook_state("training curves")
 
@@ -595,7 +612,7 @@ def page_overview() -> None:
                 height=400,
                 # A phone shows the first two columns: the name, wide enough to tell intents apart, and its score.
                 column_order=(per_class.columns[0], "f1-score", "precision", "recall", "support"),
-                column_config={per_class.columns[0]: st.column_config.TextColumn(width=270)},
+                column_config={per_class.columns[0]: st.column_config.TextColumn("intent", width=270)},
             )
             download_table(per_class, "per_class_metrics.csv", "per_class")
     else:
@@ -793,8 +810,8 @@ def page_inference() -> None:
 
     with actions:
         if uploaded is not None:
-            st.info(f"Predict will classify {uploaded.name}, not the box. Remove the file to use the box.")
-        predict = st.button("Predict", type="primary")
+            st.info(f"Predict will classify {code_name(uploaded.name)}, not the box. Remove the file to use the box.")
+        predict = st.button("Predict", type="primary", shortcut="Ctrl+Enter")
 
     answered = False
     if predict:
@@ -806,7 +823,7 @@ def page_inference() -> None:
                 messages = split_messages(text, one_per_line)
             problem = check_messages(messages)
             if uploaded is not None and not messages:
-                problem = f"{uploaded.name} holds no messages. Add some, or remove the file."
+                problem = f"{code_name(uploaded.name)} holds no messages. Add some, or remove the file."
         except ValueError as exc:
             messages, problem = [], str(exc)
 
@@ -821,6 +838,9 @@ def page_inference() -> None:
                 with st.spinner(f"Classifying {len(messages)} {noun}...", show_time=True):
                     rows = classify(messages)  # a failed call leaves the last answer whole
                     st.session_state["words"] = []  # a click during the explanation must not keep old words
+                    st.session_state["words_busy"] = False
+                    if IN_PROCESS:  # the only IDs a correction can be attached to
+                        st.session_state.setdefault("issued", set()).update(r["prediction_id"] for r in rows)
                     st.session_state["results"] = rows
                     # Everything about this run is kept before the slow word explanation, so a click
                     # during it cannot leave the last run's file columns beside the new answer.
@@ -848,6 +868,11 @@ def page_inference() -> None:
         st.html(SHOW_ANSWER.format(run=st.session_state["run_number"]), unsafe_allow_javascript=True)
 
 
+def code_name(name: str) -> str:
+    """A file name shown as typed, so underscores in it are not read as formatting."""
+    return f"`{name.replace('`', chr(39))}`"
+
+
 def words_behind(message: str) -> tuple[list[dict], int]:
     """The words the answer leans on, most first, and how many were not tried.
 
@@ -869,6 +894,8 @@ def words_behind(message: str) -> tuple[list[dict], int]:
         words = reply.get("words") or []
         return sorted(words, key=lambda w: w["weight"], reverse=True), int(reply.get("words_left_out") or 0)
     except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+        if getattr(getattr(exc, "response", None), "status_code", None) == 429:
+            st.session_state["words_busy"] = True  # said under the answer, so the gap has a reason
         logger.warning(f"No word explanation: {exc}")
         return [], 0
 
@@ -894,6 +921,8 @@ def show_runners_up(alternatives: list[dict] | None) -> None:
 def show_words(words: list[dict] | None, left_out: int = 0) -> None:
     """Drop one word at a time: the points of confidence lost show how much the answer needed it."""
     if not words:
+        if st.session_state.get("words_busy"):
+            st.caption("Too many word explanations this minute. Press Predict again shortly to see them.")
         return
     if left_out:
         st.caption(f"Only the first {len(words)} words were tried, so a later word cannot be listed here.")
@@ -989,7 +1018,9 @@ def show_results(rows: list[dict] | None) -> None:
         if chosen:
             row = table.iloc[chosen[0]]
             st.text(row["message"])
-            st.caption(f"The model said {readable(row['intent'])}, {percent(row['confidence %'] / 100)} sure.")
+            st.caption(
+                f"The model said {readable(row['intent'])}, {percent(rows[int(row['row']) - 1].get('confidence', 0.0))} sure."
+            )
             st.button("Correct this one", on_click=go_correct, args=(table.iloc[chosen[0]]["prediction ID"],))
     download_table(complete, "predictions.csv", "predictions")
 
@@ -1051,7 +1082,7 @@ def page_explainability() -> None:
         features = {names.get(key, key): value for key, value in features.items()}
         selected = st.selectbox(
             "Pick an intent (type to search)",
-            sorted(features.keys()),
+            sorted(features.keys(), key=lambda name: readable(name).lower()),
             format_func=readable,
         )
         if selected and selected in features:
@@ -1060,7 +1091,7 @@ def page_explainability() -> None:
                 frame = pd.DataFrame(feat_list)
             else:
                 frame = pd.DataFrame({"word": feat_list if isinstance(feat_list, list) else [feat_list]})
-            st.dataframe(frame, width="stretch", hide_index=True)
+            st.dataframe(frame, width="stretch", hide_index=True, column_config={"feature": "word"})
             download_table(frame, "top_words.csv", "features")
     else:
         empty_state("top words per intent", SHAP)
@@ -1139,7 +1170,7 @@ def page_feedback() -> None:
     if label_options:
         selected = st.selectbox(
             "Correct intent (type to search)",
-            options=label_options,
+            options=sorted(label_options, key=lambda x: readable(x[1]).lower()),
             index=None,
             placeholder="Choose the right intent",
             format_func=lambda x: f"{readable(x[1])} ({x[0]})",
@@ -1165,8 +1196,22 @@ def page_feedback() -> None:
         say(st.warning, "Choose the correct intent first.")
     elif submit and prediction_id.strip() and match and correct_label_name == match.get("label_name"):
         say(st.warning, "That is what the model already said, so there is nothing to correct.")
-    elif submit and prediction_id.strip() and correction in st.session_state.get("saved", set()):
+    elif (
+        submit
+        and prediction_id.strip()
+        and correction in st.session_state.get("saved", set())
+        # Going back to an earlier choice is a change, so only the standing one is refused.
+        and st.session_state.get("corrected_to", {}).get(prediction_id.strip())
+        == (correct_label_name or str(correct_label))
+    ):
         say(st.info, "That correction is already saved.")
+    elif (
+        submit
+        and prediction_id.strip()
+        and IN_PROCESS
+        and prediction_id.strip() not in st.session_state.get("issued", set())
+    ):
+        say(st.warning, "No answer from this visit has that ID. Copy it from the Inference page.")
     elif submit and prediction_id.strip() and IN_PROCESS:
         st.session_state.setdefault("saved", set()).add(correction)
         st.session_state.setdefault("corrected_to", {})[prediction_id.strip()] = correct_label_name or str(
@@ -1236,7 +1281,12 @@ def page_feedback() -> None:
         shown = frame.copy()
         for column in shown.select_dtypes(include=["object", "string"]).columns:
             shown[column] = shown[column].map(lambda v: readable(v) if isinstance(v, str) else v)
-        st.dataframe(shown, width="stretch", hide_index=True)
+        st.dataframe(
+            shown,
+            width="stretch",
+            hide_index=True,
+            column_config={"label": "intent number", "label_name": "intent", "count": "times chosen"},
+        )
         download_table(frame, "most_corrected.csv", "corrected")
     else:
         st.info("No corrections yet. Classify a message on the Inference page, then correct it here.")
@@ -1293,19 +1343,10 @@ if (main && (document.activeElement === document.body || main.contains(document.
 const close = document.querySelector('[data-testid="stSidebarCollapseButton"] button');
 const menu = document.querySelector('[data-testid="stSidebar"]');
 const byKeys = menu && menu.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
-if (close && window.innerWidth < 768) {{  // below this the menu lies over the page
-  if (!byKeys) {{
-    close.click();
-    if (main) main.focus({{preventScroll: true}});  // the menu that held focus is now off screen
-  }} else if (!menu.dataset.closesOnLeave) {{
-    // Arrow keys pick a page as they move, so the menu stays until focus leaves it.
-    menu.dataset.closesOnLeave = '1';
-    menu.addEventListener('focusout', (event) => {{
-      if (window.innerWidth >= 768 || !event.relatedTarget || menu.contains(event.relatedTarget)) return;
-      const button = menu.querySelector('[data-testid="stSidebarCollapseButton"] button');
-      if (button) button.click();
-    }});
-  }}
+// Below this the menu lies over the page. Arrow keys pick a page as they move, so a keyboard keeps it open.
+if (close && window.innerWidth < 768 && !byKeys) {{
+  close.click();
+  if (main) main.focus({{preventScroll: true}});  // the menu that held focus is now off screen
 }}
 if ({to_results}) {{
   const started = Date.now();
@@ -1325,10 +1366,17 @@ if ({to_results}) {{
 </script>"""
 
 
-# Added once per visit. A keyboard press on the menu button (detail 0) lands on the current page name.
+# Added once per visit. A keyboard press on the menu button (detail 0) lands on the current page name,
+# and focus leaving a phone's menu closes it, however it was opened.
 MENU_FOCUS = """<script>
 if (!window.areteusMenuFocus) {
   window.areteusMenuFocus = true;
+  document.addEventListener('focusout', (event) => {
+    const menu = event.target.closest?.('[data-testid="stSidebar"]');
+    const next = event.relatedTarget;
+    if (!menu || window.innerWidth >= 768 || !next || menu.contains(next)) return;
+    menu.querySelector('[data-testid="stSidebarCollapseButton"] button')?.click();
+  });
   document.addEventListener('click', (event) => {
     if (event.detail !== 0 || window.innerWidth >= 768) return;
     if (!event.target.closest('[data-testid="stExpandSidebarButton"]')) return;

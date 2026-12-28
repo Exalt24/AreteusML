@@ -115,19 +115,23 @@ def _without(text: str, word: re.Match) -> str:
     return (before + after).strip()
 
 
-def explain(text: str) -> dict:
-    """Which words the answer leans on: drop one word at a time and see how far the confidence falls."""
+def explain(text: str, probabilities=None) -> dict:
+    """Which words the answer leans on: drop one word at a time and see how far the confidence falls.
+
+    `probabilities` stands in for the model run, for a caller that takes turns between runs.
+    """
     model_data = get_model()
+    run = probabilities or _probabilities
     # Decided once for the whole message: taking a word out must not switch the lowering on or off.
     read = as_written(text)
-    probs = _probabilities(model_data, read)
+    probs = run(model_data, read)
     label = int(np.argmax(probs))
     words = list(re.finditer(r"\S+", read))
     # The words are listed as they were typed.
     typed = text if len(text) == len(read) else read
     weights = []
     for word in words[:MAX_EXPLAINED_WORDS]:
-        without = _probabilities(model_data, _without(read, word))[label]
+        without = run(model_data, _without(read, word))[label]
         weights.append({"word": typed[word.start() : word.end()], "weight": round(float(probs[label] - without), 4)})
     return {
         "label_name": _get_label_name(label, model_data.get("label_map", {})),

@@ -61,6 +61,7 @@ def test_a_model_that_cannot_be_loaded_is_said_plainly(hosted, monkeypatch):
 def test_a_correction_is_kept_for_the_visit_only(hosted):
     at = AppTest.from_file(APP, default_timeout=30)
     at.query_params["page"] = "Feedback"
+    at.session_state["issued"] = {"a" * 32}
     at.run()
     at.text_input[0].input("a" * 32)
     at.selectbox[0].set_value((11, "card_arrival"))
@@ -93,3 +94,57 @@ def test_one_long_list_does_not_hold_the_model_between_messages(monkeypatch):
     assert len(local_model.classify(["a", "b", "c"])) == 3
     assert held == [True, True, True]
     assert free == [True, True, True]
+
+
+def test_an_id_this_visit_never_got_is_refused(hosted):
+    at = AppTest.from_file(APP, default_timeout=30)
+    at.query_params["page"] = "Feedback"
+    at.run()
+    at.text_input[0].input("0123456789abcdef" * 2)
+    at.selectbox[0].set_value((11, "card_arrival"))
+    press(at, "Submit Feedback")
+
+    assert not at.success
+    assert "No answer from this visit has that ID" in at.warning[0].value
+
+
+def test_explaining_a_long_message_frees_the_model_between_runs(monkeypatch):
+    import sys
+
+    sys.path.insert(0, str(Path(APP).parent))
+    import local_model
+    import numpy as np
+
+    from backend.app.services import inference
+
+    held = []
+
+    def stand_in(data, text):
+        held.append(local_model._busy.locked())
+        return np.array([0.1, 0.9])
+
+    monkeypatch.setattr(local_model, "model", dict)
+    monkeypatch.setattr(inference, "get_model", dict)
+    monkeypatch.setattr(inference, "_probabilities", stand_in)
+    free = []
+    monkeypatch.setattr(local_model.time, "sleep", lambda seconds: free.append(not local_model._busy.locked()))
+
+    assert len(local_model.explain("one two three")["words"]) == 3
+    assert held == [True] * 4
+    assert free == [True] * 4
+
+
+def test_a_correction_can_go_back_to_an_earlier_choice(hosted):
+    at = AppTest.from_file(APP, default_timeout=30)
+    at.query_params["page"] = "Feedback"
+    at.session_state["issued"] = {"a" * 32}
+    at.run()
+    at.text_input[0].input("a" * 32)
+    for choice in ((11, "card_arrival"), (32, "exchange_rate"), (11, "card_arrival")):
+        at.selectbox[0].set_value(choice)
+        press(at, "Submit Feedback")
+        assert at.success, choice
+        assert at.session_state["corrected_to"]["a" * 32] == choice[1]
+
+    press(at, "Submit Feedback")
+    assert "already saved" in at.info[0].value
