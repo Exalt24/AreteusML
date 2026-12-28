@@ -180,6 +180,8 @@ def test_many_lines_go_as_one_batch_with_review_first(monkeypatch):
     assert seen["url"].endswith("/predict/batch") and seen["texts"] == ["first", "second"]
     assert "1 to review" in words(at.markdown)
     assert list(at.dataframe[0].value["message"]) == ["second", "first"]
+    # A phone is only wide enough for two columns, so these two lead.
+    assert list(at.dataframe[0].proto.column_order)[:2] == ["intent", "message"]
 
 
 def test_a_failed_prediction_keeps_the_text_and_says_why(monkeypatch):

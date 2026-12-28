@@ -801,9 +801,13 @@ def show_results(rows: list[dict] | None) -> None:
             on_select="rerun",
             selection_mode="single-row",
             key=f"batch_table_{st.session_state.get('run_number', 0)}",
-            # The intent comes early so a phone shows it without scrolling sideways.
-            column_order=("needs review", "intent", "confidence %", "message", "corrected to", "row", "prediction ID"),
-            column_config={"message": st.column_config.TextColumn(width="medium")},
+            # A phone shows the first two columns, so they are what was said and what the model made of it.
+            # The rows that need review are already sorted to the top.
+            column_order=("intent", "message", "needs review", "confidence %", "corrected to", "row", "prediction ID"),
+            column_config={
+                "intent": st.column_config.TextColumn(width=195),
+                "message": st.column_config.TextColumn(width="medium"),
+            },
         )
         chosen = picked.selection.rows
         if chosen:
