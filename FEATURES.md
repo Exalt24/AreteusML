@@ -26,3 +26,4 @@ FEATURE consistency | USED | dashboard/css/custom.css, dashboard/.streamlit/conf
 FEATURE input_safety | USED | backend/app/api/routes/predict.py, backend/app/api/routes/feedback.py | the API caps text, batch and comment sizes with pydantic | tested: dashboard/tests/test_dashboard.py
 
 GAP_ROUND 1 | agents=3 | angles=first-time-use,keyboard-and-phone,failures-and-abuse | found=30 | fixed=30 | report=evidence/gap-round-1.md
+GAP_ROUND 2 | agents=3 | angles=first-time-use,keyboard-and-phone,failures-and-abuse | found=19 | fixed=19 | report=evidence/gap-round-2.md
