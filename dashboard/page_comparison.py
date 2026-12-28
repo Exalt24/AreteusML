@@ -6,7 +6,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 from options import PLOTLY_LAYOUT, TRAIN, TRAIN_BASELINE, baseline_dir, in_process, modernbert_dir
-from shared import comparison_rows, download_table, empty_state, latency_text, served_score
+from shared import comparison_rows, download_table, empty_state, latency_text, served_score, show_image
 
 
 def page_model_comparison() -> None:
@@ -85,8 +85,8 @@ def page_model_comparison() -> None:
         with tabs[i]:
             matrix = baseline_dir() / f"{name.replace(' ', '_')}_confusion_matrix.png"
             if matrix.exists():
-                st.image(
-                    str(matrix),
+                show_image(
+                    matrix,
                     caption=f"Confusion matrix for {name}",
                     width="stretch",
                     alt=f"Confusion matrix for {name}",
@@ -97,8 +97,8 @@ def page_model_comparison() -> None:
     with tabs[-1]:
         cm_path = modernbert_dir() / "test_confusion_matrix.png"
         if cm_path.exists():
-            st.image(
-                str(cm_path),
+            show_image(
+                cm_path,
                 caption="Confusion matrix for ModernBERT",
                 width="stretch",
                 alt="Confusion matrix for ModernBERT",

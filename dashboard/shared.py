@@ -5,7 +5,7 @@ from __future__ import annotations
 import html
 import importlib.util
 import json
-from typing import TYPE_CHECKING
+from pathlib import Path
 
 import httpx
 import pandas as pd
@@ -13,9 +13,6 @@ import streamlit as st
 from intake import spreadsheet_safe
 from loguru import logger
 from options import METRIC_KEYS, PROJECT_ROOT, PUBLISHED, TRAIN, artifacts_dir, baseline_dir, in_process, modernbert_dir
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 
 def load_json(path: Path) -> dict | list | None:
@@ -48,23 +45,43 @@ def load_metrics() -> dict | None:
     data = load_json(path)
     if data is None:
         return None
-    scored = isinstance(data, dict) and "accuracy" in data and "f1_macro" in data
-    if isinstance(data, dict) and scored and all(isinstance(data.get(key, 0), int | float) for key in METRIC_KEYS):
+    if isinstance(data, dict) and holds_scores(data):
         return data
     st.error(f"{path.name} does not hold the expected scores. Run the step that made it again.")
     return None
 
 
+def holds_scores(entry: object) -> bool:
+    """Accuracy and macro F1, and every score that is there is a number."""
+    if not isinstance(entry, dict) or not {"accuracy", "f1_macro"} <= entry.keys():
+        return False
+    return all(isinstance(entry.get(key, 0), int | float) for key in METRIC_KEYS)
+
+
+def number(value: object) -> float | None:
+    return value if isinstance(value, int | float) else None
+
+
+def show_image(path: Path | str, **kwargs) -> None:
+    """A saved picture, or a plain message when the file is not one."""
+    try:
+        st.image(str(path), **kwargs)
+    except OSError as exc:  # Pillow raises a kind of OSError for a file it cannot read as a picture
+        logger.error(f"Unreadable picture {path}: {exc}")
+        st.error(f"{Path(path).name} is damaged and could not be shown. Delete it and run the step that made it again.")
+
+
 def robustness() -> dict:
     """What ml.training.robustness measured on the served model. Empty when the file does not say."""
     data = load_json(PUBLISHED / "robustness.json")
-    if not isinstance(data, dict) or not isinstance(data.get("accuracy"), dict):
+    if not isinstance(data, dict):
         return {}
-    wanted = {"as_written", "one_typo", "two_typos", "all_capitals_as_served"}
-    line = data.get("review_line")
-    figures = {"threshold", "share_marked", "accuracy_unmarked", "errors_marked"}
-    complete = wanted <= data["accuracy"].keys() and isinstance(line, dict) and figures <= line.keys()
-    return data if complete else {}
+    accuracy, line = data.get("accuracy"), data.get("review_line")
+    if not isinstance(accuracy, dict) or not isinstance(line, dict):
+        return {}
+    measured = [accuracy.get(key) for key in ("as_written", "one_typo", "two_typos", "all_capitals_as_served")]
+    measured += [line.get(key) for key in ("threshold", "share_marked", "accuracy_unmarked", "errors_marked")]
+    return data if all(number(value) is not None for value in measured) else {}
 
 
 def show_limits() -> None:
@@ -92,7 +109,9 @@ def show_limits() -> None:
 
 def show_confused_pairs() -> None:
     """The mix ups behind the confusion matrix, which is too small to read cell by cell."""
-    pairs = robustness().get("confused_pairs")
+    saved = robustness().get("confused_pairs")
+    shown = {"true", "predicted", "count", "example"}
+    pairs = [p for p in saved if isinstance(p, dict) and shown <= p.keys()] if isinstance(saved, list) else []
     if not pairs:
         return
     st.caption("The most common mix ups of the served model, each with one real test message.")
@@ -208,15 +227,18 @@ def comparison_rows(baseline_names: list[str]) -> list[dict]:
     """One row per model that has saved scores. Nothing is typed in: no file, no row."""
     saved = load_json(baseline_dir() / "baseline_metrics.json")
     saved = saved if isinstance(saved, dict) else {}
+    named = [name for name in baseline_names if name in saved]
+    if not all(holds_scores(saved[name]) for name in named):
+        st.error("baseline_metrics.json does not hold the expected scores. Run the step that made it again.")
     rows = [
         {
             "model": name,
             "accuracy": saved[name]["accuracy"],
             "f1_macro": saved[name]["f1_macro"],
-            "latency_ms": saved[name].get("latency_ms"),
+            "latency_ms": number(saved[name].get("latency_ms")),
         }
-        for name in baseline_names
-        if isinstance(saved.get(name), dict) and {"accuracy", "f1_macro"} <= saved[name].keys()
+        for name in named
+        if holds_scores(saved[name])
     ]
     modernbert = load_metrics()
     if modernbert:
@@ -225,7 +247,7 @@ def comparison_rows(baseline_names: list[str]) -> list[dict]:
                 "model": "ModernBERT",
                 "accuracy": modernbert["accuracy"],
                 "f1_macro": modernbert["f1_macro"],
-                "latency_ms": load_benchmarks().get("onnx_int8_ms"),
+                "latency_ms": number(load_benchmarks().get("onnx_int8_ms")),
             }
         )
     return rows
@@ -237,7 +259,7 @@ def latency_text(latency_ms: float | None) -> str:
 
 def served_score() -> str:
     served = load_benchmarks().get("onnx_int8_test")
-    if not isinstance(served, dict) or "accuracy" not in served:
+    if not isinstance(served, dict) or number(served.get("accuracy")) is None:
         return ""
     return f", which scores {served['accuracy'] * 100:.1f}% on the same messages"
 
@@ -269,7 +291,10 @@ def label_names() -> list[tuple[int, str]]:
 def remember_page() -> None:
     """Keep the open page in the address, so a reload comes back to it."""
     # The one process demo runs inside a host page that adds its own history entry for every address change,
-    # so Back would need several presses for each page opened. It leaves the address alone.
+    # so Back would need several presses for each page opened. It only takes out a page that a shared link
+    # put there, once another is opened: left in, a reload would jump back to it.
     if not in_process():
         st.query_params["page"] = st.session_state["page"]
+    elif st.query_params.get("page", st.session_state["page"]) != st.session_state["page"]:
+        del st.query_params["page"]
     st.session_state["page_turns"] = st.session_state.get("page_turns", 0) + 1

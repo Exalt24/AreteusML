@@ -402,6 +402,103 @@ def test_reports_of_the_wrong_shape_are_named_and_never_crash(no_reports, monkey
         assert "does not hold the expected scores" in words(run("Overview").error)
 
 
+@pytest.mark.parametrize(
+    "file, text",
+    [
+        ("baseline/baseline_metrics.json", '{"TF-IDF + SVM": {"accuracy": null, "f1_macro": 0.7}}'),
+        ("baseline/baseline_metrics.json", '{"TF-IDF + SVM": {"accuracy": 0.9, "f1_macro": "high"}}'),
+        ("benchmark_results.json", '{"onnx_int8_test": {"accuracy": null}, "onnx_int8_ms": "fast"}'),
+    ],
+)
+def test_a_score_that_is_not_a_number_never_crashes_the_comparison(no_reports, file, text):
+    good = {"accuracy": 0.9, "f1_macro": 0.9}
+    for name in ("modernbert", "baseline"):
+        (no_reports / name).mkdir()
+    (no_reports / "modernbert" / "test_metrics.json").write_text(json.dumps(good), encoding="utf-8")
+    (no_reports / file).write_text(text, encoding="utf-8")
+    at = run("Model Comparison")
+    assert ("ModernBERT accuracy", "90.0%") in [(m.label, m.value) for m in at.metric]
+    if file.startswith("baseline"):
+        assert "does not hold the expected scores" in words(at.error)
+
+
+@pytest.mark.parametrize(
+    "page, picture",
+    [
+        ("Overview", "modernbert/test_confusion_matrix.png"),
+        ("Model Comparison", "modernbert/test_confusion_matrix.png"),
+        ("Explainability", "explainability/shap_summary.png"),
+    ],
+)
+def test_a_picture_that_is_not_one_is_named_and_never_crashes(no_reports, monkeypatch, page, picture):
+    monkeypatch.setattr(options, "explainability_dir", lambda: no_reports / "explainability")
+    path = no_reports / picture
+    path.parent.mkdir()
+    path.write_bytes(b"not a picture")
+    if path.parent.name == "modernbert":
+        (path.parent / "test_metrics.json").write_text('{"accuracy": 0.9, "f1_macro": 0.9}', encoding="utf-8")
+    assert f"{path.name} is damaged" in words(run(page).error)
+
+
+RESULTS = Path(__file__).resolve().parents[2] / "results"
+PAGES_OF = {"explainability": ["Explainability"]}  # every other report is read by these two
+REPORT_PAGES = ["Overview", "Model Comparison"]
+
+
+def every_value(data: object, value: object) -> object:
+    """The same report with each figure and word swapped for one value."""
+    if isinstance(data, dict):
+        return {key: every_value(item, value) for key, item in data.items()}
+    if isinstance(data, list):
+        return [every_value(item, value) for item in data]
+    return value
+
+
+def every_list(data: object, items: list) -> object:
+    """The same report with what each list holds swapped out."""
+    if isinstance(data, dict):
+        return {key: every_list(item, items) for key, item in data.items()}
+    return items if isinstance(data, list) else data
+
+
+def damaged(path: Path) -> dict[str, bytes]:
+    """The ways a saved report of this kind goes wrong."""
+    if path.suffix == ".png":
+        return {"not a picture": b"not a picture", "empty": b""}
+    if path.suffix == ".csv":
+        return {"binary": b"\xff\xfe\x00", "empty": b"", "other columns": b"a,b\n1,x\n"}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {
+        "cut short": b"{",
+        "another shape": b"[1]",
+        "nulls": json.dumps(every_value(data, None)).encode(),
+        "words": json.dumps(every_value(data, "x")).encode(),
+        "other items": json.dumps(every_list(data, [1])).encode(),
+    }
+
+
+# built from the published reports, so a new report file is covered without being listed here
+DAMAGE = [
+    pytest.param(path.relative_to(RESULTS).as_posix(), form, id=f"{path.relative_to(RESULTS).as_posix()} {form}")
+    for path in sorted(RESULTS.rglob("*"))
+    if path.suffix in {".json", ".csv", ".png"}
+    if not path.name.startswith("attention_sample_")
+    or path.name in {"attention_sample_0.png", "attention_samples.json"}
+    for form in damaged(path)
+]
+
+
+@pytest.mark.parametrize("name, form", DAMAGE)
+def test_no_damaged_report_crashes_a_page(tmp_path, monkeypatch, name, form):
+    shutil.copytree(RESULTS, tmp_path, dirs_exist_ok=True)
+    (tmp_path / name).write_bytes(damaged(RESULTS / name)[form])
+    monkeypatch.setenv("ARTIFACTS_DIR", str(tmp_path))
+    monkeypatch.setattr(options, "explainability_dir", lambda: tmp_path / "explainability")
+    monkeypatch.setattr(shared, "PUBLISHED", tmp_path)
+    for page in PAGES_OF.get(name.split("/")[0], REPORT_PAGES):
+        run(page)
+
+
 def test_only_models_with_saved_scores_get_a_card(no_reports):
     folder = no_reports / "baseline"
     folder.mkdir()
@@ -890,9 +987,20 @@ def test_after_back_only_a_write_of_the_same_page_replaces_the_entry(writes, exp
     assert json.loads(ran.stdout) == expected
 
 
-@pytest.mark.parametrize("in_process, address", [(False, {"page": "Overview"}), (True, {})])
-def test_only_the_two_process_dashboard_writes_the_page_into_the_address(monkeypatch, in_process, address):
-    page = SimpleNamespace(query_params={}, session_state={"page": "Overview"})
+@pytest.mark.parametrize(
+    "in_process, arrived_with, address",
+    [
+        (False, {}, {"page": "Overview"}),
+        (False, {"page": "Inference"}, {"page": "Overview"}),
+        (True, {}, {}),
+        (True, {"page": "Inference"}, {}),  # a shared link's page goes once another is opened
+        (True, {"page": "Overview"}, {"page": "Overview"}),
+    ],
+)
+def test_only_the_two_process_dashboard_writes_the_page_into_the_address(
+    monkeypatch, in_process, arrived_with, address
+):
+    page = SimpleNamespace(query_params=dict(arrived_with), session_state={"page": "Overview"})
     monkeypatch.setattr(shared, "st", page)
     monkeypatch.setenv("IN_PROCESS_MODEL", "1" if in_process else "0")
     shared.remember_page()

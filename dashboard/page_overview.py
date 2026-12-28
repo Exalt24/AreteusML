@@ -16,6 +16,7 @@ from shared import (
     notebook_state,
     readable,
     show_confused_pairs,
+    show_image,
     show_limits,
 )
 
@@ -130,8 +131,8 @@ def page_overview() -> None:
     st.subheader("Confusion Matrix", anchor=False)
     cm_path = modernbert_dir() / "test_confusion_matrix.png"
     if cm_path.exists():
-        st.image(
-            str(cm_path),
+        show_image(
+            cm_path,
             caption="Confusion matrix: true intent down, predicted intent across",
             width="stretch",
             alt="Confusion matrix of the 77 intents; the per intent scores below give the same results as numbers",

@@ -1,6 +1,7 @@
 """How much of the headline is luck, does class weighting help, and what does a cheap model reach?
 
-Run from the repository root, after `uv run python -m ml.data.load_data`:
+Run from the repository root, after `uv run python -m ml.data.load_data` and `uv run python scripts/download_model.py`
+(the released model that `cheap` is compared with):
 
     uv run python scripts/rigor_ablations.py cheap       # CPU: TF-IDF and frozen sentence embeddings plus a linear head,
                                                          # then the released model and paired tests against them

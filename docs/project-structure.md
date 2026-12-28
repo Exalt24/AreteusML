@@ -26,6 +26,8 @@ areteusml/
 ├── notebooks/           # Kaggle training script
 ├── scripts/             # Model download, drift reports, prediction generation, run_all
 ├── llm/                 # QLoRA, DPO, distillation and serving runs
+├── hosted/              # Entry point for the hosted demo
+├── evidence/            # Write-ups behind a README claim
 ├── runpod/              # GPU benchmarks on rented pods
 ├── docs/                # API, training and run notes, model card
 ├── Makefile             # install, dev, lint, test, train, serve, docker targets

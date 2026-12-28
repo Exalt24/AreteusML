@@ -9,7 +9,7 @@ import options
 import pandas as pd
 import streamlit as st
 from options import ATTENTION, DASHBOARD_DIR, PROJECT_ROOT, SHAP
-from shared import download_table, empty_state, label_names, load_json, readable
+from shared import download_table, empty_state, label_names, load_json, readable, show_image
 
 
 def shap_alt() -> str:
@@ -41,7 +41,7 @@ def page_explainability() -> None:
     st.caption("Computed on the TF-IDF baseline, not on ModernBERT: it shows which words separate the intents.")
     shap_path = options.explainability_dir() / "shap_summary.png"
     if shap_path.exists():
-        st.image(str(shap_path), caption="Words that move the predictions most", width="stretch", alt=shap_alt())
+        show_image(shap_path, caption="Words that move the predictions most", width="stretch", alt=shap_alt())
     else:
         empty_state("word importance chart", SHAP)
 
@@ -93,9 +93,9 @@ def page_explainability() -> None:
                 alt = f"Attention heatmap for the message {said}"
                 if sample.get("most"):
                     alt += f". Most attention on: {', '.join(sample['most'])}"
-                st.image(fpath, width="stretch", caption=said, alt=alt)
+                show_image(fpath, width="stretch", caption=said, alt=alt)
             else:
-                st.image(fpath, width="stretch", alt=f"Attention heatmap for test message {number}")
+                show_image(fpath, width="stretch", alt=f"Attention heatmap for test message {number}")
     else:
         empty_state("attention pictures", ATTENTION)
 
