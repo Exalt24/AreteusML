@@ -64,7 +64,7 @@ training = [
     "shap==0.51.0",
     # Below 3 until evidently supports it: its import fails on pandas 3.
     "pandas==2.3.3",
-    "pandera==0.36.0",
+    "pandera==0.37.1",
     "pathspec<2",
     "mlflow>=3.11.1,<4",
     "onnx>=1.22.0,<2",
@@ -77,7 +77,7 @@ training = [
     "dagster-webserver>=1.13.1,<2",
     "alembic==1.20.1",
     "rich==15.0.0",
-    "typer==0.29.4",
+    "typer==0.29.5",
     "onnxscript>=0.6.2",
 ]
 
