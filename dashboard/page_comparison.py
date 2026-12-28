@@ -1,0 +1,107 @@
+"""The Model Comparison page."""
+
+from __future__ import annotations
+
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+from options import PLOTLY_LAYOUT, TRAIN, TRAIN_BASELINE, baseline_dir, in_process, modernbert_dir
+from shared import comparison_rows, download_table, empty_state, latency_text, served_score
+
+
+def page_model_comparison() -> None:
+    """Model comparison page - baselines vs ModernBERT from artifacts."""
+    st.header("Model Comparison", anchor=False)
+    st.caption(
+        "Baseline models beside the fine-tuned ModernBERT. Saved report files are used when present, "
+        "otherwise the figures recorded from the published run."
+    )
+
+    baselines = ["TF-IDF + SVM", "TF-IDF + LogReg", "TF-IDF + RandomForest"]
+    all_models = comparison_rows(baselines)
+
+    # --- Metric cards ---
+    if not all_models:
+        empty_state("scores to compare", f"{TRAIN}\nuv run python -m ml.training.train_baseline")
+        return
+    cols = st.columns(len(all_models))
+    for idx, m in enumerate(all_models):
+        with cols[idx]:
+            st.metric(f"{m['model']} accuracy", f"{m['accuracy'] * 100:.1f}%")
+            st.caption(f"F1: {m['f1_macro']:.3f}{latency_text(m['latency_ms'])}")
+    st.caption(
+        "ModernBERT accuracy and F1 are the PyTorch model's. Its time is for the INT8 ONNX export "
+        f"{'this demo runs' if in_process() else 'the API serves'}{served_score()}. Times are for one message on a Ryzen 7 9800X3D, so another machine will show others."
+    )
+
+    st.divider()
+
+    # --- Bar charts ---
+    st.subheader("Visual Comparison", anchor=False)
+    df = pd.DataFrame(all_models)
+    colors = ["#4FC3F7", "#81C784", "#FFB74D", "#CE93D8"]
+
+    c1, c2 = st.columns(2)
+    with c1:
+        fig = px.bar(
+            df,
+            x="model",
+            y="accuracy",
+            title="Accuracy",
+            color="model",
+            color_discrete_sequence=colors,
+            labels={"model": "", "accuracy": "Accuracy"},
+        )
+        fig.update_layout(**PLOTLY_LAYOUT, showlegend=False, yaxis_tickformat=".0%")
+        st.plotly_chart(
+            fig, width="stretch", alt="Bar chart of Accuracy for each model; the figures are in the cards above"
+        )
+
+    with c2:
+        fig = px.bar(
+            df,
+            x="model",
+            y="f1_macro",
+            title="F1 Macro",
+            color="model",
+            color_discrete_sequence=colors,
+            labels={"model": "", "f1_macro": "F1 macro"},
+        )
+        fig.update_layout(**PLOTLY_LAYOUT, showlegend=False, yaxis_tickformat=".3f")
+        st.plotly_chart(
+            fig, width="stretch", alt="Bar chart of F1 Macro for each model; the figures are in the cards above"
+        )
+
+    download_table(df, "model_comparison.csv", "comparison")
+
+    st.divider()
+
+    # --- Confusion matrices in tabs ---
+    st.subheader("Confusion Matrices", anchor=False)
+    tab_names = [*baselines, "ModernBERT"]
+    tabs = st.tabs(tab_names)
+
+    for i, name in enumerate(baselines):
+        with tabs[i]:
+            matrix = baseline_dir() / f"{name.replace(' ', '_')}_confusion_matrix.png"
+            if matrix.exists():
+                st.image(
+                    str(matrix),
+                    caption=f"Confusion matrix for {name}",
+                    width="stretch",
+                    alt=f"Confusion matrix for {name}",
+                )
+            else:
+                empty_state(f"confusion matrix for {name}", TRAIN_BASELINE)
+
+    with tabs[-1]:
+        cm_path = modernbert_dir() / "test_confusion_matrix.png"
+        if cm_path.exists():
+            st.image(
+                str(cm_path),
+                caption="Confusion matrix for ModernBERT",
+                width="stretch",
+                alt="Confusion matrix for ModernBERT",
+            )
+        else:
+            empty_state("confusion matrix for ModernBERT", TRAIN)

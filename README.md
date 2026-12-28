@@ -37,9 +37,12 @@ Then open the dashboard at `http://localhost:8501` and type a message such as "w
 | **ModernBERT-base (fine-tuned)** | **93.2%** | **93.2%** | 20.2 ms (PyTorch) |
 | ONNX FP32 | 93.2% | 93.2% | 10.8 ms |
 | **ONNX INT8 (served)** | **92.8%** | **92.8%** | **6.6 ms** |
+| Frozen bge-small encoder + linear SVM (INT8) | 93.3% | 93.3% | 1.7 ms |
 | TF-IDF + SVM | 89.0% | 89.0% | 0.2 ms |
 | TF-IDF + Logistic Regression | 86.6% | 86.6% | 0.2 ms |
 | TF-IDF + Random Forest | 85.3% | 85.3% | 27 ms |
+
+On this task the cheap route is as good as the fine-tuned model: [bge-small](https://huggingface.co/BAAI/bge-small-en-v1.5) left untrained with a linear classifier on top is a 34 MB file, and its 0.5 point lead over the served file is within noise on 3,080 messages (McNemar p = 0.22). The service still serves ModernBERT, since fine-tuning, exporting and quantizing it is what the pipeline here does; for this task alone, start with the small encoder. `scripts/rigor_ablations.py` reproduces the comparison.
 
 All scored on the official Banking77 test set (3,080 messages, 40 per intent). Times are means over 100 test messages, one at a time, on a Ryzen 7 9800X3D. The figures come from the files in [`results/`](results/), and the served model is the one in the [model-v2 release](https://github.com/Exalt24/AreteusML/releases/tag/model-v2). The [model card](docs/model-card.md) covers intended use and limits.
 
@@ -70,38 +73,7 @@ graph LR
 
 ## Project Structure
 
-```
-areteusml/
-├── ml/
-│   ├── data/            # Data loading, splitting, processed outputs
-│   ├── validation/      # Pandera schemas for data validation
-│   ├── training/        # train.py, train_baseline.py, evaluate.py, hyperparameter_search.py
-│   ├── models/          # Saved models (production/, onnx/)
-│   ├── pipelines/       # Dagster pipeline definitions
-│   ├── explainability/  # SHAP on the baselines, attention plots
-│   ├── notebooks/       # EDA notebook
-│   ├── utils/           # Reproducibility, seed management
-│   └── tests/           # ML unit tests
-├── backend/
-│   └── app/
-│       ├── api/routes/  # predict, model, admin, feedback endpoints
-│       ├── core/        # Model loader, cache, security
-│       ├── services/    # Inference, audit logging
-│       └── middleware/  # Rate limiting, security headers
-├── dashboard/           # Streamlit dashboard (5 pages)
-├── monitoring/          # Performance tracking, alerts, drift detection
-├── infrastructure/      # Prometheus, Grafana configs
-├── artifacts/           # Your own training reports (not in git)
-├── results/             # Reports of the published run, shown by the dashboard
-├── notebooks/           # Kaggle training script
-├── scripts/             # Model download, drift reports, prediction generation, run_all
-├── llm/                 # QLoRA, DPO, distillation and serving runs
-├── runpod/              # GPU benchmarks on rented pods
-├── docs/                # API, training and run notes, model card
-├── Makefile             # install, dev, lint, test, train, serve, docker targets
-├── docker-compose.yml   # Full stack: API, Redis, Dashboard, Prometheus, Grafana
-└── pyproject.toml
-```
+The folder by folder map is in [docs/project-structure.md](docs/project-structure.md).
 
 ## Quick Start
 

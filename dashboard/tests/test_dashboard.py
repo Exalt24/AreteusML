@@ -5,14 +5,21 @@ from __future__ import annotations
 import contextlib
 import json
 import random
+import shutil
+import subprocess
 import tempfile
 import threading
 import uuid
 from pathlib import Path
 from types import SimpleNamespace
 
+import answers
 import httpx
+import intake
+import options
+import page_scripts
 import pytest
+import shared
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
@@ -61,22 +68,22 @@ def prediction(confidence: float = 0.93, label: str = "card_arrival", pid: str =
 
 
 def test_messages_are_split_and_checked():
-    assert app.split_messages("one\n\n two \n", one_per_line=True) == ["one", "two"]
-    assert app.split_messages("one\ntwo", one_per_line=False) == ["one\ntwo"]
-    assert app.check_messages([]) is not None
-    assert "limit is 100" in app.check_messages(["x"] * 101)
-    assert "Message 2" in app.check_messages(["ok", "x" * (app.MAX_CHARS + 1)])
-    assert app.check_messages(["ok"]) is None
+    assert intake.split_messages("one\n\n two \n", one_per_line=True) == ["one", "two"]
+    assert intake.split_messages("one\ntwo", one_per_line=False) == ["one\ntwo"]
+    assert intake.check_messages([]) is not None
+    assert "limit is 100" in intake.check_messages(["x"] * 101)
+    assert "Message 2" in intake.check_messages(["ok", "x" * (options.MAX_CHARS + 1)])
+    assert intake.check_messages(["ok"]) is None
 
 
 def test_files_are_read_or_refused_with_the_way_forward():
-    assert app.messages_from_file("a.txt", b"one\ntwo\n") == ["one", "two"]
-    assert app.messages_from_file("a.csv", b"text,n\nhello,1\n,2\n") == ["hello"]
-    assert app.messages_from_file("a.CSV", "\ufeffmessage\nhi there\n".encode()) == ["hi there"]
+    assert intake.messages_from_file("a.txt", b"one\ntwo\n") == ["one", "two"]
+    assert intake.messages_from_file("a.csv", b"text,n\nhello,1\n,2\n") == ["hello"]
+    assert intake.messages_from_file("a.CSV", "\ufeffmessage\nhi there\n".encode()) == ["hi there"]
     with pytest.raises(ValueError, match="Save it as UTF-8"):
-        app.messages_from_file("a.txt", b"\xff\xfe\x00\x81")
+        intake.messages_from_file("a.txt", b"\xff\xfe\x00\x81")
     with pytest.raises(ValueError, match="template"):
-        app.messages_from_file("a.csv", b"")
+        intake.messages_from_file("a.csv", b"")
 
 
 def test_the_page_limits_match_the_server():
@@ -85,32 +92,32 @@ def test_the_page_limits_match_the_server():
     from backend.app.api.routes.feedback import FeedbackRequest
     from backend.app.api.routes.predict import PredictBatchRequest, PredictRequest
 
-    PredictRequest(text="x" * app.MAX_CHARS)
+    PredictRequest(text="x" * options.MAX_CHARS)
     with pytest.raises(ValidationError):
-        PredictRequest(text="x" * (app.MAX_CHARS + 1))
+        PredictRequest(text="x" * (options.MAX_CHARS + 1))
     with pytest.raises(ValidationError):
-        PredictBatchRequest(texts=["x"] * (app.MAX_MESSAGES + 1))
+        PredictBatchRequest(texts=["x"] * (options.MAX_MESSAGES + 1))
     with pytest.raises(ValidationError):
-        FeedbackRequest(prediction_id="a", correct_label=1, comment="x" * (app.MAX_COMMENT + 1))
+        FeedbackRequest(prediction_id="a", correct_label=1, comment="x" * (options.MAX_COMMENT + 1))
 
 
 def test_errors_are_plain_sentences():
     request = httpx.Request("POST", "http://api")
     for status, word in ((429, "Wait a minute"), (422, "did not accept"), (404, "API_URL"), (500, "Try again")):
         exc = httpx.HTTPStatusError("x", request=request, response=httpx.Response(status, request=request))
-        assert word in app.plain_error(exc)
-    assert "longer than a minute" in app.plain_error(httpx.ReadTimeout("x"))
-    assert "Start the backend" in app.plain_error(httpx.ConnectError("x"))
+        assert word in shared.plain_error(exc)
+    assert "longer than a minute" in shared.plain_error(httpx.ReadTimeout("x"))
+    assert "Start the backend" in shared.plain_error(httpx.ConnectError("x"))
 
 
 def test_confidence_is_said_in_words_and_named():
-    assert [app.confidence_word(v) for v in (0.9, 0.6, 0.2)] == ["high", "medium", "low"]
-    assert 'aria-label="Confidence 20.0 percent, low"' in app.confidence_bar_html(0.2)
+    assert [shared.confidence_word(v) for v in (0.9, 0.6, 0.2)] == ["high", "medium", "low"]
+    assert 'aria-label="Confidence 20.0 percent, low"' in shared.confidence_bar_html(0.2)
 
 
 def test_the_least_sure_rows_come_first():
     rows = [prediction(0.9) | {"text": "a"}, prediction(0.2) | {"text": "b"}]
-    table = app.results_table(rows)
+    table = answers.results_table(rows)
     assert list(table["message"]) == ["b", "a"]
     assert list(table["needs review"]) == ["yes", "no"]
 
@@ -121,7 +128,7 @@ def test_the_style_has_a_focus_ring_tokens_and_a_phone_layout():
 
 @pytest.mark.parametrize("page", ["Overview", "Model Comparison", "Explainability"])
 def test_report_pages_with_nothing_say_what_to_run(no_reports, monkeypatch, page):
-    monkeypatch.setattr(app, "EXPLAINABILITY_DIR", no_reports)
+    monkeypatch.setattr(options, "explainability_dir", lambda: no_reports)
     at = run(page)
     if page != "Explainability":
         assert "To add this, run these in the project folder" in words(at.info)
@@ -159,7 +166,7 @@ def test_an_example_is_classified_and_the_id_reaches_feedback(monkeypatch):
     monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0, "top_corrected_classes": []}))
     at = run("Inference")
     at.button(key="sample_Exchange rate").click().run()
-    assert at.text_area(key="message_box").value == app.SAMPLE_MESSAGES["Exchange rate"]
+    assert at.text_area(key="message_box").value == options.SAMPLE_MESSAGES["Exchange rate"]
     next(b for b in at.button if b.label == "Predict").click().run()
     assert not at.exception
     assert any(c.value == PID for c in at.code)
@@ -167,7 +174,7 @@ def test_an_example_is_classified_and_the_id_reaches_feedback(monkeypatch):
     assert at.text_input(key="feedback_id_box").value == PID
     assert "No corrections yet" in words(at.info)
     at.sidebar.radio[0].set_value("Inference").run()
-    assert at.text_area(key="message_box").value == app.SAMPLE_MESSAGES["Exchange rate"]
+    assert at.text_area(key="message_box").value == options.SAMPLE_MESSAGES["Exchange rate"]
 
 
 def test_many_lines_go_as_one_batch_with_review_first(monkeypatch):
@@ -253,10 +260,10 @@ def test_the_committed_reports_are_on_screen(monkeypatch):
 
 def test_your_own_reports_replace_the_published_ones(tmp_path):
     own, published = tmp_path / "own", tmp_path / "published"
-    assert app.reports(own, published, "done.json") == published
+    assert options.reports(own, published, "done.json") == published
     own.mkdir()
     (own / "done.json").write_text("{}")
-    assert app.reports(own, published, "done.json") == own
+    assert options.reports(own, published, "done.json") == own
 
 
 def test_the_page_is_kept_in_the_address():
@@ -267,13 +274,13 @@ def test_the_page_is_kept_in_the_address():
 
 
 def test_a_csv_without_a_text_column_never_loses_or_guesses_a_column():
-    assert app.messages_from_file("a.csv", b"where is my card\nchange my pin\n") == [
+    assert intake.messages_from_file("a.csv", b"where is my card\nchange my pin\n") == [
         "where is my card",
         "change my pin",
     ]
-    assert app.messages_from_file("a.csv", b"Text,id\nhello,7\n") == ["hello"]
+    assert intake.messages_from_file("a.csv", b"Text,id\nhello,7\n") == ["hello"]
     with pytest.raises(ValueError, match="Rename the message column"):
-        app.messages_from_file("a.csv", b"id,body\n7,hello\n")
+        intake.messages_from_file("a.csv", b"id,body\n7,hello\n")
 
 
 def test_a_new_prediction_replaces_the_id_on_the_feedback_page(monkeypatch):
@@ -371,9 +378,9 @@ def test_a_result_can_be_sent_straight_to_the_feedback_page(monkeypatch):
 
 def test_a_csv_with_unquoted_commas_or_semicolons_is_refused_not_cut():
     with pytest.raises(ValueError, match="comma outside quotes"):
-        app.messages_from_file("a.csv", b"text\nHi, my card is lost\nwhere is my refund\n")
+        intake.messages_from_file("a.csv", b"text\nHi, my card is lost\nwhere is my refund\n")
     with pytest.raises(ValueError, match="semicolons or tabs"):
-        app.messages_from_file("a.csv", b"id;text\n7;where is my card\n")
+        intake.messages_from_file("a.csv", b"id;text\n7;where is my card\n")
 
 
 @pytest.mark.parametrize("payload", [[1, 2], {"predictions": [prediction()]}, {"detail": "nothing here"}])
@@ -383,8 +390,8 @@ def test_an_unexpected_reply_is_a_sentence_and_never_a_partial_result(monkeypatc
 
     monkeypatch.setattr(httpx, "post", post)
     with pytest.raises(ValueError):
-        app.classify(["one", "two", "three"])
-    assert "something unexpected" in app.plain_error(ValueError())
+        answers.classify(["one", "two", "three"])
+    assert "something unexpected" in shared.plain_error(ValueError())
 
 
 def test_reports_of_the_wrong_shape_are_named_and_never_crash(no_reports, monkeypatch):
@@ -551,14 +558,14 @@ def test_the_wait_takes_over_the_slot_so_the_last_answers_words_are_gone(monkeyp
 
     monkeypatch.setattr(app.st, "session_state", {"words": None, "results": [{"text": "my card"}]})
     monkeypatch.setattr(app.st, "spinner", lambda *a, **kw: calls.append("spinner") or contextlib.nullcontext())
-    monkeypatch.setattr(app, "words_behind", lambda message: calls.append("asked") or ([], 0))
-    monkeypatch.setattr(app, "show_words", lambda words, left_out=0: calls.append("shown"))
+    monkeypatch.setattr(answers, "words_behind", lambda message: calls.append("asked") or ([], 0))
+    monkeypatch.setattr(answers, "show_words", lambda words, left_out=0: calls.append("shown"))
     monkeypatch.setattr(app.st, "empty", lambda: calls.append("blank"))
 
-    app.fill_words(Slot())
+    answers.fill_words(Slot())
 
     # The blanks clear what another page left below, which Streamlit would otherwise keep until the run ends
-    assert calls == ["blank"] * app.LEFTOVER_SLOTS + ["slot", "spinner", "asked", "container", "shown"]
+    assert calls == ["blank"] * answers.LEFTOVER_SLOTS + ["slot", "spinner", "asked", "container", "shown"]
 
 
 def test_a_loss_logged_as_two_batches_is_said_under_the_chart():
@@ -591,8 +598,8 @@ def test_each_page_change_is_counted_once_so_the_browser_step_runs_once(monkeypa
 
 
 def test_downloads_and_odd_files_read_cleanly():
-    assert app.messages_from_file("a.csv", b"Customer message\nwhere is my card\n") == ["where is my card"]
-    assert app.messages_from_file("a.csv", b"text\nNone\nN/A\n7\n") == ["None", "N/A", "7"]
+    assert intake.messages_from_file("a.csv", b"Customer message\nwhere is my card\n") == ["where is my card"]
+    assert intake.messages_from_file("a.csv", b"text\nNone\nN/A\n7\n") == ["None", "N/A", "7"]
     with contextlib.ExitStack() as stack:
         folder = Path(stack.enter_context(tempfile.TemporaryDirectory()))
         (folder / "baseline").mkdir()
@@ -667,7 +674,7 @@ def test_clear_empties_the_box_so_an_example_goes_in():
     click(at, "Clear")
     assert at.text_area(key="message_box").value == ""
     click(at, "Card not arrived")
-    assert at.text_area(key="message_box").value == app.SAMPLE_MESSAGES["Card not arrived"]
+    assert at.text_area(key="message_box").value == options.SAMPLE_MESSAGES["Card not arrived"]
 
 
 def test_a_correction_is_recorded_before_a_second_click_can_stop_the_run(monkeypatch):
@@ -690,14 +697,14 @@ def test_a_correction_is_recorded_before_a_second_click_can_stop_the_run(monkeyp
 
 
 def test_the_arrival_script_keeps_its_names_to_itself():
-    script = app.ARRIVE.format(turn=1, to_results="false")
+    script = page_scripts.ARRIVE.format(turn=1, to_results="false")
     body = [line for line in script.splitlines()[1:-1] if not line.startswith("//")]
     assert body[0] == "{" and body[-1] == "}"
 
 
 def test_the_template_comes_back_through_the_upload():
-    data = app.TEMPLATE_CSV.encode("utf-8-sig")
-    assert app.messages_from_file("messages_template.csv", data) == [
+    data = options.TEMPLATE_CSV.encode("utf-8-sig")
+    assert intake.messages_from_file("messages_template.csv", data) == [
         "My card has not arrived yet",
         "How do I change my PIN?",
     ]
@@ -716,32 +723,33 @@ def test_the_results_show_which_intent_each_row_was_corrected_to(monkeypatch):
     at.selectbox(key="correct_label_box").set_value((0, LABEL_NAMES[0])).run()
     click(at, "Submit Feedback")
     assert at.session_state["corrected_to"] == {PID: LABEL_NAMES[0]}
-    table = app.results_table([{"text": "where is my card", **prediction()}], {PID: LABEL_NAMES[0]})
+    table = answers.results_table([{"text": "where is my card", **prediction()}], {PID: LABEL_NAMES[0]})
     assert table.iloc[0]["corrected to"] == LABEL_NAMES[0]
 
 
 def explainability_from(directory):
     from pathlib import Path
 
-    from dashboard import app
+    import options
+    import page_explainability
 
-    app.EXPLAINABILITY_DIR = Path(directory)
-    app.page_explainability()
+    options.explainability_dir = lambda: Path(directory)
+    page_explainability.page_explainability()
 
 
 def test_intents_keyed_by_number_are_listed_by_name(tmp_path, monkeypatch):
-    monkeypatch.setattr(app, "EXPLAINABILITY_DIR", app.EXPLAINABILITY_DIR)  # put back after the test
+    monkeypatch.setattr(options, "explainability_dir", options.explainability_dir)  # put back after the test
     (tmp_path / "top_features_per_class.json").write_text('{"11": [{"feature": "card", "importance": 0.5}]}')
     at = AppTest.from_function(explainability_from, args=(str(tmp_path),), default_timeout=60).run()
     assert not at.exception, at.exception
     name = LABEL_NAMES[11]
-    assert at.selectbox[0].options == [app.readable(name)]
+    assert at.selectbox[0].options == [shared.readable(name)]
 
 
 def test_a_missing_model_says_how_to_get_one():
     request = httpx.Request("POST", "http://localhost:8000/predict")
     error = httpx.HTTPStatusError("503", request=request, response=httpx.Response(503, request=request))
-    said = app.plain_error(error)
+    said = shared.plain_error(error)
     assert (
         "no model" in said
         and "download_model.py" in said
@@ -752,30 +760,30 @@ def test_a_missing_model_says_how_to_get_one():
 
 def test_downloaded_text_cannot_run_as_a_spreadsheet_formula():
     for text in ("=HYPERLINK(1)", "@MyBank where is my card", "+44-7000", "- my card"):
-        assert app.spreadsheet_safe(text) == "'" + text
-    assert app.spreadsheet_safe("where is my card") == "where is my card"
-    assert app.spreadsheet_safe(-0.5) == -0.5
+        assert intake.spreadsheet_safe(text) == "'" + text
+    assert intake.spreadsheet_safe("where is my card") == "where is my card"
+    assert intake.spreadsheet_safe(-0.5) == -0.5
 
 
 def test_a_signed_number_comes_back_as_it_went_in():
     for number in ("-45.00", "-1200", "+639171234567", "+63 917 123 4563", "-1,200.50"):
-        assert app.spreadsheet_safe(number) == number
+        assert intake.spreadsheet_safe(number) == number
     for formula in ("-1+1", "-2*3", "+1)", "-1\n=2"):
-        assert app.spreadsheet_safe(formula) == "'" + formula
+        assert intake.spreadsheet_safe(formula) == "'" + formula
 
 
 def test_a_lone_carriage_return_cannot_start_a_new_cell():
-    assert app.spreadsheet_safe("hello\r=1+1") == "hello\n=1+1"
-    assert app.spreadsheet_safe("a\r\nb") == "a\nb"
-    assert app.spreadsheet_safe("\r=1+1") == "'\n=1+1"
+    assert intake.spreadsheet_safe("hello\r=1+1") == "hello\n=1+1"
+    assert intake.spreadsheet_safe("a\r\nb") == "a\nb"
+    assert intake.spreadsheet_safe("\r=1+1") == "'\n=1+1"
 
 
 def test_a_file_column_never_takes_the_name_of_another():
     data = b"text,intent,file intent\nfirst,x,y\n"
-    _, others = app.read_upload("a.csv", data)
+    _, others = intake.read_upload("a.csv", data)
     rows = [{**prediction(confidence=0.9), "text": "first"}]
 
-    complete = app.with_file_columns(app.results_table(rows), others)
+    complete = intake.with_file_columns(answers.results_table(rows), others)
 
     assert len(set(complete.columns)) == len(complete.columns)
     assert list(complete.columns[-2:]) == ["file intent", "file file intent"]
@@ -783,11 +791,11 @@ def test_a_file_column_never_takes_the_name_of_another():
 
 def test_a_csv_gets_its_other_columns_back_beside_the_right_answers():
     data = b"ticket,text,intent\n7,first,x\n8,,y\n9,=second,z\n"
-    messages, others = app.read_upload("a.csv", data)
+    messages, others = intake.read_upload("a.csv", data)
     assert messages == ["first", "=second"]
     rows = [{**prediction(confidence=0.9), "text": "first"}, {**prediction(confidence=0.2), "text": "=second"}]
 
-    complete = app.with_file_columns(app.results_table(rows), others)
+    complete = intake.with_file_columns(answers.results_table(rows), others)
 
     assert list(complete["message"]) == ["=second", "first"]  # least sure first
     assert list(complete["ticket"]) == ["9", "7"]
@@ -808,9 +816,9 @@ def test_a_reply_to_feedback_is_also_said_in_a_toast():
 
 
 def test_a_certain_answer_never_reads_as_a_flat_hundred():
-    assert ">99.9% (high)" in app.confidence_bar_html(0.99999).replace("&gt;", ">")
+    assert ">99.9% (high)" in shared.confidence_bar_html(0.99999).replace("&gt;", ">")
     row = {"label": 11, "label_name": "card_arrival", "confidence": 0.99999, "text": "x", "prediction_id": "a" * 32}
-    assert list(app.results_table([row])["confidence %"]) == [99.9]
+    assert list(answers.results_table([row])["confidence %"]) == [99.9]
 
 
 def test_a_refused_explanation_says_why(monkeypatch):
@@ -819,7 +827,7 @@ def test_a_refused_explanation_says_why(monkeypatch):
     state = {}
     monkeypatch.setattr(app.st, "session_state", state)
 
-    assert app.words_behind("twice") == ([], 0)
+    assert answers.words_behind("twice") == ([], 0)
     assert state["words_busy"] is True
 
 
@@ -844,16 +852,48 @@ def test_a_note_never_moves_the_clear_button_from_under_the_focus():
 
 
 def test_back_picks_the_page_the_address_names_without_adding_history():
-    script = app.MENU_FOCUS
+    script = page_scripts.MENU_FOCUS
     assert "addEventListener('popstate'" in script and "history.replaceState" in script
     at = run("Inference")
     assert any("popstate" in str(node.proto) for node in at.sidebar if node.type == "html")
 
 
+BACK_HARNESS = """
+const script = process.argv[1];
+const code = script.slice(script.indexOf('let returning'), script.lastIndexOf('}\\n</script>'));
+const log = [];
+const history = { pushState: (s, t, url) => log.push('push ' + url), replaceState: (s, t, url) => log.push('replace ' + url) };
+let back = null;
+const window = { addEventListener: (name, fn) => { back = fn; } };
+const location = { href: 'http://app/?page=Overview', search: '?page=Overview' };
+const item = (name, checked) => ({ textContent: name, click() {}, querySelector: () => ({ checked }) });
+const document = { querySelectorAll: () => [item('Overview', false), item('Feedback', true)] };
+new Function('history', 'window', 'location', 'document', code)(history, window, location, document);
+back();
+for (const url of process.argv.slice(2)) history.pushState(null, '', url);
+console.log(JSON.stringify(log));
+"""
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node to run the page script")
+@pytest.mark.parametrize(
+    "writes, expected",
+    [
+        (["?page=Overview"], ["replace ?page=Overview"]),
+        (["?page=Feedback"], ["push ?page=Feedback"]),  # Streamlit wrote nothing on Back: this is the next pick
+        (["?page=Overview", "?page=Feedback"], ["replace ?page=Overview", "push ?page=Feedback"]),
+    ],
+)
+def test_after_back_only_a_write_of_the_same_page_replaces_the_entry(writes, expected):
+    command = ["node", "-e", BACK_HARNESS, "--", page_scripts.MENU_FOCUS, *writes]
+    ran = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=60, check=True)  # noqa: S603
+    assert json.loads(ran.stdout) == expected
+
+
 @pytest.mark.parametrize("in_process, address", [(False, {"page": "Overview"}), (True, {})])
 def test_only_the_two_process_dashboard_writes_the_page_into_the_address(monkeypatch, in_process, address):
     page = SimpleNamespace(query_params={}, session_state={"page": "Overview"})
-    monkeypatch.setattr(app, "st", page)
-    monkeypatch.setattr(app, "IN_PROCESS", in_process)
-    app.remember_page()
+    monkeypatch.setattr(shared, "st", page)
+    monkeypatch.setenv("IN_PROCESS_MODEL", "1" if in_process else "0")
+    shared.remember_page()
     assert page.query_params == address

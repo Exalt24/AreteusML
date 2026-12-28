@@ -61,7 +61,6 @@ div[data-testid="stMetric"] [data-testid="stMetricDelta"] {
 div[data-testid="stDataFrame"] {
     border: 1px solid #21262D;
     border-radius: 8px;
-    overflow: hidden;
 }
 
 div[data-testid="stDataFrame"] table {
@@ -284,9 +283,10 @@ label[data-focus-visible] {
     outline-offset: -2px;
 }
 
-/* A toolbar shows while the keyboard is on one of its buttons */
+/* A toolbar shows while the keyboard is on one of its buttons, above the table as it does under the mouse */
 [data-testid="stElementToolbar"]:focus-within {
     opacity: 1 !important;
+    top: -2.4rem !important;
 }
 
 [data-testid="stDataFrame"]:focus-within {

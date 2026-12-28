@@ -140,12 +140,16 @@ ignore = [
 files = ["backend", "dashboard", "monitoring"]
 exclude = "tests"
 explicit_package_bases = true
+# the dashboard's modules import each other by bare name; without this mypy reads each such import as Any
+mypy_path = "dashboard"
 ignore_missing_imports = true
 
 [tool.coverage.run]
 omit = ["*/tests/*"]
 
 [tool.pytest.ini_options]
+# the dashboard runs as a script, so its modules import each other by bare name
+pythonpath = [".", "dashboard"]
 testpaths = ["backend/tests", "ml/tests", "llm/tests", "dashboard/tests", "monitoring/tests"]
 asyncio_mode = "auto"
 markers = [
