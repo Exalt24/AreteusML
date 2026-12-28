@@ -600,14 +600,14 @@ def test_a_missing_model_says_how_to_get_one():
 
 
 def test_downloaded_text_cannot_run_as_a_spreadsheet_formula():
-    for text in ("=HYPERLINK(1)", "@MyBank where is my card", "+44 7000", "- my card"):
+    for text in ("=HYPERLINK(1)", "@MyBank where is my card", "+44-7000", "- my card"):
         assert app.spreadsheet_safe(text) == "'" + text
     assert app.spreadsheet_safe("where is my card") == "where is my card"
     assert app.spreadsheet_safe(-0.5) == -0.5
 
 
 def test_a_signed_number_comes_back_as_it_went_in():
-    for number in ("-45.00", "-1200", "+639171234567", "-1,200.50"):
+    for number in ("-45.00", "-1200", "+639171234567", "+63 917 123 4563", "-1,200.50"):
         assert app.spreadsheet_safe(number) == number
     for formula in ("-1+1", "-2*3", "+1)", "-1\n=2"):
         assert app.spreadsheet_safe(formula) == "'" + formula
@@ -646,4 +646,11 @@ def test_a_csv_gets_its_other_columns_back_beside_the_right_answers():
 def test_a_refused_run_is_also_said_in_a_toast():
     at = run("Inference")
     next(b for b in at.button if b.label == "Predict").click().run()
+    assert at.warning and at.toast[0].value == at.warning[0].value
+
+
+def test_a_reply_to_feedback_is_also_said_in_a_toast():
+    at = run("Feedback")
+    next(b for b in at.button if b.label == "Submit Feedback").click().run()
+
     assert at.warning and at.toast[0].value == at.warning[0].value

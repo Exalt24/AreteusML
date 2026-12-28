@@ -175,7 +175,7 @@ def confidence_bar_html(confidence: float) -> str:
     )
 
 
-SIGNED_NUMBER = re.compile(r"[+-](\d+|\d{1,3}(,\d{3})+)(\.\d+)?")
+SIGNED_NUMBER = re.compile(r"[+-](\d+( \d+)*|\d{1,3}(,\d{3})+)(\.\d+)?")  # phone numbers have spaces
 
 
 def spreadsheet_safe(value):
@@ -189,6 +189,12 @@ def spreadsheet_safe(value):
         value = "'" + value
     # The table's own CSV button does not quote a lone carriage return, which would start a new cell.
     return value.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def say(show, message: str) -> None:
+    """Show a reply in its place and as a toast, since its place can be off the screen."""
+    show(message)
+    st.toast(message, duration="long")
 
 
 def download_table(df: pd.DataFrame, file_name: str, key: str) -> None:
@@ -859,7 +865,7 @@ def show_results(rows: list[dict] | None) -> None:
         review = int((table["needs review"] == "yes").sum())
         st.write(f"{len(rows)} messages classified, {review} to review. The least sure are first.")
         st.caption(
-            "Tick a row to read it in full and correct its intent. On a keyboard: arrow to the row, then Shift+Space."
+            "Tick a row to read it in full and correct its intent. On a keyboard: arrow to the row, then Shift+Space. End, Tab, Tab reaches the Correct button."
         )
         picked = st.dataframe(
             # The table has its own CSV button, so it shows the file's columns and makes formulas safe too.
@@ -1057,13 +1063,13 @@ def page_feedback() -> None:
 
     correction = (prediction_id.strip(), correct_label, comment)
     if submit and prediction_id.strip() and not PREDICTION_ID.fullmatch(prediction_id.strip()):
-        st.warning("That is not a prediction ID. It is 32 letters and numbers; copy it from the Inference page.")
+        say(st.warning, "That is not a prediction ID. It is 32 letters and numbers; copy it from the Inference page.")
     elif submit and prediction_id.strip() and correct_label is None:
-        st.warning("Choose the correct intent first.")
+        say(st.warning, "Choose the correct intent first.")
     elif submit and prediction_id.strip() and match and correct_label_name == match.get("label_name"):
-        st.warning("That is what the model already said, so there is nothing to correct.")
+        say(st.warning, "That is what the model already said, so there is nothing to correct.")
     elif submit and prediction_id.strip() and correction in st.session_state.get("saved", set()):
-        st.info("That correction is already saved.")
+        say(st.info, "That correction is already saved.")
     elif submit and prediction_id.strip():
         saved_keys = st.session_state.setdefault("saved", set())
         chosen_intents = st.session_state.setdefault("corrected_to", {})
@@ -1088,10 +1094,10 @@ def page_feedback() -> None:
             st.toast("Correction saved")
         except (httpx.HTTPError, ValueError) as exc:
             logger.error(f"Feedback failed: {exc}")
-            st.error(plain_error(exc))
+            say(st.error, plain_error(exc))
             st.caption("What you typed is still here. Press Submit Feedback to try again.")
     elif submit:
-        st.warning("Please enter the prediction ID first. The Inference page shows it under each result.")
+        say(st.warning, "Please enter the prediction ID first. The Inference page shows it under each result.")
 
     saved_ids = {pid for pid, _, _ in st.session_state.get("saved", ())}
     if st.session_state.get("results") and prediction_id.strip() in saved_ids:
