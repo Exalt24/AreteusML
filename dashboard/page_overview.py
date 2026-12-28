@@ -21,6 +21,15 @@ from shared import (
     show_limits,
 )
 
+# The column and direction behind each choice; no column means the intent names.
+SORT_ORDERS = {
+    "Lowest F1 first": ("f1-score", True),
+    "Highest F1 first": ("f1-score", False),
+    "Lowest precision first": ("precision", True),
+    "Lowest recall first": ("recall", True),
+    "Intent name, A to Z": (None, True),
+}
+
 
 def page_overview() -> None:
     """Overview page - ModernBERT test metrics, training curves, confusion matrix."""
@@ -162,10 +171,21 @@ def page_overview() -> None:
         if per_class.columns[0] == "Unnamed: 0" or per_class.columns[0] == "":
             per_class = per_class.rename(columns={per_class.columns[0]: "class"})
         if "f1-score" in per_class.columns:
-            per_class = per_class.sort_values("f1-score")
             st.caption(
-                "The weakest intents are first. Press a column name to sort another way. These are the full "
+                "The weakest intents are first. Pick another order, or press a column name. These are the full "
                 "precision model's scores, so they differ a little from the served INT8 copy's."
+            )
+        orders = {label: rule for label, rule in SORT_ORDERS.items() if rule[0] is None or rule[0] in per_class}
+        if "f1-score" in per_class.columns:
+            column, ascending = orders[st.selectbox("Sort by", list(orders), key="per_class_sort")]
+            column = column or per_class.columns[0]
+            # Names sort as they read on screen: one label is capitalised, which would otherwise put it first.
+            words = column == per_class.columns[0]
+            per_class = per_class.sort_values(
+                column,
+                ascending=ascending,
+                kind="stable",
+                key=(lambda names: names.astype(str).str.replace("_", " ").str.lower()) if words else None,
             )
         needle = st.text_input("Find an intent", placeholder="for example card", key="per_class_filter")
         if needle.strip():

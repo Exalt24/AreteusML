@@ -122,7 +122,7 @@ def page_model_comparison() -> None:
     # --- Confusion matrices in tabs ---
     st.subheader("Confusion Matrices", anchor=False)
     st.caption(
-        "77 intents make small labels: open the picture full screen with its arrows, or download it and zoom in."
+        "77 intents make small labels: download the picture and zoom in, or open it full screen on a wide screen."
     )
     tab_names = [*baselines, "ModernBERT"]
     tabs = st.tabs(tab_names)
@@ -136,9 +136,6 @@ def page_model_comparison() -> None:
                     caption=f"Confusion matrix for {name}",
                     width="stretch",
                     alt=f"Confusion matrix for {name}",
-                )
-                st.download_button(
-                    "Download the picture", matrix.read_bytes(), matrix.name, "image/png", key=f"picture_{name}"
                 )
             else:
                 empty_state(f"confusion matrix for {name}", TRAIN_BASELINE)

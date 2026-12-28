@@ -1176,3 +1176,32 @@ def test_the_drift_report_is_sent_only_when_its_tab_is_open():
     at.run()
     assert not at.exception
     assert "Download the report" in [b.proto.label for b in at.get("download_button")]
+
+
+def test_the_per_intent_table_can_be_sorted_without_pressing_a_column():
+    at = run("Overview")
+    box = at.selectbox(key="per_class_sort")
+    assert box.value == "Lowest F1 first"
+    assert at.dataframe[-1].value["f1-score"].is_monotonic_increasing
+    box.select("Highest F1 first").run()
+    assert at.dataframe[-1].value["f1-score"].is_monotonic_decreasing
+    at.selectbox(key="per_class_sort").select("Intent name, A to Z").run()
+    assert at.dataframe[-1].value.iloc[:, 0].str.lower().is_monotonic_increasing
+    assert not at.exception
+
+
+def test_every_picture_can_be_downloaded_to_zoom():
+    for page in ("Overview", "Model Comparison", "Explainability"):
+        at = run(page)
+        labels = [b.proto.label for b in at.get("download_button")]
+        assert "Download the picture" in labels, page
+
+
+def test_the_phone_fixes_are_in_the_page():
+    dashboard = Path(__file__).resolve().parents[1]
+    css = (dashboard / "css" / "custom.css").read_text(encoding="utf-8")
+    assert "display: none !important;" in css.split("button kbd,")[1].split("}")[0]
+    assert ".modebar-btn path" in css
+    assert "input:checked" in page_scripts.KEEP_FOCUS  # a tap on the open page puts the menu away
+    report = (dashboard / "page_explainability.py").read_text(encoding="utf-8")
+    assert ".draglayer *" in report and "max-width:calc(100vw - 82px)" in report

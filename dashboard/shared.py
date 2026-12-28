@@ -66,6 +66,11 @@ def show_image(path: Path | str, **kwargs) -> None:
     """A saved picture, or a plain message when the file is not one."""
     try:
         st.image(str(path), **kwargs)
+        # Full screen is barely wider than a phone's page, so the picture itself can be taken away and zoomed.
+        picture = Path(path)
+        st.download_button(
+            "Download the picture", picture.read_bytes(), picture.name, "image/png", key=f"picture_{picture}"
+        )
     except OSError as exc:  # Pillow raises a kind of OSError for a file it cannot read as a picture
         logger.error(f"Unreadable picture {path}: {exc}")
         st.error(f"{Path(path).name} is damaged and could not be shown. Delete it and run the step that made it again.")

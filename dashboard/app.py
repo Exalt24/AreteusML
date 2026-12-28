@@ -47,7 +47,15 @@ PAGES = {
 
 
 # Widgets whose value should still be there after a visit to another page.
-KEPT = ("message_box", "one_per_line", "per_class_filter", "feedback_id_box", "correct_label_box", "comment_box")
+KEPT = (
+    "message_box",
+    "one_per_line",
+    "per_class_filter",
+    "per_class_sort",
+    "feedback_id_box",
+    "correct_label_box",
+    "comment_box",
+)
 
 
 def main() -> None:

@@ -178,6 +178,13 @@ if (!window.areteusKeepFocus) {
     const uploader = event.target.closest?.('[data-testid="stFileUploader"]');
     if (uploader) backTo(uploader);
   }, true);
+  document.addEventListener('click', (event) => {
+    // A tap on the page already open changes nothing, so nothing else would put the phone's menu away.
+    if (window.innerWidth > 768 || event.target.tagName === 'INPUT') return;
+    const choice = event.target.closest('[data-testid="stSidebar"] [data-testid="stRadio"] label');
+    if (!choice?.querySelector('input:checked')) return;
+    document.querySelector('[data-testid="stSidebarCollapseButton"] button')?.click();
+  }, true);
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || window.innerWidth > 768) return;
     const menu = document.querySelector('[data-testid="stSidebar"]');

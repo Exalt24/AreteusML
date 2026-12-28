@@ -383,8 +383,19 @@ button[data-testid="stBaseButton-primary"] kbd * {
     /* Keyboard shortcuts mean nothing on a phone */
     button kbd,
     .st-key-keyboard_hint {
-        display: none;
+        display: none !important;
     }
+}
+
+/* Chart toolbar icons readable on the dark page */
+[data-testid="stPlotlyChart"] .modebar-btn path {
+    fill: rgba(250, 250, 250, 0.65) !important;
+}
+[data-testid="stPlotlyChart"] .modebar-btn:hover path {
+    fill: #FAFAFA !important;
+}
+[data-testid="stElementToolbar"] button {
+    color: rgba(250, 250, 250, 0.75) !important;
 }
 
 /* Room above a table for its toolbar, so it does not sit on the field or line above */
