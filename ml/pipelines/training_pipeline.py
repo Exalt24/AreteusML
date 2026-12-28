@@ -1,14 +1,20 @@
 """Dagster training pipeline assets for Banking77 intent classification."""
 
-import json
+import contextlib
 import random
 from pathlib import Path
 
 import mlflow
+import numpy as np
 import pandas as pd
 from dagster import AssetExecutionContext, ConfigurableResource, asset
 from loguru import logger
-from pandera import Check, Column, DataFrameSchema
+from mlflow.exceptions import MlflowException
+
+from ml.mlops.registry import GatedRegistry, sqlite_uri
+from ml.validation.data_validator import validate_split
+
+REGISTERED_NAME = "banking77-modernbert"
 
 # ---------------------------------------------------------------------------
 # Resources
@@ -16,13 +22,19 @@ from pandera import Check, Column, DataFrameSchema
 
 
 class MLflowResource(ConfigurableResource):
-    tracking_uri: str = "file:./mlruns"
+    tracking_uri: str = sqlite_uri("mlops_store/mlflow.db")
     experiment_name: str = "banking77-modernbert"
 
 
 class ModelPathResource(ConfigurableResource):
     base_dir: str = "artifacts/models"
     data_dir: str = "artifacts/data"
+
+
+def _open_store(resource: MLflowResource) -> GatedRegistry:
+    """The local MLflow database, with its artifacts kept beside it."""
+    Path(resource.tracking_uri.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
+    return GatedRegistry(resource.tracking_uri, resource.experiment_name, REGISTERED_NAME)
 
 
 # ---------------------------------------------------------------------------
@@ -105,16 +117,7 @@ def raw_data(context: AssetExecutionContext, model_paths: ModelPathResource) -> 
 @asset(group_name="training")
 def validated_data(context: AssetExecutionContext, raw_data: pd.DataFrame) -> pd.DataFrame:
     """Run Pandera schema validation on raw data."""
-    schema = DataFrameSchema(
-        {
-            "text": Column(str, Check(lambda s: s.str.len() > 0, error="Empty text")),
-            "label": Column(int, Check.in_range(0, 76)),
-        },
-        coerce=True,
-    )
-
-    validated = schema.validate(raw_data)
-    logger.info(f"Validation passed for {len(validated)} rows")
+    validated = validate_split(raw_data, "train")
     context.log.info(f"Validated {len(validated)} rows")
     return validated
 
@@ -164,8 +167,7 @@ def trained_model(
     """Fine-tune ModernBERT on the augmented training data."""
     from ml.training.train import train_modernbert  # local import to avoid top-level heavy deps
 
-    mlflow.set_tracking_uri(mlflow_resource.tracking_uri)
-    mlflow.set_experiment(mlflow_resource.experiment_name)
+    _open_store(mlflow_resource)
 
     output_dir = Path(model_paths.base_dir) / "modernbert-banking77"
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -186,53 +188,39 @@ def trained_model(
 
 
 @asset(group_name="training")
-def existing_model(context: AssetExecutionContext) -> str:
-    """Return path to the existing production model, skipping training."""
-    model_path = "ml/models/production"
-    logger.info(f"Using existing production model at {model_path}")
-    context.log.info(f"Existing model path: {model_path}")
-    return model_path
-
-
-@asset(group_name="training")
 def evaluated_model(
     context: AssetExecutionContext,
-    existing_model: str,
+    trained_model: str,
     mlflow_resource: MLflowResource,
     model_paths: ModelPathResource,
 ) -> dict:
-    """Load pre-computed test metrics for the existing model."""
-    mlflow.set_tracking_uri(mlflow_resource.tracking_uri)
-    mlflow.set_experiment(mlflow_resource.experiment_name)
+    """Score the freshly trained model on the official test file."""
+    from ml.training.evaluate import compute_metrics  # local imports: torch is heavy
+    from ml.training.train import load_model_and_predict
 
-    metrics_path = Path("artifacts/modernbert/test_metrics.json")
-    logger.info(f"Loading metrics from {metrics_path} for model at {existing_model}")
+    test_df = pd.read_parquet(Path(model_paths.data_dir) / "raw_test.parquet")
+    predicted = load_model_and_predict(trained_model, test_df["text"].tolist())
+    metrics = {k: float(v) for k, v in compute_metrics(test_df["label"].to_numpy(), np.array(predicted)).items()}
 
-    with open(metrics_path) as f:
-        metrics = json.load(f)
-
+    _open_store(mlflow_resource)
     with mlflow.start_run(run_name="evaluation"):
-        mlflow.log_metrics({k: v for k, v in metrics.items() if isinstance(v, int | float)})
+        mlflow.log_metrics(metrics)
 
     logger.info(f"Evaluation metrics: {metrics}")
-    context.log.info(f"Loaded metrics from {metrics_path}")
-
+    context.log.info(f"Scored {len(test_df)} test messages")
     return metrics
 
 
 @asset(group_name="training")
 def registered_model(
     context: AssetExecutionContext,
-    existing_model: str,
+    trained_model: str,
     evaluated_model: dict,
     mlflow_resource: MLflowResource,
 ) -> str:
-    """Register model in MLflow if metrics meet threshold (F1 > 0.90)."""
+    """Register the trained model in MLflow if it clears the bar (weighted F1 of 0.90)."""
     f1 = evaluated_model.get("f1_weighted", 0.0)
     threshold = 0.90
-    model_name = "banking77-modernbert"
-
-    mlflow.set_tracking_uri(mlflow_resource.tracking_uri)
 
     if f1 < threshold:
         msg = f"F1 {f1:.4f} below threshold {threshold}. Model NOT registered."
@@ -242,15 +230,15 @@ def registered_model(
 
     logger.info(f"F1 {f1:.4f} meets threshold {threshold}. Registering model.")
 
-    with mlflow.start_run(run_name="registration"):
+    registry = _open_store(mlflow_resource)
+    with mlflow.start_run(run_name="registration") as run:
         mlflow.log_metrics(evaluated_model)
-        model_uri = mlflow.pyfunc.log_model(
-            artifact_path="model",
-            python_model=None,
-            artifacts={"model_dir": existing_model},
-        ).model_uri
+        mlflow.log_artifacts(trained_model, artifact_path="model")
 
-    result = mlflow.register_model(model_uri, model_name)
-    logger.info(f"Registered model version {result.version} as '{model_name}'")
-    context.log.info(f"Registered {model_name} v{result.version}")
-    return f"{model_name}/v{result.version}"
+    with contextlib.suppress(MlflowException):  # raises when the name already exists
+        registry.client.create_registered_model(REGISTERED_NAME)
+    version = registry.client.create_model_version(
+        name=REGISTERED_NAME, source=f"{run.info.artifact_uri}/model", run_id=run.info.run_id
+    )
+    context.log.info(f"Registered {REGISTERED_NAME} v{version.version}")
+    return f"{REGISTERED_NAME}/v{version.version}"

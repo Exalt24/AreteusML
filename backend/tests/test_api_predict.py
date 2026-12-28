@@ -94,8 +94,8 @@ class TestPredictSingle:
 
     def test_predict_whitespace_only(self, test_client, _mock_predict):
         resp = test_client.post("/predict", json={"text": "   "})
-        # Whitespace-only passes min_length check (3 chars) and is treated as valid input
-        assert resp.status_code == 200
+        # There is nothing to classify, so it is refused like an empty message
+        assert resp.status_code == 422
 
 
 class TestPredictLowConfidence:

@@ -60,7 +60,8 @@ graph LR
     D --> M[SHAP on the baselines]
     H --> Q["/predict/explain"]
     H --> N[Monitoring<br>SQLite + Alerts]
-    N --> O[Grafana Dashboard]
+    H --> P[Prometheus]
+    P --> O[Grafana Dashboard]
 ```
 
 ## Project Structure
@@ -246,5 +247,9 @@ Later runs, each written up with its commands and limits in [`docs/llm/more-runs
 | Data Versioning | DVC |
 | Containerization | Docker, Docker Compose |
 | Linting | Ruff |
-| Testing | pytest (more than 200; integration tests need a running API and are skipped otherwise) |
+| Testing | pytest (more than 200; integration tests run when API_URL names a running API) |
 | CI | GitHub Actions: ruff, pytest with coverage, pip-audit (no deploy workflow) |
+
+## Credits
+
+The data is [Banking77](https://huggingface.co/datasets/PolyAI/banking77) by PolyAI ([Casanueva et al., 2020](https://arxiv.org/abs/2003.04807)), licensed CC BY 4.0. The base model is [ModernBERT](https://huggingface.co/answerdotai/ModernBERT-base), licensed Apache 2.0. The code here is MIT, in [`LICENSE`](LICENSE).

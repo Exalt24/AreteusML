@@ -204,10 +204,14 @@ def load_model_and_predict(model_path: str, texts: list[str]) -> list[int]:
     model = AutoModelForSequenceClassification.from_pretrained(model_path)
     model.eval()
 
-    encodings = tokenizer(texts, truncation=True, padding=True, max_length=MAX_LENGTH, return_tensors="pt")
-    with torch.no_grad():
-        outputs = model(**encodings)
-    return np.argmax(outputs.logits.numpy(), axis=-1).tolist()
+    predicted: list[int] = []
+    for start in range(0, len(texts), 32):  # a whole test set in one pass does not fit in memory
+        batch = texts[start : start + 32]
+        encodings = tokenizer(batch, truncation=True, padding=True, max_length=MAX_LENGTH, return_tensors="pt")
+        with torch.no_grad():
+            outputs = model(**encodings)
+        predicted += np.argmax(outputs.logits.numpy(), axis=-1).tolist()
+    return predicted
 
 
 # ---------------------------------------------------------------------------

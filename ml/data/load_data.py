@@ -7,6 +7,7 @@ from loguru import logger
 from sklearn.model_selection import train_test_split
 
 from ml.utils.reproducibility import SEED, set_seed
+from ml.validation.data_validator import validate_split
 
 TRAIN_URL = (
     "https://huggingface.co/datasets/PolyAI/banking77/resolve/refs%2Fconvert%2Fparquet/default/train/0000.parquet"
@@ -47,6 +48,8 @@ def main() -> None:
     """Load Banking77, split, and save to processed directory."""
     train_file, test_df = load_banking77()
     train_df, val_df = split_train_val(train_file)
+    for name, df in [("train", train_df), ("val", val_df), ("test", test_df)]:
+        validate_split(df, name)  # bad rows stop the run here, before anything is written
     save_splits(train_df, val_df, test_df)
     logger.success("Data loading and splitting complete.")
 

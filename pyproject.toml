@@ -19,7 +19,6 @@ dependencies = [
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
     "pyjwt>=2.12,<3",
-    "passlib[bcrypt]==1.9.6",
     "redis==8.2.1",
     "slowapi==0.1.10",
     "httpx==0.29.0",
@@ -48,10 +47,6 @@ tf = [
     "tensorflow-cpu>=2.20,<3",
 ]
 
-labeling = [
-    "argilla==2.8.0",
-]
-
 [dependency-groups]
 training = [
     "torch>=2.6.0,<3",
@@ -71,13 +66,10 @@ training = [
     "optimum>=2.2.0,<3",
     "evidently==0.7.23",
     "streamlit>=1.68.0,<2",
-    "streamlit-elements==0.1.0",
     "plotly>=5.10.0,<6",
     "dagster>=1.13.1,<2",
     "dagster-webserver>=1.13.1,<2",
-    "alembic==1.20.1",
     "rich==15.0.0",
-    "typer==0.29.5",
     "onnxscript>=0.6.2",
 ]
 

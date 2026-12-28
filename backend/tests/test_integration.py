@@ -11,7 +11,10 @@ import os
 import httpx
 import pytest
 
-BASE_URL = os.getenv("API_URL", "http://localhost:8000")
+# These write a correction into whatever they reach, so they run only when you name a server.
+BASE_URL = os.getenv("API_URL", "")
+if not BASE_URL:
+    pytest.skip("Set API_URL to run the integration tests against a running API.", allow_module_level=True)
 
 pytestmark = pytest.mark.integration
 

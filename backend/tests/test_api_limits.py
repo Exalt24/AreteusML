@@ -2,10 +2,12 @@
 
 import threading
 import zipfile
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
+from backend.app.api.routes import predict
 from backend.app.core import model_loader
 from backend.app.core.config import Settings, settings
 from backend.app.middleware.rate_limit import limiter
@@ -18,8 +20,6 @@ def _fresh_limits():
 
 
 def test_capitals_get_their_own_cache_entry_and_a_new_model_does_not_reuse_old_answers():
-    from backend.app.api.routes import predict
-
     with patch.object(model_loader, "get_model", return_value={"version": "model-a"}):
         lower = predict._cache_key("i want to top up by card")
         upper = predict._cache_key("I WANT TO TOP UP BY CARD")
@@ -175,3 +175,64 @@ def test_unpacking_that_stops_leaves_no_model_behind(tmp_path, monkeypatch):
     monkeypatch.undo()
     unpack(archive, target)
     assert sorted(p.name for p in target.iterdir()) == ["model.onnx", "tokenizer.json"]
+
+
+def test_the_bare_address_leads_to_the_docs(test_client):
+    reply = test_client.get("/", follow_redirects=False)
+
+    assert reply.status_code == 307
+    assert reply.headers["location"] == "/docs"
+
+
+def test_blank_messages_are_refused_alone_and_in_a_batch(test_client):
+    assert test_client.post("/predict", json={"text": "   "}).status_code == 422
+    assert test_client.post("/predict/batch", json={"texts": ["where is my card", "  "]}).status_code == 422
+
+
+def test_a_batch_message_has_the_same_length_limit_as_a_single_one(test_client):
+    assert test_client.post("/predict/batch", json={"texts": ["a" * 10001]}).status_code == 422
+
+
+def test_batch_answers_come_back_in_the_order_the_messages_were_sent(test_client):
+    async def answer_by_position(texts):
+        return [
+            SimpleNamespace(label=i, confidence=0.9, label_name=text, latency_ms=1.0, alternatives=[])
+            for i, text in enumerate(texts)
+        ]
+
+    sent = ["first", "second", "third"]
+    with patch("backend.app.api.routes.predict.predict_batch", answer_by_position):
+        reply = test_client.post("/predict/batch", json={"texts": sent})
+
+    assert [p["label_name"] for p in reply.json()["predictions"]] == sent
+
+
+def test_one_caller_is_stopped_after_the_limit(test_client):
+    guess = {"username": "admin", "password": "guess"}
+    codes = [test_client.post("/admin/token", json=guess).status_code for _ in range(6)]
+
+    assert codes[-1] == 429
+    assert 429 not in codes[:5]
+
+
+def test_one_unsure_message_does_not_raise_an_alert():
+    with (
+        patch.object(predict._tracker, "record_prediction"),
+        patch.object(predict._tracker, "get_metrics_summary", return_value={"count": 1}),
+        patch.object(predict._alert_manager, "check_all_alerts") as check,
+    ):
+        predict._monitor([(5.0, 0.1, "card_arrival")])
+
+    check.assert_not_called()
+
+
+def test_alerts_are_judged_on_the_recent_window():
+    summary = {"count": predict.ALERT_MIN_MESSAGES, "confidence_mean": 0.4, "latency_p95": 12.0}
+    with (
+        patch.object(predict._tracker, "record_prediction"),
+        patch.object(predict._tracker, "get_metrics_summary", return_value=summary),
+        patch.object(predict._alert_manager, "check_all_alerts") as check,
+    ):
+        predict._monitor([(5.0, 0.9, "card_arrival")])
+
+    check.assert_called_once_with({"mean_confidence": 0.4, "latency_p95": 12.0})

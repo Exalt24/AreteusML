@@ -32,9 +32,6 @@ mlops-run:
 train-fewshot:
 	uv run python -m ml.training.train_fewshot
 
-evaluate:
-	uv run python -m ml.training.evaluate
-
 export-onnx:
 	uv run python -m ml.training.export_onnx
 

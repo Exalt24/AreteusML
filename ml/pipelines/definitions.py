@@ -2,6 +2,7 @@
 
 from dagster import Definitions
 
+from ml.mlops.registry import sqlite_uri
 from ml.pipelines.monitoring_pipeline import (
     MonitoringConfig,
     alert_check,
@@ -17,7 +18,6 @@ from ml.pipelines.training_pipeline import (
     ModelPathResource,
     augmented_data,
     evaluated_model,
-    existing_model,
     raw_data,
     registered_model,
     trained_model,
@@ -31,7 +31,6 @@ defs = Definitions(
         validated_data,
         augmented_data,
         trained_model,
-        existing_model,
         evaluated_model,
         registered_model,
         # Monitoring pipeline
@@ -45,7 +44,7 @@ defs = Definitions(
     sensors=[monitoring_sensor],
     resources={
         "mlflow_resource": MLflowResource(
-            tracking_uri="file:./mlruns",
+            tracking_uri=sqlite_uri("mlops_store/mlflow.db"),
             experiment_name="banking77-modernbert",
         ),
         "model_paths": ModelPathResource(

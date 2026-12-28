@@ -45,3 +45,24 @@ def test_explain_without_a_model_is_503(test_client, monkeypatch):
     monkeypatch.setattr(inference, "get_model", missing)
     response = test_client.post("/predict/explain", json={"text": "where is my card"})
     assert response.status_code == 503
+
+
+def test_taking_a_word_out_keeps_the_line_breaks(monkeypatch):
+    seen = []
+
+    def probabilities(model_data, text):
+        seen.append(text)
+        return np.array([0.9, 0.1])
+
+    monkeypatch.setattr(inference, "_probabilities", probabilities)
+    monkeypatch.setattr(inference, "get_model", lambda: {"label_map": {}})
+
+    inference.explain("Hi,\n\nmy card\nis gone")
+
+    assert seen[1:] == [
+        "my card\nis gone",
+        "Hi,\n\ncard\nis gone",
+        "Hi,\n\nmy\nis gone",
+        "Hi,\n\nmy card\ngone",
+        "Hi,\n\nmy card\nis",
+    ]

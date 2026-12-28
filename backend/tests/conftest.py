@@ -83,6 +83,11 @@ def test_client():
     with (
         patch("backend.app.core.model_loader.get_model") as mock_get_model,
         patch("backend.app.core.model_loader.cleanup_model"),
+        # main.py holds its own names for these, so startup has to be patched there too.
+        patch("backend.app.main.get_model"),
+        patch("backend.app.main.cleanup_model"),
+        patch("backend.app.main.get_redis"),
+        patch("backend.app.main.close_redis"),
         patch("backend.app.core.cache.get_redis") as mock_get_redis,
         patch("backend.app.core.cache.close_redis"),
         patch("backend.app.services.inference.get_model") as mock_inf_model,

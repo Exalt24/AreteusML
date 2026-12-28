@@ -8,7 +8,7 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from loguru import logger
 from prometheus_client import Histogram
-from pydantic import BaseModel, BeforeValidator, Field
+from pydantic import BaseModel, BeforeValidator, Field, StringConstraints
 
 from backend.app.core import model_loader
 from backend.app.core.cache import cache_prediction, get_cached_prediction
@@ -24,6 +24,7 @@ _alert_manager = AlertManager()
 router = APIRouter(prefix="/predict")
 
 CONFIDENCE_THRESHOLD = 0.5
+ALERT_MIN_MESSAGES = 20
 
 PREDICTION_CONFIDENCE = Histogram(
     "prediction_confidence",
@@ -34,10 +35,12 @@ PREDICTION_CONFIDENCE = Histogram(
 
 def _whole_characters(text):
     """Text cut in the middle of an emoji arrives with half a character, which nothing downstream can encode."""
-    return text.encode("utf-8", "replace").decode("utf-8") if isinstance(text, str) else text
+    return text.encode("utf-8", "replace").decode("utf-8").strip() if isinstance(text, str) else text
 
 
 Message = Annotated[str, BeforeValidator(_whole_characters)]
+# Each message in a batch has the same limits as a single one.
+BatchMessage = Annotated[str, StringConstraints(min_length=1, max_length=10000), BeforeValidator(_whole_characters)]
 
 
 class PredictRequest(BaseModel):
@@ -45,7 +48,7 @@ class PredictRequest(BaseModel):
 
 
 class PredictBatchRequest(BaseModel):
-    texts: list[Message] = Field(..., min_length=1, max_length=100, description="Texts to classify")
+    texts: list[BatchMessage] = Field(..., min_length=1, max_length=100, description="Texts to classify")
 
 
 class PredictionResponse(BaseModel):
@@ -80,6 +83,17 @@ def _cache_key(text: str) -> str:
     return hashlib.sha256(f"{version}\n{text.strip()}".encode()).hexdigest()
 
 
+def _monitor(answers: list[tuple[float, float, str]]) -> None:
+    """Record each answer, then hold the alert thresholds against the last five minutes, not one message."""
+    for latency_ms, confidence, label in answers:
+        _tracker.record_prediction(latency_ms=latency_ms, confidence=confidence, label=label)
+    summary = _tracker.get_metrics_summary("5min")
+    if summary["count"] >= ALERT_MIN_MESSAGES:
+        _alert_manager.check_all_alerts(
+            {"mean_confidence": summary["confidence_mean"], "latency_p95": summary["latency_p95"]}
+        )
+
+
 def _no_model(error: OSError) -> HTTPException:
     """A fresh checkout has no trained model: say so, since trying again cannot help."""
     logger.error(f"Model not available: {error}")
@@ -92,8 +106,10 @@ async def predict(request: Request, body: PredictRequest, background_tasks: Back
     """Single text classification."""
     cache_key = _cache_key(body.text)
 
+    looked_up = time.perf_counter()
     cached = await get_cached_prediction(cache_key)
     if cached is not None:
+        cached["latency_ms"] = round((time.perf_counter() - looked_up) * 1000, 2)  # this request's time
         logger.debug(f"Cache hit for {cache_key[:12]}...")
         cached["prediction_id"] = uuid.uuid4().hex
         # A correction names this ID, so it has to lead back to the message.
@@ -123,16 +139,7 @@ async def predict(request: Request, body: PredictRequest, background_tasks: Back
     PREDICTION_CONFIDENCE.observe(result.confidence)
     await cache_prediction(cache_key, response.model_dump())
     background_tasks.add_task(log_prediction, body.text, response.model_dump())
-    background_tasks.add_task(
-        _tracker.record_prediction,
-        latency_ms=round(latency_ms, 2),
-        confidence=result.confidence,
-        label=result.label_name,
-    )
-    background_tasks.add_task(
-        _alert_manager.check_all_alerts,
-        {"mean_confidence": result.confidence, "latency_p95": round(latency_ms, 2)},
-    )
+    background_tasks.add_task(_monitor, [(round(latency_ms, 2), result.confidence, result.label_name)])
 
     return response
 
@@ -177,5 +184,7 @@ async def predict_batch_endpoint(request: Request, body: PredictBatchRequest, ba
     background_tasks.add_task(
         lambda: [log_prediction(t, p.model_dump()) for t, p in zip(body.texts, predictions, strict=False)]
     )
+
+    background_tasks.add_task(_monitor, [(p.latency_ms, p.confidence, p.label_name) for p in predictions])
 
     return BatchPredictionResponse(predictions=predictions, total_latency_ms=round(total_latency, 2))

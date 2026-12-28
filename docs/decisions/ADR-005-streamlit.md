@@ -11,6 +11,6 @@ Use Streamlit.
 ## Consequences
 
 - Better suited for multi-page monitoring dashboards (metrics, data drift, model performance) vs Gradio's single-model-demo focus
-- Free hosting on HuggingFace Spaces keeps deployment cost at zero
+- Runs from the same Python environment as the rest, so there is no second toolchain
 - Multi-page app support allows separating live inference, training metrics, and data exploration into clean views
-- Next.js would require building a full API layer; Streamlit talks directly to Python model code
+- Next.js would require building a full API layer; Streamlit is Python like the rest and calls the API over HTTP

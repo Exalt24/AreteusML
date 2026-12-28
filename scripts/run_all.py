@@ -54,7 +54,16 @@ SERVICES = {
         "port": 3000,
     },
     "mlflow": {
-        "cmd": [sys.executable, "-m", "mlflow", "ui", "--port", "5000", "--backend-store-uri", "file:./mlruns"],
+        "cmd": [
+            sys.executable,
+            "-m",
+            "mlflow",
+            "ui",
+            "--port",
+            "5000",
+            "--backend-store-uri",
+            "sqlite:///mlops_store/mlflow.db",
+        ],
         "url": "http://localhost:5000",
         "label": "MLflow UI",
         "port": 5000,
@@ -192,12 +201,7 @@ def main():
     signal.signal(signal.SIGINT, handle_signal)
     signal.signal(signal.SIGTERM, handle_signal)
 
-    # Clean up corrupted MLflow metrics from any previous interrupted runs
-    from ml.utils.reproducibility import cleanup_mlflow_nulls
-
-    cleaned = cleanup_mlflow_nulls(str(PROJECT_ROOT / "mlruns"))
-    if cleaned:
-        print(f"  Cleaned {cleaned} corrupted MLflow metric file(s) from a previous interrupted run\n")
+    (PROJECT_ROOT / "mlops_store").mkdir(exist_ok=True)
 
     print("AreteusML - Starting services...\n")
 

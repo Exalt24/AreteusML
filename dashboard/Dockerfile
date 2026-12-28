@@ -4,12 +4,13 @@ WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 
-RUN pip install --no-cache-dir \
-    "streamlit>=1.68.0,<2" \
-    httpx==0.29.0 \
-    "plotly>=5.10.0,<6" \
-    pandas==2.3.3 \
-    loguru==0.8.0
+# The same versions the tests run against, read from uv.lock.
+COPY --from=ghcr.io/astral-sh/uv:0.11.29 /uv /usr/local/bin/uv
+COPY pyproject.toml uv.lock /tmp/lock/
+RUN cd /tmp/lock \
+    && uv export --locked --all-groups --no-hashes --no-emit-project --quiet -o /tmp/constraints.txt \
+    && pip install --no-cache-dir -c /tmp/constraints.txt streamlit httpx plotly pandas loguru \
+    && rm -rf /tmp/lock /tmp/constraints.txt /usr/local/bin/uv
 
 COPY dashboard/ ./dashboard/
 # The published run's reports, shown until you mount reports of your own.

@@ -794,13 +794,15 @@ def show_results(rows: list[dict] | None) -> None:
         st.write(f"{len(rows)} messages classified, {review} to review. The least sure are first.")
         st.caption("Tick a row to correct its intent. On a keyboard: arrow to the row, then Shift+Space.")
         picked = st.dataframe(
-            table,
+            # The table has its own CSV button, so a message that reads as a formula is made safe here too.
+            table.assign(message=table["message"].map(spreadsheet_safe)),
             width="stretch",
             hide_index=True,
             on_select="rerun",
             selection_mode="single-row",
             key=f"batch_table_{st.session_state.get('run_number', 0)}",
-            column_order=("needs review", "message", "confidence %", "intent", "corrected to", "row", "prediction ID"),
+            # The intent comes early so a phone shows it without scrolling sideways.
+            column_order=("needs review", "intent", "confidence %", "message", "corrected to", "row", "prediction ID"),
             column_config={"message": st.column_config.TextColumn(width="medium")},
         )
         chosen = picked.selection.rows
@@ -1044,10 +1046,11 @@ def page_feedback() -> None:
 # Main
 # ---------------------------------------------------------------------------
 
+# The first one is where a new visitor lands: the page with the message box.
 PAGES = {
+    "Inference": page_inference,
     "Overview": page_overview,
     "Model Comparison": page_model_comparison,
-    "Inference": page_inference,
     "Explainability": page_explainability,
     "Feedback": page_feedback,
 }
@@ -1139,7 +1142,10 @@ def main() -> None:
         st.divider()
         page = st.radio("Navigation", names, key="page", on_change=remember_page, label_visibility="collapsed")
         st.divider()
-        st.caption(f"Live predictions come from `{API_URL}`. The other pages read saved reports.")
+        # Inside Docker the address is a service name no browser can open, so only a local one is shown.
+        local = httpx.URL(API_URL).host in ("localhost", "127.0.0.1")
+        source = f"`{API_URL}`" if local else "the API service"
+        st.caption(f"Live predictions come from {source}. The other pages read saved reports.")
 
     PAGES[page]()
     with st.sidebar:

@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from loguru import logger
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from slowapi import _rate_limit_exceeded_handler
@@ -97,6 +97,12 @@ app.include_router(predict.router, tags=["Predictions"])
 app.include_router(model.router, tags=["Model"])
 app.include_router(feedback.router, tags=["Feedback"])
 app.include_router(admin.router, tags=["Admin"])
+
+
+@app.get("/", include_in_schema=False)
+async def root():
+    """Someone opening the bare address wants the docs."""
+    return RedirectResponse("/docs")
 
 
 @app.get("/health")

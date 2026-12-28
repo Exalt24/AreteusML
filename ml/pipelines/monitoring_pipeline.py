@@ -11,8 +11,8 @@ from dagster import (
     define_asset_job,
     sensor,
 )
-from evidently.metric_preset import DataDriftPreset
-from evidently.report import Report
+from evidently.legacy.metric_preset import DataDriftPreset
+from evidently.legacy.report import Report
 from loguru import logger
 
 # ---------------------------------------------------------------------------
@@ -76,9 +76,10 @@ def drift_report(
     current_predictions: pd.DataFrame,
 ) -> dict:
     """Run Evidently drift detection between reference and current data."""
-    # Align columns for comparison
-    shared_cols = list(set(reference_data.columns) & set(current_predictions.columns))
-    shared_cols = [c for c in shared_cols if c not in ("created_at",)]
+    # Drift is judged on what the model said, the same two columns scripts/generate_drift_report.py uses.
+    shared_cols = [
+        c for c in ("predicted_label", "confidence") if c in reference_data.columns and c in current_predictions.columns
+    ]
 
     if not shared_cols:
         logger.error("No shared columns between reference and current data")
@@ -94,7 +95,8 @@ def drift_report(
 
     drift_summary = {
         "dataset_drift": result["metrics"][0]["result"].get("dataset_drift", False),
-        "drift_share": result["metrics"][0]["result"].get("drift_share", 0.0),
+        # Evidently's "drift_share" is its own threshold; the share that did drift is this one.
+        "drift_share": result["metrics"][0]["result"].get("share_of_drifted_columns", 0.0),
         "number_of_columns": result["metrics"][0]["result"].get("number_of_columns", 0),
         "number_of_drifted_columns": result["metrics"][0]["result"].get("number_of_drifted_columns", 0),
     }
@@ -213,7 +215,8 @@ monitoring_job = define_asset_job(
 @sensor(
     job=monitoring_job,
     minimum_interval_seconds=300,
-    default_status=DefaultSensorStatus.RUNNING,
+    # Off until you switch it on: it needs the two prediction files from scripts/.
+    default_status=DefaultSensorStatus.STOPPED,
 )
 def monitoring_sensor(context: SensorEvaluationContext):
     """Trigger monitoring pipeline every 5 minutes."""

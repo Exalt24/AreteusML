@@ -44,10 +44,6 @@ class Settings(BaseSettings):
     evidently_workspace: str = "monitoring/workspace"
     drift_check_interval: int = 300
 
-    # Argilla
-    argilla_api_url: str = "http://localhost:6900"
-    argilla_api_key: str = "argilla.apikey"
-
     @property
     def database_url(self) -> str:
         return (

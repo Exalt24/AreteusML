@@ -1,5 +1,6 @@
 """Inference service for text classification."""
 
+import re
 import threading
 import time
 from dataclasses import dataclass, field
@@ -91,17 +92,26 @@ async def predict_batch(texts: list[str]) -> list[PredictionResult]:
     return await run_in_threadpool(classify_all)
 
 
+def _without(text: str, word: re.Match) -> str:
+    """The message with one word taken out and nothing else: line breaks change the answer too, so they stay."""
+    before, after = text[: word.start()], text[word.end() :]
+    if after[:1] in (" ", "\t"):
+        after = after.lstrip(" \t")
+    else:
+        before = before.rstrip(" \t")
+    return (before + after).strip()
+
+
 def explain(text: str) -> dict:
     """Which words the answer leans on: drop one word at a time and see how far the confidence falls."""
     model_data = get_model()
     probs = _probabilities(model_data, text)
     label = int(np.argmax(probs))
-    words = text.split()
+    words = list(re.finditer(r"\S+", text))
     weights = []
-    for i, word in enumerate(words[:MAX_EXPLAINED_WORDS]):
-        rest = " ".join(words[:i] + words[i + 1 :])
-        without = _probabilities(model_data, rest)[label]
-        weights.append({"word": word, "weight": round(float(probs[label] - without), 4)})
+    for word in words[:MAX_EXPLAINED_WORDS]:
+        without = _probabilities(model_data, _without(text, word))[label]
+        weights.append({"word": word.group(), "weight": round(float(probs[label] - without), 4)})
     return {
         "label_name": _get_label_name(label, model_data.get("label_map", {})),
         "confidence": round(float(probs[label]), 4),
