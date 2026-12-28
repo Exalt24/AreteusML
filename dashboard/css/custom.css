@@ -433,6 +433,7 @@ button[data-testid="stBaseButton-primary"] kbd * {
 @media (max-width: 768px) {
     [data-testid="stExpandSidebarButton"] {
         width: auto !important;
+        padding-right: 0.4rem !important;
     }
     [data-testid="stExpandSidebarButton"]::after {
         content: "Menu";
