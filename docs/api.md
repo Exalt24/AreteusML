@@ -59,10 +59,12 @@ Drops one word at a time (the first 40) and reports how much confidence the pred
 
 ## Submit Feedback
 
+Use the `prediction_id` from a `/predict` reply: an ID the API never gave out is refused.
+
 ```bash
 curl -X POST http://localhost:8000/feedback \
   -H "Content-Type: application/json" \
-  -d '{"prediction_id": "abc123", "correct_label": 11}'
+  -d '{"prediction_id": "PASTE_AN_ID_FROM_PREDICT", "correct_label": 11}'
 ```
 
 ## Admin

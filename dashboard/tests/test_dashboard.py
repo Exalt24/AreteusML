@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import contextlib
 import json
+import random
 import tempfile
+import threading
+import uuid
 from pathlib import Path
 
 import httpx
@@ -444,8 +447,90 @@ def test_words_cut_off_by_a_click_are_worked_out_on_the_next_run(monkeypatch):
 
     at.session_state["words"] = None  # what a run stopped part way leaves behind
     at.run()
+    assert len(asked) == 1  # the stopped run finished its work, so it is used and not done again
+    assert "card (50 points)" in words(at.text)
+
+    at.session_state["words"] = None
+    at.session_state["words_job"] = {"lock": threading.Lock()}  # stopped before it had anything
+    at.run()
     assert len(asked) == 2
     assert "card (50 points)" in words(at.text)
+
+
+def test_coming_back_sets_the_page_up_before_the_slow_words(monkeypatch):
+    set_up = []
+
+    def post(url, **kw):
+        if url.endswith("/predict/explain"):
+            set_up.append(st.session_state.get("turn_shown"))
+            return reply({"words": []})
+        return reply(prediction())
+
+    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0, "top_corrected_classes": []}))
+    at = run("Inference")
+    at.text_area[0].set_value("my card").run()
+    next(b for b in at.button if b.label == "Predict").click().run()
+
+    at.session_state["words"] = None  # left while the words were pending
+    at.session_state["words_job"] = {"lock": threading.Lock()}
+    at.session_state["page_turns"] = 7  # and came back through the menu
+    at.run()
+    assert set_up[-1] == 7  # the arrival had already been handled when the words were asked for
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_any_order_of_predicting_leaving_and_stopping_keeps_words_with_their_answer(monkeypatch, seed):
+    """Invariants over random visits: the words on screen belong to the answer on screen, and they are asked for
+    once, unless the run that was asking stopped with nothing saved."""
+    chance = random.Random(seed)  # noqa: S311 - a repeatable order of steps, not a secret
+    asked, limited = [], {"now": False}
+
+    def post(url, **kw):
+        text = kw["json"]["text"]
+        if url.endswith("/predict/explain"):
+            asked.append(text)
+            if limited["now"]:
+                return reply({"detail": "slow down"}, status=429)
+            return reply({"words": [{"word": text, "weight": 0.5}]})
+        return reply({**prediction(pid=uuid.uuid5(uuid.NAMESPACE_OID, text).hex), "text": text})
+
+    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0, "top_corrected_classes": []}))
+    at = run("Inference")
+    current, refused = None, False
+    for step in range(12):
+        move = chance.choice(["predict", "predict_limited", "rerun", "stopped_empty", "stopped_saved", "leave"])
+        move = "predict" if current is None else move
+        before, expected = len(asked), 0
+        if move.startswith("predict"):
+            limited["now"] = refused = move == "predict_limited"
+            current, expected = f"word{step}", 1
+            at.text_area[0].set_value(current).run()
+            next(b for b in at.button if b.label == "Predict").click().run()
+        elif move == "stopped_empty":
+            limited["now"] = refused = False
+            at.session_state["words"] = None
+            at.session_state["words_job"] = {"lock": threading.Lock()}
+            at.run()
+            expected = 1
+        elif move == "stopped_saved":
+            at.session_state["words"] = None
+            at.run()
+        elif move == "leave":
+            at.session_state["page"] = "Overview"
+            at.run()
+            at.session_state["page"] = "Inference"
+            at.run()
+        else:
+            at.run()
+
+        assert not at.exception, (seed, step, move, at.exception)
+        assert asked[before:] == [current] * expected, (seed, step, move)
+        if refused:
+            assert "Too many word explanations" in words(at.caption), (seed, step, move)
+        else:
+            assert f"{current} (50 points)" in words(at.text), (seed, step, move)
 
 
 def test_a_loss_logged_as_two_batches_is_said_under_the_chart():

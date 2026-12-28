@@ -68,13 +68,16 @@ def get_sample_texts(n: int = N_SAMPLES) -> list[str]:
 
 
 def extract_attention(model, tokenizer, text: str) -> tuple[np.ndarray, list[str], int]:
-    """Extract attention weights for a single text.
+    """Extract how much attention each word receives in a single text.
+
+    This model classifies from the mean of every token, so a word's figure is averaged over all the rows that
+    look at it, not read from the first token's row.
 
     Returns
     -------
     attention : np.ndarray
-        Averaged attention weights across all heads in the last layer,
-        shape (seq_len,).
+        Last layer attention each word receives, averaged over heads and tokens and then scaled within the
+        message so the lowest is 0 and the highest 1, shape (seq_len,).
     tokens : list[str]
         Decoded tokens.
     pred_label : int
@@ -87,23 +90,22 @@ def extract_attention(model, tokenizer, text: str) -> tuple[np.ndarray, list[str
 
     # outputs.attentions is a tuple of (n_layers,) each (batch, heads, seq, seq)
     last_layer_attn = outputs.attentions[-1]  # (1, heads, seq, seq)
-    # Average across heads, take CLS token row (index 0)
-    cls_attn = last_layer_attn[0].mean(dim=0)[0]  # (seq_len,)
-    cls_attn = cls_attn.cpu().numpy()
+    # Average across heads, then across the rows, which leaves what each token receives
+    received = last_layer_attn[0].mean(dim=0).mean(dim=0).cpu().numpy()  # (seq_len,)
 
     # [CLS] and [SEP] are not words and take most of the attention, which flattens every real word's colour
     ids = inputs["input_ids"][0].tolist()
     keep = [i for i, token_id in enumerate(ids) if token_id not in tokenizer.all_special_ids]
-    cls_attn = cls_attn[keep]
+    received = received[keep]
 
     # Normalize to [0, 1]
-    cls_attn = (cls_attn - cls_attn.min()) / (cls_attn.max() - cls_attn.min() + 1e-8)
+    scaled = (received - received.min()) / (received.max() - received.min() + 1e-8)
 
     # The tokenizer marks a leading space with U+0120; show each word piece without it
     tokens = [t.lstrip("\u0120") for t in tokenizer.convert_ids_to_tokens([ids[i] for i in keep])]
     pred_label = outputs.logits.argmax(dim=-1).item()
 
-    return cls_attn, tokens, pred_label
+    return scaled, tokens, pred_label
 
 
 def plot_attention_heatmap(
@@ -130,7 +132,7 @@ def plot_attention_heatmap(
     label_str = label_map.get(pred_label, str(pred_label)) if label_map else str(pred_label)
     fig.suptitle(f"Predicted: {label_str.replace('_', ' ').rstrip('?')}", fontsize=11)
 
-    fig.colorbar(im, ax=axes[:, 0], label="Attention weight", shrink=0.8)
+    fig.colorbar(im, ax=axes[:, 0], label="Scaled attention", shrink=0.8)
     plt.savefig(save_path, dpi=150, bbox_inches="tight")
     plt.close()
 

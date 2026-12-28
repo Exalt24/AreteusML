@@ -1,7 +1,7 @@
 """SHAP explainability analysis for the best classical baseline model.
 
 Generates summary plots, force plots, and top features per class
-using shap.LinearExplainer on the TF-IDF + LogReg pipeline.
+using shap.LinearExplainer on the best TF-IDF baseline (linear SVM).
 
 Run with:
     python -m ml.explainability.shap_analysis
@@ -35,7 +35,7 @@ N_FORCE_SAMPLES = 5
 
 
 def load_pipeline():
-    """Load TF-IDF + LogReg pipeline from pickle or MLflow."""
+    """Load the best TF-IDF baseline, a linear SVM, from pickle or MLflow."""
     if PIPELINE_PATH.exists():
         logger.info(f"Loading pipeline from {PIPELINE_PATH}")
         with open(PIPELINE_PATH, "rb") as f:
@@ -52,12 +52,12 @@ def load_pipeline():
 
     runs = client.search_runs(
         experiment_ids=[experiment.experiment_id],
-        filter_string="tags.mlflow.runName = 'TF-IDF + LogReg'",
+        filter_string="tags.mlflow.runName = 'TF-IDF + SVM'",
         order_by=["metrics.f1_macro DESC"],
         max_results=1,
     )
     if not runs:
-        raise FileNotFoundError("No TF-IDF + LogReg run found in MLflow")
+        raise FileNotFoundError("No TF-IDF + SVM run found in MLflow")
 
     model_uri = f"runs:/{runs[0].info.run_id}/model"
     return mlflow.sklearn.load_model(model_uri)

@@ -9,6 +9,7 @@ import json
 import math
 import os
 import re
+import threading
 from pathlib import Path
 
 import httpx
@@ -654,7 +655,7 @@ def page_model_comparison() -> None:
             st.caption(f"F1: {m['f1_macro']:.3f}{latency_text(m['latency_ms'])}")
     st.caption(
         "ModernBERT accuracy and F1 are the PyTorch model's. Its time is for the INT8 ONNX export "
-        f"{'this demo runs' if IN_PROCESS else 'the API serves'}{served_score()}. Times are for one message on one CPU."
+        f"{'this demo runs' if IN_PROCESS else 'the API serves'}{served_score()}. Times are for one message on a Ryzen 7 9800X3D, so another machine will show others."
     )
 
     st.divider()
@@ -767,8 +768,8 @@ def go_correct(prediction_id: str) -> None:
     remember_page()
 
 
-def page_inference() -> None:
-    """Inference page - submit text to live API."""
+def page_inference():
+    """Inference page - submit text to live API. Returns the place kept for the words behind the answer."""
     st.header("Inference", anchor=False)
     st.caption("Find out what a customer message is asking for.")
     line = robustness().get("review_line")
@@ -845,6 +846,7 @@ def page_inference() -> None:
                 with st.spinner(f"Classifying {len(messages)} {noun}...", show_time=True):
                     rows = classify(messages)  # a failed call leaves the last answer whole
                     st.session_state["words"] = None  # not worked out yet, so an old run's words never show
+                    st.session_state["words_job"] = {"lock": threading.Lock()}
                     st.session_state["words_busy"] = False
                     if IN_PROCESS:  # the only IDs a correction can be attached to
                         st.session_state.setdefault("issued", set()).update(r["prediction_id"] for r in rows)
@@ -871,20 +873,26 @@ def page_inference() -> None:
     words_slot = show_results(st.session_state.get("results"))
     if answered:
         st.html(SHOW_ANSWER.format(run=st.session_state["run_number"]), unsafe_allow_javascript=True)
-    fill_words(words_slot)
+    return words_slot  # filled by main(), once the page is set up
 
 
 def fill_words(slot) -> None:
     """Work out the words last, so the answer is already on screen while they take their time.
 
-    A click in the meantime stops the run; the words are still unset then, so the next one works them out.
+    A click in the meantime redraws the page but the old run keeps computing, so each answer has one lock and one
+    result: the new run waits for that result instead of starting the same work again beside it.
     """
     if slot is None or st.session_state.get("words") is not None:
         return
-    st.session_state["words_busy"] = False
+    job = st.session_state.setdefault("words_job", {"lock": threading.Lock()})
     with slot.container():
-        with st.spinner("Finding the words that mattered...", show_time=True):
-            words, left_out = words_behind(st.session_state["results"][0].get("text", ""))
+        with st.spinner("Finding the words that mattered...", show_time=True), job["lock"]:
+            if "found" not in job:
+                message = st.session_state["results"][0].get("text", "")
+                st.session_state["words_busy"] = False
+                # Saved before the next look at session state, which is where Streamlit stops an abandoned run
+                job["found"] = words_behind(message)
+        words, left_out = job["found"]
         st.session_state["words"], st.session_state["words_left_out"] = words, left_out
         show_words(words, left_out)
 
@@ -1134,8 +1142,8 @@ def page_explainability() -> None:
     attention_files = sorted(glob.glob(str(EXPLAINABILITY_DIR / "attention_sample_*.png")))
     if attention_files:
         st.caption(
-            "How ModernBERT's last layer spreads the first token's attention over the word pieces of a few test "
-            "messages. Attention is not the same as what decides an answer."
+            "How much attention each word piece of a few test messages receives in ModernBERT's last layer, scaled so 1 is the highest in that message. "
+            "Attention is not the same as what decides an answer."
         )
         samples = attention_samples()
         for number, fpath in enumerate(attention_files, start=1):
@@ -1469,10 +1477,12 @@ def main() -> None:
             links.append(f"[API docs]({API_URL}/docs)")
         st.caption(" · ".join(links))
 
-    PAGES[page]()
+    words_slot = PAGES[page]()
     with st.sidebar:
         arrive_on_new_page()
         st.html(MENU_FOCUS, unsafe_allow_javascript=True)
+    # Last, because it is slow: run any earlier, the scroll and focus above would come seconds late
+    fill_words(words_slot)
 
 
 if __name__ == "__main__":
