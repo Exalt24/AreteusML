@@ -12,6 +12,8 @@ from shared import comparison_rows, download_table, empty_state, latency_text, l
 def small_encoder() -> str:
     """One line on the frozen encoder, read from the comparison's own results file. Empty when it is not there."""
     saved = load_json(PROJECT_ROOT / "results" / "rigor_ablations.json")
+    if not isinstance(saved, dict):
+        return ""
     try:
         int8 = saved["cheap"]["bge-small"]["int8"]
         return (
