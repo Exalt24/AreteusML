@@ -69,7 +69,8 @@ def read_upload(name: str, data: bytes) -> tuple[list[str], pd.DataFrame | None]
             others = kept.drop(columns=[column]).reset_index(drop=True)
         elif len(frame.columns) == 1:
             heading = str(frame.columns[0]).strip()
-            if heading.lower() != "text" and "text" in [p.strip().lower() for p in re.split(r"[;\t]", heading)]:
+            parts = [p.strip().lower() for p in re.split(r"[;\t]", heading)]
+            if len(parts) > 1 and any(p == "text" or p in HEADINGS for p in parts):
                 raise ValueError("That file is split by semicolons or tabs. Save it as a comma separated CSV.")
             values = list(frame.iloc[:, 0].dropna())
             if heading.lower() not in HEADINGS:

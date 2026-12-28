@@ -50,7 +50,9 @@ BatchMessage = Annotated[str, StringConstraints(min_length=1, max_length=10000),
 
 
 class PredictRequest(BaseModel):
-    text: Message = Field(..., min_length=1, max_length=10000, description="Text to classify")
+    text: Message = Field(
+        ..., min_length=1, max_length=10000, description="Text to classify", examples=["where is my card"]
+    )
 
 
 class PredictBatchRequest(BaseModel):

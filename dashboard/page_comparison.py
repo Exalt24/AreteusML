@@ -5,8 +5,24 @@ from __future__ import annotations
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from options import PLOTLY_LAYOUT, TRAIN, TRAIN_BASELINE, baseline_dir, in_process, modernbert_dir
-from shared import comparison_rows, download_table, empty_state, latency_text, served_score, show_image
+from options import PLOTLY_LAYOUT, PROJECT_ROOT, TRAIN, TRAIN_BASELINE, baseline_dir, in_process, modernbert_dir
+from shared import comparison_rows, download_table, empty_state, latency_text, load_json, served_score, show_image
+
+
+def small_encoder() -> str:
+    """One line on the frozen encoder, read from the comparison's own results file. Empty when it is not there."""
+    saved = load_json(PROJECT_ROOT / "results" / "rigor_ablations.json")
+    if not isinstance(saved, dict):
+        return ""
+    try:
+        int8 = saved["cheap"]["bge-small"]["int8"]
+        return (
+            "Not in the cards: a frozen bge-small encoder with a linear classifier on top scored "
+            f"{int8['test']['accuracy']:.1%} at {int8['ms_per_message']:.1f} ms in the same kind of test "
+            "([how it was compared](https://github.com/Exalt24/AreteusML#key-results))."
+        )
+    except (TypeError, KeyError, ValueError):
+        return ""
 
 
 def page_model_comparison() -> None:
@@ -27,12 +43,16 @@ def page_model_comparison() -> None:
     cols = st.columns(len(all_models))
     for idx, m in enumerate(all_models):
         with cols[idx]:
-            st.metric(f"{m['model']} accuracy", f"{m['accuracy'] * 100:.1f}%")
-            st.caption(f"F1: {m['f1_macro']:.3f}{latency_text(m['latency_ms'])}")
+            st.metric(m["model"], f"{m['accuracy'] * 100:.1f}%")
+            st.caption(f"Accuracy. F1: {m['f1_macro']:.3f}{latency_text(m['latency_ms'])}")
     st.caption(
         "ModernBERT accuracy and F1 are the PyTorch model's. Its time is for the INT8 ONNX export "
         f"{'this demo runs' if in_process() else 'the API serves'}{served_score()}. Times are for one message on a Ryzen 7 9800X3D, so another machine will show others."
     )
+
+    small = small_encoder()
+    if small:
+        st.caption(small)
 
     st.divider()
 

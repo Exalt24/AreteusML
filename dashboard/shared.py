@@ -205,7 +205,13 @@ def plain_error(exc: Exception) -> str:
     if isinstance(exc, ValueError):
         return "That address answered with something unexpected. Check that API_URL points at the AreteusML backend."
     if isinstance(exc, httpx.TimeoutException):
-        return "The API took longer than a minute to answer. Try again with fewer messages."
+        try:
+            path = exc.request.url.path
+        except RuntimeError:  # a timeout raised without its request
+            path = ""
+        if "/predict" in path or not path:
+            return "The API took longer than a minute to answer. Try again with fewer messages."
+        return "The API is slow and did not answer in time. Try again in a moment."
     return "Could not reach the API. Start the backend (uv run uvicorn backend.app.main:app), then try again."
 
 

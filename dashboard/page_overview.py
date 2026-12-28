@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 
+import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
@@ -55,6 +56,13 @@ def page_overview() -> None:
     # --- Training curves from training_history.csv ---
     st.subheader("Training Curves", anchor=False)
     history = load_csv(modernbert_dir() / "training_history.csv")
+    if history is not None:
+        numbers = [c for c in ("epoch", "loss", "eval_loss", "eval_accuracy") if c in history.columns]
+        if not all(pd.api.types.is_numeric_dtype(history[c]) for c in numbers):  # words where numbers go
+            st.error(
+                "training_history.csv is damaged and could not be read. Delete it and run the step that made it again."
+            )
+            history = None
     if history is not None and "epoch" in history.columns:
         c1, c2 = st.columns(2)
 
