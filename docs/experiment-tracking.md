@@ -8,15 +8,15 @@
 
 **The Keras baseline**: a `TextVectorization` layer in TF-IDF mode (10,000 uni and bigram features), a 256 unit dense layer, dropout and a 77 way softmax, with early stopping on validation loss. It takes raw strings. TensorFlow is an optional extra (`uv sync --extra tf`, `tensorflow-cpu`).
 
-Measured on 2026-12-15, CPU only, on the split the repo had then (all 13,083 messages pooled: train 9,158, validation 1,962, test 1,963; seed 42; today's split keeps the official test file, so these figures are not comparable with the README table), one run of `python -m ml.mlops.run` ([`docs/mlops/results-2026-12-15.json`](mlops/results-2026-12-15.json)):
+Measured on 2026-12-28, CPU only, on the repo's split (8,502 training, 1,501 validation and the 3,080 official test messages; seed 42), one run of `python -m ml.mlops.run` ([`docs/mlops/results-2026-12-28.json`](mlops/results-2026-12-28.json)):
 
 | Model | Registry version | Val F1 macro | Test accuracy | Test F1 macro | Train time | Gate |
 |-------|------------------|--------------|---------------|---------------|------------|------|
-| TF-IDF + LogReg | v1 | 0.8604 | 84.56% | 0.8477 | 2.2 s | promoted (first, over the floor) |
-| TF-IDF + LinearSVM | v2 | 0.8850 | 87.62% | 0.8774 | 0.5 s | promoted (0.8850 vs 0.8604) |
-| Keras TF-IDF + Dense | v3 | 0.8733 | 86.40% | 0.8654 | 8.1 s | refused (0.8733 vs 0.8850) |
+| TF-IDF + LogReg | v1 | 0.8426 | 86.56% | 0.8657 | 1.5 s | promoted (first, over the floor) |
+| TF-IDF + LinearSVM | v2 | 0.8702 | 88.96% | 0.8896 | 0.4 s | promoted (0.8702 vs 0.8426) |
+| Keras TF-IDF + Dense | v3 | 0.8715 | 88.28% | 0.8834 | 8.1 s | refused (0.8715 vs 0.8702, inside the margin) |
 
-The Keras model came out 1.2 points of test accuracy behind the linear SVM, so the gate kept v2 as champion. ModernBERT is not in this table: the run compares the lightweight candidates. A second run gave identical metrics and stamps.
+The Keras model scored a little higher than the linear SVM on validation, by less than the margin, so the gate kept v2 as champion. On the test file the SVM is ahead by 0.7 of a point. ModernBERT is not in this table: the run compares the lightweight candidates. A second run gave identical metrics and stamps.
 
 ```bash
 uv sync --extra dev --extra tf

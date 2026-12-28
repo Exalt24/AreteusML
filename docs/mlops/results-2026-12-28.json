@@ -1,0 +1,65 @@
+[
+  {
+    "model": "TF-IDF + LogReg",
+    "version": "1",
+    "run_id": "02a2163164ba4b79ac7ee1de0f44e234",
+    "val_f1_macro": 0.8426117106923651,
+    "test_accuracy": 0.8655844155844156,
+    "test_f1_macro": 0.8656570997805828,
+    "train_seconds": 1.47,
+    "gate": "promoted",
+    "gate_reason": "no champion yet and val_f1_macro 0.8426 clears the floor 0.5000",
+    "stamp_id": "d6ca458f8f6c5c93",
+    "config_sha256": "b1025248cfe10664c6872ce3845f263c17af0b557c6054c7cccf5bcb73608fbe",
+    "data_train_sha256": "852cbc5902b931170093bb198b26e91da1a84bfb27517234eabfa2e731d22c88",
+    "data_val_sha256": "63a30c914b6a4c56d89aa90b7fe09f0e168a6be7a91fbc02f3cb8d252d659e5b",
+    "data_test_sha256": "8143487c0f9768d9d6da18fe4ca9aada2f995832070096b500b669e6a37a26e6",
+    "rows": {
+      "train": 8502,
+      "val": 1501,
+      "test": 3080
+    }
+  },
+  {
+    "model": "TF-IDF + LinearSVM",
+    "version": "2",
+    "run_id": "2b62cc1d02bf4bc498639f6b029c2f10",
+    "val_f1_macro": 0.8701894278021406,
+    "test_accuracy": 0.8896103896103896,
+    "test_f1_macro": 0.88956572654022,
+    "train_seconds": 0.39,
+    "gate": "promoted",
+    "gate_reason": "val_f1_macro 0.8702 beats champion v1 0.8426 by more than 0.0050",
+    "stamp_id": "65088967190d01c4",
+    "config_sha256": "e1ad496a9d4ac08c256f93c0c9bb3ad87e3e68d56a243ca498e37a0646911e11",
+    "data_train_sha256": "852cbc5902b931170093bb198b26e91da1a84bfb27517234eabfa2e731d22c88",
+    "data_val_sha256": "63a30c914b6a4c56d89aa90b7fe09f0e168a6be7a91fbc02f3cb8d252d659e5b",
+    "data_test_sha256": "8143487c0f9768d9d6da18fe4ca9aada2f995832070096b500b669e6a37a26e6",
+    "rows": {
+      "train": 8502,
+      "val": 1501,
+      "test": 3080
+    }
+  },
+  {
+    "model": "Keras TF-IDF + Dense",
+    "version": "3",
+    "run_id": "6ed049d2828241f5b368d4717b4f17d7",
+    "val_f1_macro": 0.8714525011232813,
+    "test_accuracy": 0.8827922077922078,
+    "test_f1_macro": 0.883362820804563,
+    "train_seconds": 8.06,
+    "gate": "refused",
+    "gate_reason": "val_f1_macro 0.8715 does not beat champion v2 0.8702 by more than 0.0050",
+    "stamp_id": "9b94204ebdd50762",
+    "config_sha256": "829ed3272d6b953e1f76c4805f6178de186d0c8c6d8d77ded23047b262773636",
+    "data_train_sha256": "852cbc5902b931170093bb198b26e91da1a84bfb27517234eabfa2e731d22c88",
+    "data_val_sha256": "63a30c914b6a4c56d89aa90b7fe09f0e168a6be7a91fbc02f3cb8d252d659e5b",
+    "data_test_sha256": "8143487c0f9768d9d6da18fe4ca9aada2f995832070096b500b669e6a37a26e6",
+    "rows": {
+      "train": 8502,
+      "val": 1501,
+      "test": 3080
+    }
+  }
+]

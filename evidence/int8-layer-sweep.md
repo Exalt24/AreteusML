@@ -10,8 +10,8 @@ so the test set played no part in the choice. Full precision scores 92.0% there.
 | MatMul only | 83.3% | |
 | MatMul only, per channel | 83.2% | |
 | UInt8, per channel | 82.9% | |
-| Embeddings only | 91.7% | 485 MB |
-| MatMul weights only | 83.7% | 153 MB |
-| 8-bit weights (96 ms a message) | 91.6% | 158 MB |
-| **The 22 layers that close each feed forward block kept in full precision (released)** | **91.5%** | **211 MB** |
-| The 44 layers that open each block kept in full precision | 83.8% | 386 MB |
+| Embeddings only | 91.7% | 463 MB |
+| MatMul weights only | 83.7% | 146 MB |
+| 8-bit weights (96 ms a message) | 91.6% | 151 MB |
+| **The 22 layers that close each feed forward block kept in full precision (released)** | **91.5%** | **202 MB** |
+| The 44 layers that open each block kept in full precision | 83.8% | 368 MB |
