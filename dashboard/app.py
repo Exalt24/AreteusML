@@ -346,7 +346,7 @@ def check_messages(messages: list[str]) -> str | None:
 
 def plain_error(exc: Exception) -> str:
     """A failed API call as one sentence a person can act on."""
-    if IN_PROCESS and isinstance(exc, OSError):  # the download or the model file
+    if IN_PROCESS and isinstance(exc, (OSError, ValueError)):  # the download or the model file
         return "The model could not be loaded. Wait a minute, then press Predict again."
     if isinstance(exc, httpx.HTTPStatusError):
         code = exc.response.status_code
@@ -474,7 +474,8 @@ def page_overview() -> None:
     st.caption("How the fine-tuned ModernBERT model did on the official Banking77 test set.")
     if ARTIFACTS == PUBLISHED:
         st.caption(
-            "These are the figures of the published run, for the full precision model. The API serves a smaller "
+            "These are the figures of the published run, for the full precision model. "
+            f"{'This demo runs' if IN_PROCESS else 'The API serves'} a smaller "
             "INT8 copy that scores 92.8% on the same test set. Train your own and they are replaced."
         )
 
@@ -627,8 +628,8 @@ def page_model_comparison() -> None:
             st.metric(f"{m['model']} accuracy", f"{m['accuracy'] * 100:.1f}%")
             st.caption(f"F1: {m['f1_macro']:.3f}{latency_text(m['latency_ms'])}")
     st.caption(
-        "ModernBERT accuracy and F1 are the PyTorch model's. Its time is for the INT8 ONNX export the API serves"
-        f"{served_score()}. Times are for one message on one CPU."
+        "ModernBERT accuracy and F1 are the PyTorch model's. Its time is for the INT8 ONNX export "
+        f"{'this demo runs' if IN_PROCESS else 'the API serves'}{served_score()}. Times are for one message on one CPU."
     )
 
     st.divider()
@@ -769,8 +770,7 @@ def page_inference() -> None:
     one_per_line = st.checkbox(f"Each line is its own message (up to {MAX_MESSAGES})", key="one_per_line")
     text = st.text_area(
         "Message",
-        height=100,
-        max_chars=MAX_CHARS * MAX_MESSAGES,  # never cut a paste; check_messages refuses a long message
+        height=200 if one_per_line else 100,  # a list needs more than two lines in view
         placeholder="Paste the message you want to classify...",
         key="message_box",
     )
@@ -874,8 +874,13 @@ def words_behind(message: str) -> tuple[list[dict], int]:
 
 def readable(name: str) -> str:
     """An intent name as words, so a long one wraps between words and not inside them."""
-    words = str(name).replace("_", " ")
+    words = str(name).replace("_", " ").rstrip("?")
     return words[:1].upper() + words[1:]
+
+
+def percent(confidence: float) -> str:
+    """One decimal, and never a flat 100.0% for an answer that is not certain."""
+    return ">99.9%" if confidence >= 0.9995 else f"{confidence * 100:.1f}%"
 
 
 def show_runners_up(alternatives: list[dict] | None) -> None:
@@ -905,7 +910,7 @@ def announce(rows: list[dict]) -> None:
     if len(rows) == 1:
         confidence = rows[0].get("confidence", 0.0)
         name = rows[0].get("label_name", rows[0].get("label"))
-        st.toast(f"{readable(name)}: {confidence * 100:.1f}% sure ({confidence_word(confidence)})")
+        st.toast(f"{readable(name)}: {percent(confidence)} sure ({confidence_word(confidence)})")
     else:
         review = sum(1 for row in rows if row.get("low_confidence"))
         st.toast(f"{len(rows)} classified, {review} to review")
@@ -923,9 +928,11 @@ def show_results(rows: list[dict] | None) -> None:
         result = rows[0]
         confidence = result.get("confidence", 0.0)
         st.metric("Intent", readable(result.get("label_name", result.get("label", "N/A"))))
+        if fixed := st.session_state.get("corrected_to", {}).get(result.get("prediction_id")):
+            st.caption(f"You corrected this to: {readable(fixed)}.")
         c1, c2 = st.columns(2)
         with c1:
-            st.metric("Confidence", f"{confidence * 100:.1f}%")
+            st.metric("Confidence", percent(confidence))
         with c2:
             st.metric("Time taken", f"{result.get('latency_ms', 0.0):.1f}ms")
         if result.get("low_confidence"):
@@ -933,7 +940,7 @@ def show_results(rows: list[dict] | None) -> None:
             if measured := robustness():
                 scores = measured["accuracy"]
                 st.caption(
-                    "Check the spelling first: one typing mistake in each message lowers the test accuracy "
+                    "If this is about banking, check the spelling first: one typing mistake in each message lowers the test accuracy "
                     f"from {scores['as_written']:.1%} to {scores['one_typo']:.1%}."
                 )
         st.markdown(confidence_bar_html(confidence), unsafe_allow_html=True)
@@ -952,7 +959,9 @@ def show_results(rows: list[dict] | None) -> None:
         )
         picked = st.dataframe(
             # The table has its own CSV button, so it shows the file's columns and makes formulas safe too.
-            complete.map(spreadsheet_safe),
+            complete.assign(
+                **{c: complete[c].map(lambda v: readable(v) if v else v) for c in ("intent", "corrected to")}
+            ).map(spreadsheet_safe),
             width="stretch",
             hide_index=True,
             on_select="rerun",
@@ -979,7 +988,7 @@ def show_results(rows: list[dict] | None) -> None:
         if chosen:
             row = table.iloc[chosen[0]]
             st.text(row["message"])
-            st.caption(f"The model said {row['intent']}, {row['confidence %']:.0f}% sure.")
+            st.caption(f"The model said {readable(row['intent'])}, {percent(row['confidence %'] / 100)} sure.")
             st.button("Correct this one", on_click=go_correct, args=(table.iloc[chosen[0]]["prediction ID"],))
     download_table(complete, "predictions.csv", "predictions")
 
@@ -1099,7 +1108,11 @@ def page_explainability() -> None:
 def page_feedback() -> None:
     """Feedback page - submit corrections for predictions."""
     st.header("Feedback", anchor=False)
-    st.caption("Record which intent was right, for a person to review. The model does not retrain from corrections.")
+    st.caption(
+        "Try recording which intent was right. This demo keeps it for your visit only."
+        if IN_PROCESS
+        else "Record which intent was right, for a person to review. The model does not retrain from corrections."
+    )
 
     # --- Submit Feedback ---
     st.subheader("Submit Correction", anchor=False)
@@ -1116,7 +1129,7 @@ def page_feedback() -> None:
         results = st.session_state.get("results") or []
         match = next((r for r in results if r.get("prediction_id") == prediction_id.strip()), None)
         if match:
-            st.caption(f"The model said {match.get('label_name', match.get('label'))} for this message:")
+            st.caption(f"The model said {readable(match.get('label_name', match.get('label')))} for this message:")
             st.text(match.get("text", ""))
         else:
             st.caption("This ID is not from your last run, so its message cannot be shown.")
@@ -1128,7 +1141,7 @@ def page_feedback() -> None:
             options=label_options,
             index=None,
             placeholder="Choose the right intent",
-            format_func=lambda x: f"{x[1].replace('_', ' ')} ({x[1]}, {x[0]})",
+            format_func=lambda x: f"{readable(x[1])} ({x[0]})",
             key="correct_label_box",
         )
         correct_label, correct_label_name = selected or (None, None)
@@ -1219,7 +1232,10 @@ def page_feedback() -> None:
     if top_classes:
         st.subheader("Intents Most Often Chosen as Correct", anchor=False)
         frame = pd.DataFrame(top_classes)
-        st.dataframe(frame, width="stretch", hide_index=True)
+        shown = frame.copy()
+        for column in shown.select_dtypes(include=["object", "string"]).columns:
+            shown[column] = shown[column].map(lambda v: readable(v) if isinstance(v, str) else v)
+        st.dataframe(shown, width="stretch", hide_index=True)
         download_table(frame, "most_corrected.csv", "corrected")
     else:
         st.info("No corrections yet. Classify a message on the Inference page, then correct it here.")
@@ -1308,6 +1324,24 @@ if ({to_results}) {{
 </script>"""
 
 
+# Added once per visit. A keyboard press on the menu button (detail 0) lands on the current page name.
+MENU_FOCUS = """<script>
+if (!window.areteusMenuFocus) {
+  window.areteusMenuFocus = true;
+  document.addEventListener('click', (event) => {
+    if (event.detail !== 0 || window.innerWidth >= 768) return;
+    if (!event.target.closest('[data-testid="stExpandSidebarButton"]')) return;
+    const focus = (started) => {
+      const current = document.querySelector('[data-testid="stSidebar"] input[type="radio"]:checked');
+      if (current) current.focus();
+      if (document.activeElement !== current && Date.now() - started < 2000) setTimeout(focus, 100, started);
+    };
+    setTimeout(focus, 350, Date.now());
+  }, true);
+}
+</script>"""
+
+
 def arrive_on_new_page() -> None:
     """Start the new page at its top, and on a phone put the menu away."""
     turn = st.session_state.get("page_turns", 0)
@@ -1321,7 +1355,7 @@ def main() -> None:
     current = st.session_state.get("page") or st.query_params.get("page", "")
     st.set_page_config(
         page_title=f"{current} | AreteusML" if current in PAGES else "AreteusML Dashboard",
-        page_icon="",
+        page_icon=":material/support_agent:",
         layout="wide",
         initial_sidebar_state="auto",
     )
@@ -1358,6 +1392,7 @@ def main() -> None:
     PAGES[page]()
     with st.sidebar:
         arrive_on_new_page()
+        st.html(MENU_FOCUS, unsafe_allow_javascript=True)
 
 
 if __name__ == "__main__":

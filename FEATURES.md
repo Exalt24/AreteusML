@@ -46,3 +46,4 @@ GAP_ROUND 18 | agents=3 | angles=first-time-use,keyboard-and-phone,failures-and-
 GAP_ROUND 19 | agents=3 | angles=first-time-use,keyboard-and-phone,failures-and-abuse | found=5 | fixed=5 | report=evidence/gap-round-19.md
 GAP_ROUND 20 | agents=3 | angles=first-time-use,keyboard-and-phone,failures-and-abuse | found=5 | fixed=5 | report=evidence/gap-round-20.md
 GAP_ROUND 21 | agents=3 | angles=first-time-use,keyboard-and-phone,failures-and-abuse | found=13 | fixed=13 | report=evidence/gap-round-21.md
+GAP_ROUND 22 | agents=3 | angles=first-time-use,keyboard-and-phone,failures-and-abuse | found=12 | fixed=12 | report=evidence/gap-round-22.md

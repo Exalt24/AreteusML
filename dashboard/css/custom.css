@@ -23,6 +23,11 @@ section[data-testid="stSidebar"][data-collapsed="true"] {
     transition: transform 300ms, min-width 300ms, max-width 300ms, visibility 0s 300ms;
 }
 
+/* Streamlit sets visibility on its captions, which would keep the menu links tabbable while it is closed. */
+section[data-testid="stSidebar"][data-collapsed="true"] * {
+    visibility: hidden !important;
+}
+
 section[data-testid="stSidebar"] .stRadio label {
     color: #FAFAFA;
     font-weight: 500;

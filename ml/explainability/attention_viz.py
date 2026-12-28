@@ -29,6 +29,7 @@ OUTPUT_DIR = PROJECT_ROOT / "ml" / "explainability" / "outputs"
 
 N_SAMPLES = 8
 MAX_LENGTH = 128
+PER_ROW = 14
 
 
 def load_model() -> tuple:
@@ -90,11 +91,16 @@ def extract_attention(model, tokenizer, text: str) -> tuple[np.ndarray, list[str
     cls_attn = last_layer_attn[0].mean(dim=0)[0]  # (seq_len,)
     cls_attn = cls_attn.cpu().numpy()
 
+    # [CLS] and [SEP] are not words and take most of the attention, which flattens every real word's colour
+    ids = inputs["input_ids"][0].tolist()
+    keep = [i for i, token_id in enumerate(ids) if token_id not in tokenizer.all_special_ids]
+    cls_attn = cls_attn[keep]
+
     # Normalize to [0, 1]
     cls_attn = (cls_attn - cls_attn.min()) / (cls_attn.max() - cls_attn.min() + 1e-8)
 
     # The tokenizer marks a leading space with U+0120; show each word piece without it
-    tokens = [t.lstrip("\u0120") for t in tokenizer.convert_ids_to_tokens(inputs["input_ids"][0])]
+    tokens = [t.lstrip("\u0120") for t in tokenizer.convert_ids_to_tokens([ids[i] for i in keep])]
     pred_label = outputs.logits.argmax(dim=-1).item()
 
     return cls_attn, tokens, pred_label
@@ -108,21 +114,23 @@ def plot_attention_heatmap(
     save_path: Path,
 ) -> None:
     """Create a horizontal token-level attention heatmap."""
-    n_tokens = len(tokens)
-    _fig, ax = plt.subplots(figsize=(max(10, n_tokens * 0.6), 2.5))
+    # A long message wraps onto more rows: one wide strip shrinks to unreadable type on the page.
+    rows = [range(start, min(start + PER_ROW, len(tokens))) for start in range(0, len(tokens), PER_ROW)]
+    fig, axes = plt.subplots(len(rows), 1, figsize=(8, 1.5 * len(rows) + 0.5), squeeze=False, layout="constrained")
 
-    attn_2d = attention[:n_tokens].reshape(1, -1)
-    im = ax.imshow(attn_2d, cmap="YlOrRd", aspect="auto", vmin=0, vmax=1)
-
-    ax.set_xticks(range(n_tokens))
-    ax.set_xticklabels(tokens, rotation=45, ha="right", fontsize=8)
-    ax.set_yticks([])
+    for ax, row in zip(axes[:, 0], rows, strict=True):
+        values = np.full((1, PER_ROW if len(rows) > 1 else len(tokens)), np.nan)
+        values[0, : len(row)] = attention[list(row)]
+        im = ax.imshow(values, cmap="YlOrRd", aspect="auto", vmin=0, vmax=1)
+        ax.set_xticks(range(len(row)))
+        ax.set_xticklabels([tokens[i] for i in row], rotation=45, ha="right", fontsize=10)
+        ax.set_yticks([])
+        ax.spines[:].set_visible(False)
 
     label_str = label_map.get(pred_label, str(pred_label)) if label_map else str(pred_label)
-    ax.set_title(f"Predicted: {label_str}", fontsize=10, pad=10)
+    fig.suptitle(f"Predicted: {label_str.replace('_', ' ').rstrip('?')}", fontsize=11)
 
-    plt.colorbar(im, ax=ax, label="Attention Weight", shrink=0.8)
-    plt.tight_layout()
+    fig.colorbar(im, ax=axes[:, 0], label="Attention weight", shrink=0.8)
     plt.savefig(save_path, dpi=150, bbox_inches="tight")
     plt.close()
 

@@ -68,3 +68,28 @@ def test_a_correction_is_kept_for_the_visit_only(hosted):
 
     assert not at.exception
     assert "does not store it" in at.success[0].value
+
+
+def test_one_long_list_does_not_hold_the_model_between_messages(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    sys.path.insert(0, str(Path(APP).parent))
+    import local_model
+
+    from backend.app.services import inference
+
+    held = []
+
+    def stand_in(data, message):
+        held.append(local_model._busy.locked())
+        return SimpleNamespace(label=11, confidence=0.9, label_name="card_arrival", latency_ms=1.0, alternatives=[])
+
+    monkeypatch.setattr(local_model, "model", dict)
+    monkeypatch.setattr(inference, "_classify", stand_in)
+    free = []
+    monkeypatch.setattr(local_model.time, "sleep", lambda seconds: free.append(not local_model._busy.locked()))
+
+    assert len(local_model.classify(["a", "b", "c"])) == 3
+    assert held == [True, True, True]
+    assert free == [True, True, True]

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 import threading
+import time
 import uuid
 from pathlib import Path
 
@@ -32,21 +33,22 @@ def classify(messages: list[str]) -> list[dict]:
 
     data = model()
     rows = []
-    with _busy:
-        for message in messages:
+    for message in messages:
+        with _busy:  # taken per message, so one long list does not hold every other visitor until it ends
             r = _classify(data, message.strip())
-            rows.append(
-                {
-                    "label": r.label,
-                    "confidence": r.confidence,
-                    "label_name": r.label_name,
-                    "latency_ms": r.latency_ms,
-                    "low_confidence": r.confidence < REVIEW_UNDER,
-                    "alternatives": r.alternatives,
-                    "prediction_id": uuid.uuid4().hex,
-                    "text": message,
-                }
-            )
+        time.sleep(0.01)
+        rows.append(
+            {
+                "label": r.label,
+                "confidence": r.confidence,
+                "label_name": r.label_name,
+                "latency_ms": r.latency_ms,
+                "low_confidence": r.confidence < REVIEW_UNDER,
+                "alternatives": r.alternatives,
+                "prediction_id": uuid.uuid4().hex,
+                "text": message,
+            }
+        )
     return rows
 
 
