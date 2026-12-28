@@ -141,7 +141,8 @@ MENU_FOCUS = MENU_FOCUS.replace("%HOLD_BACK%", HOLD_BACK)
 
 
 # Added once per visit, beside the menu script. Streamlit drops focus to the page when a picture goes full screen or
-# back, and when a file is added or removed, and its overlay menu ignores Escape.
+# back, when a file is added or removed and when arrows change a tab that reruns the page, and its overlay menu
+# ignores Escape.
 KEEP_FOCUS = """<script>
 if (!window.areteusKeepFocus) {
   window.areteusKeepFocus = true;
@@ -154,6 +155,19 @@ if (!window.areteusKeepFocus) {
     if (document.activeElement === document.body) uploader.querySelector('button')?.focus();
   }, 900);
   let opener = null;
+  let tabKeys = 0;  // the last arrow press on a tab, forgotten once the mouse or a finger is used
+  document.addEventListener('pointerdown', () => { tabKeys = 0; }, true);
+  document.addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    if (!event.target.closest?.('[role="tablist"]')) return;
+    const press = tabKeys = Date.now();
+    const hold = () => {
+      if (tabKeys !== press) return;  // a later press or a click has taken over
+      if (document.activeElement === document.body) document.querySelector('[role="tab"][aria-selected="true"]')?.focus();
+      if (Date.now() - press < 2500) setTimeout(hold, 100);
+    };
+    setTimeout(hold, 100);
+  }, true);
   const NAME = 'button[aria-label^="Fullscreen"]';  // a table or chart says "Fullscreen", a picture adds its name
   const CLOSE = 'button[aria-label^="Close fullscreen"]';
   document.addEventListener('click', (event) => {

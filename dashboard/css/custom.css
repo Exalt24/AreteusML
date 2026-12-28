@@ -41,6 +41,11 @@ section[data-testid="stSidebar"] .stRadio label {
     }
 }
 
+/* Less empty space above the page, so Predict is on a small laptop's first screen */
+[data-testid="stMainBlockContainer"] {
+    padding-top: 4rem !important;
+}
+
 /* Shift+Tab scrolls a control to the very top, where the fixed header would hide it */
 [data-testid="stMain"] {
     scroll-padding-top: 4rem;

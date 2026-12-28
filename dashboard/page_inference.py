@@ -36,6 +36,12 @@ def clear_box() -> None:
     st.session_state.pop("file_name", None)
 
 
+def note_file(key: str) -> None:
+    """Keep the name of the file in the box, and forget it when the person takes it out."""
+    added = st.session_state.get(key)
+    st.session_state["file_name"] = added.name if added else None
+
+
 def page_inference():
     """Inference page - submit text to live API. Returns the place kept for the words behind the answer."""
     st.header("Inference", anchor=False)
@@ -90,6 +96,8 @@ def page_inference():
             "in the download). Up to 2 MB.",
             type=["txt", "csv", "xlsx", "xls"],  # Excel files are taken so the page can say what to do with them
             key=f"upload_{st.session_state.get('uploads', 0)}",
+            on_change=note_file,
+            args=(f"upload_{st.session_state.get('uploads', 0)}",),
         )
         # The mark at the start makes Excel open and save it as UTF-8, so accents and currency signs survive.
         st.download_button(
@@ -117,10 +125,12 @@ def page_inference():
             problem = check_messages(messages)
             if uploaded is not None and not messages:
                 problem = f"{code_name(uploaded.name)} holds no messages. Add some, or remove the file."
-            elif uploaded is None and not messages and st.session_state.get("file_name"):
-                # The file box cannot be filled again after a visit to another page.
-                name = code_name(st.session_state["file_name"])
-                problem = f"{name} is no longer in the file box. Add it again, or type a message."
+            elif uploaded is None and st.session_state.get("file_name"):
+                # A visit to another page empties the file box, which cannot be filled again. Said once,
+                # before any text left in the message box is classified in the file's place.
+                name = code_name(st.session_state.pop("file_name"))
+                then = "press Predict again to classify the message box" if messages else "type a message"
+                problem = f"{name} is no longer in the file box. Add it again, or {then}."
         except ValueError as exc:
             messages, problem = [], str(exc)
 
@@ -144,7 +154,6 @@ def page_inference():
                     # Everything about this run is kept before the slow word explanation, so a click
                     # during it cannot leave the last run's file columns beside the new answer.
                     st.session_state["file_columns"] = others
-                    st.session_state["file_name"] = uploaded.name if uploaded is not None else None
                     st.session_state["run_number"] = st.session_state.get("run_number", 0) + 1
                     single = len(messages) == 1
                     st.session_state["feedback_id_box"] = (
