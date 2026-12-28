@@ -179,7 +179,7 @@ def show_confused_pairs() -> None:
     if not pairs:
         return
     st.caption("The most common mix ups of the served model, each with one real test message.")
-    st.dataframe(
+    st.table(
         [
             {
                 "true intent": readable(p["true"]),
@@ -189,8 +189,8 @@ def show_confused_pairs() -> None:
             }
             for p in pairs
         ],
-        width="stretch",
         hide_index=True,
+        alt="The commonest wrong answers: the true intent, the intent it was taken for, how often, and an example",
     )
 
 
