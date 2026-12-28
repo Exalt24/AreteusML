@@ -8,7 +8,7 @@
 
 **The Keras baseline**: a `TextVectorization` layer in TF-IDF mode (10,000 uni and bigram features), a 256 unit dense layer, dropout and a 77 way softmax, with early stopping on validation loss. It takes raw strings. TensorFlow is an optional extra (`uv sync --extra tf`, `tensorflow-cpu`).
 
-Measured on 2026-12-15, CPU only, on the existing split (train 9,158, validation 1,962, test 1,963 rows; seed 42), one run of `python -m ml.mlops.run` ([`docs/mlops/results-2026-12-15.json`](mlops/results-2026-12-15.json)):
+Measured on 2026-12-15, CPU only, on the split the repo had then (all 13,083 messages pooled: train 9,158, validation 1,962, test 1,963; seed 42; today's split keeps the official test file, so these figures are not comparable with the README table), one run of `python -m ml.mlops.run` ([`docs/mlops/results-2026-12-15.json`](mlops/results-2026-12-15.json)):
 
 | Model | Registry version | Val F1 macro | Test accuracy | Test F1 macro | Train time | Gate |
 |-------|------------------|--------------|---------------|---------------|------------|------|
@@ -16,7 +16,7 @@ Measured on 2026-12-15, CPU only, on the existing split (train 9,158, validation
 | TF-IDF + LinearSVM | v2 | 0.8850 | 87.62% | 0.8774 | 0.5 s | promoted (0.8850 vs 0.8604) |
 | Keras TF-IDF + Dense | v3 | 0.8733 | 86.40% | 0.8654 | 8.1 s | refused (0.8733 vs 0.8850) |
 
-The Keras model came out 1.2 points of test accuracy behind the linear SVM, so the gate kept v2 as champion. ModernBERT is not in this table because its weights are not in the repo. A second run gave identical metrics and stamps.
+The Keras model came out 1.2 points of test accuracy behind the linear SVM, so the gate kept v2 as champion. ModernBERT is not in this table: the run compares the lightweight candidates. A second run gave identical metrics and stamps.
 
 ```bash
 uv sync --extra dev --extra tf

@@ -1,0 +1,18 @@
+{
+  "pytorch_fp32_ms": 20.150886999908835,
+  "onnx_fp32_ms": 10.776831000111997,
+  "onnx_int8_ms": 6.586321006761864,
+  "n_samples": 100,
+  "speedup_onnx_fp32": 1.87,
+  "speedup_onnx_int8": 3.06,
+  "onnx_fp32_test": {
+    "accuracy": 0.9324675324675324,
+    "f1_macro": 0.9323561681495661,
+    "test_rows": 3080
+  },
+  "onnx_int8_test": {
+    "accuracy": 0.9279220779220779,
+    "f1_macro": 0.9278427468044129,
+    "test_rows": 3080
+  }
+}

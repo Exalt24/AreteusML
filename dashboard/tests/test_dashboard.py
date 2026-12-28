@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import contextlib
+import json
+import tempfile
 from pathlib import Path
 
 import httpx
@@ -230,10 +232,24 @@ def test_statistics_offer_another_try_when_the_api_is_off(monkeypatch):
     assert any(b.label == "Try again" for b in at.button)
 
 
-def test_the_published_comparison_figures_are_on_screen(no_reports):
+def test_the_committed_reports_are_on_screen(monkeypatch):
+    results = Path(__file__).resolve().parents[2] / "results"
+    monkeypatch.setenv("ARTIFACTS_DIR", str(results))
+    modernbert = json.loads((results / "modernbert" / "test_metrics.json").read_text())
+    baselines = json.loads((results / "baseline" / "baseline_metrics.json").read_text())
     at = run("Model Comparison")
-    assert [m.label for m in at.metric][-1] == "ModernBERT accuracy"
-    assert at.metric[-1].value == "91.3%"
+    shown = {m.label: m.value for m in at.metric}
+    assert shown["ModernBERT accuracy"] == f"{modernbert['accuracy'] * 100:.1f}%"
+    for name, saved in baselines.items():
+        assert shown[f"{name} accuracy"] == f"{saved['accuracy'] * 100:.1f}%"
+
+
+def test_your_own_reports_replace_the_published_ones(tmp_path):
+    own, published = tmp_path / "own", tmp_path / "published"
+    assert app.reports(own, published, "done.json") == published
+    own.mkdir()
+    (own / "done.json").write_text("{}")
+    assert app.reports(own, published, "done.json") == own
 
 
 def test_the_page_is_kept_in_the_address():
@@ -255,7 +271,12 @@ def test_a_csv_without_a_text_column_never_loses_or_guesses_a_column():
 
 def test_a_new_prediction_replaces_the_id_on_the_feedback_page(monkeypatch):
     ids = iter(["1" * 32, "2" * 32])
-    monkeypatch.setattr(httpx, "post", lambda url, **kw: reply(prediction(pid=next(ids))))
+
+    def post(url, **kw):
+        # The words behind an answer are a second request and take no new ID.
+        return reply({"words": []}) if url.endswith("/explain") else reply(prediction(pid=next(ids)))
+
+    monkeypatch.setattr(httpx, "post", post)
     monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0, "top_corrected_classes": []}))
     at = run("Inference")
     for message, expected in (("one", "1" * 32), ("two", "2" * 32)):
@@ -367,14 +388,49 @@ def test_reports_of_the_wrong_shape_are_named_and_never_crash(no_reports, monkey
         assert "does not hold the expected scores" in words(run("Overview").error)
 
 
-def test_baseline_accuracy_comes_from_the_saved_report(no_reports):
+def test_only_models_with_saved_scores_get_a_card(no_reports):
     folder = no_reports / "baseline"
     folder.mkdir()
-    (folder / "TF-IDF_+_SVM_per_class.csv").write_text(
-        "class,precision,recall,f1-score,support\na,1,0.5,0.6,10\nb,1,1.0,0.8,30\n", encoding="utf-8"
+    (folder / "baseline_metrics.json").write_text(
+        json.dumps({"TF-IDF + SVM": {"accuracy": 0.875, "f1_macro": 0.7, "latency_ms": 0.42}}), encoding="utf-8"
     )
     at = run("Model Comparison")
-    assert at.metric[0].value == "87.5%"
+    assert [(m.label, m.value) for m in at.metric] == [("TF-IDF + SVM accuracy", "87.5%")]
+    assert "F1: 0.700 | 0.4ms" in words(at.caption)
+
+
+def test_the_words_behind_an_answer_are_shown(monkeypatch):
+    def post(url, **kw):
+        if url.endswith("/predict/explain"):
+            return reply({"words": [{"word": "my", "weight": 0.001}, {"word": "card", "weight": 0.62}]})
+        runners_up = [
+            {"label_name": "card_arrival", "confidence": 0.93},
+            {"label_name": "lost_card", "confidence": 0.04},
+        ]
+        return reply({**prediction(), "alternatives": runners_up})
+
+    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0, "top_corrected_classes": []}))
+    at = run("Inference")
+    at.text_area[0].set_value("my card").run()
+    next(b for b in at.button if b.label == "Predict").click().run()
+    assert "Next most likely: lost_card (4.0%)" in words(at.caption)
+    assert "card 62" in words(at.text)
+    assert "my 0" not in words(at.text)
+
+
+def test_an_answer_still_shows_when_the_words_cannot_be_had(monkeypatch):
+    def post(url, **kw):
+        if url.endswith("/predict/explain"):
+            return reply({"detail": "slow down"}, status=429)
+        return reply(prediction())
+
+    monkeypatch.setattr(httpx, "post", post)
+    at = run("Inference")
+    at.text_area[0].set_value("my card").run()
+    next(b for b in at.button if b.label == "Predict").click().run()
+    assert at.metric[0].value == "card_arrival"
+    assert not at.error
 
 
 def test_each_page_change_is_counted_once_so_the_browser_step_runs_once(monkeypatch):
@@ -390,8 +446,15 @@ def test_each_page_change_is_counted_once_so_the_browser_step_runs_once(monkeypa
 def test_downloads_and_odd_files_read_cleanly():
     assert app.messages_from_file("a.csv", b"Customer message\nwhere is my card\n") == ["where is my card"]
     assert app.messages_from_file("a.csv", b"text\nNone\nN/A\n7\n") == ["None", "N/A", "7"]
-    at = run("Model Comparison")
-    assert at.download_button
+    with contextlib.ExitStack() as stack:
+        folder = Path(stack.enter_context(tempfile.TemporaryDirectory()))
+        (folder / "baseline").mkdir()
+        (folder / "baseline" / "baseline_metrics.json").write_text(
+            json.dumps({"TF-IDF + SVM": {"accuracy": 0.5, "f1_macro": 0.5}}), encoding="utf-8"
+        )
+        stack.enter_context(pytest.MonkeyPatch.context()).setenv("ARTIFACTS_DIR", str(folder))
+        at = run("Model Comparison")
+        assert at.download_button
 
 
 def test_a_second_batch_starts_with_nothing_ticked(monkeypatch):

@@ -12,10 +12,14 @@ RUN pip install --no-cache-dir \
     loguru==0.8.0
 
 COPY dashboard/ ./dashboard/
+# The published run's reports, shown until you mount reports of your own.
+COPY results/ ./results/
 # The Feedback page lists the intent names from this one file.
 COPY ml/training/labels.py ./ml/training/labels.py
 
-RUN mkdir -p /app/dashboard/logs
+# The dashboard only writes its log, so it does not need root.
+RUN useradd --uid 1000 --create-home app && mkdir -p /app/dashboard/logs && chown app /app/dashboard/logs
+USER app
 
 EXPOSE 8501
 

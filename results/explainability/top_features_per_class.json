@@ -1,0 +1,6316 @@
+{
+  "0": [
+    {
+      "feature": "card",
+      "importance": 0.03564286217738463
+    },
+    {
+      "feature": "my card",
+      "importance": 0.020184365599804986
+    },
+    {
+      "feature": "up",
+      "importance": 0.017487299318350344
+    },
+    {
+      "feature": "how",
+      "importance": 0.014124375040156692
+    },
+    {
+      "feature": "top",
+      "importance": 0.01353543604588977
+    },
+    {
+      "feature": "top up",
+      "importance": 0.013490032647814452
+    },
+    {
+      "feature": "to",
+      "importance": 0.013129123535509378
+    },
+    {
+      "feature": "activating",
+      "importance": 0.012890095230215646
+    },
+    {
+      "feature": "app",
+      "importance": 0.010013240243037043
+    },
+    {
+      "feature": "link",
+      "importance": 0.008711560549093039
+    },
+    {
+      "feature": "it",
+      "importance": 0.008495531954759043
+    },
+    {
+      "feature": "why",
+      "importance": 0.008389756687723245
+    },
+    {
+      "feature": "pay",
+      "importance": 0.008308608210284165
+    },
+    {
+      "feature": "where",
+      "importance": 0.008134514514035266
+    },
+    {
+      "feature": "how do",
+      "importance": 0.008037391137126142
+    },
+    {
+      "feature": "activate",
+      "importance": 0.007940753857867605
+    },
+    {
+      "feature": "how can",
+      "importance": 0.007790647561301175
+    },
+    {
+      "feature": "activating my",
+      "importance": 0.006973989100408377
+    },
+    {
+      "feature": "the app",
+      "importance": 0.0067363244020877955
+    },
+    {
+      "feature": "is",
+      "importance": 0.006179054297796431
+    }
+  ],
+  "1": [
+    {
+      "feature": "card",
+      "importance": 0.03761409676341071
+    },
+    {
+      "feature": "top",
+      "importance": 0.01581375731072985
+    },
+    {
+      "feature": "for",
+      "importance": 0.012270975387541178
+    },
+    {
+      "feature": "account",
+      "importance": 0.011476351069454035
+    },
+    {
+      "feature": "top up",
+      "importance": 0.01117769567321046
+    },
+    {
+      "feature": "an",
+      "importance": 0.01027536704597693
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.010183651046684268
+    },
+    {
+      "feature": "how do",
+      "importance": 0.008958888688734441
+    },
+    {
+      "feature": "have",
+      "importance": 0.008905999198122126
+    },
+    {
+      "feature": "why",
+      "importance": 0.008881721683316047
+    },
+    {
+      "feature": "the",
+      "importance": 0.008421182535764576
+    },
+    {
+      "feature": "do you",
+      "importance": 0.008208816129817352
+    },
+    {
+      "feature": "my account",
+      "importance": 0.007746261175259284
+    },
+    {
+      "feature": "money",
+      "importance": 0.007022023668103796
+    },
+    {
+      "feature": "in",
+      "importance": 0.006964827956935763
+    },
+    {
+      "feature": "is",
+      "importance": 0.006753818646487123
+    },
+    {
+      "feature": "how can",
+      "importance": 0.00599935494691769
+    },
+    {
+      "feature": "for my",
+      "importance": 0.005982709434453438
+    },
+    {
+      "feature": "my card",
+      "importance": 0.0056852937356547464
+    },
+    {
+      "feature": "an account",
+      "importance": 0.0055957868122015995
+    }
+  ],
+  "2": [
+    {
+      "feature": "pay",
+      "importance": 0.03642673170227634
+    },
+    {
+      "feature": "google",
+      "importance": 0.02337228140190024
+    },
+    {
+      "feature": "card",
+      "importance": 0.01673519195343109
+    },
+    {
+      "feature": "google pay",
+      "importance": 0.016714302385854852
+    },
+    {
+      "feature": "top",
+      "importance": 0.014034127601945539
+    },
+    {
+      "feature": "up",
+      "importance": 0.012752848630554016
+    },
+    {
+      "feature": "apple",
+      "importance": 0.012293267270777862
+    },
+    {
+      "feature": "top up",
+      "importance": 0.010104080690087591
+    },
+    {
+      "feature": "for my",
+      "importance": 0.007388922442846769
+    },
+    {
+      "feature": "apple pay",
+      "importance": 0.0067156803815328295
+    },
+    {
+      "feature": "how",
+      "importance": 0.006110100868870887
+    },
+    {
+      "feature": "my top",
+      "importance": 0.006100467861080265
+    },
+    {
+      "feature": "my card",
+      "importance": 0.005886601397063228
+    },
+    {
+      "feature": "in",
+      "importance": 0.005420749653496707
+    },
+    {
+      "feature": "account",
+      "importance": 0.005181847970625816
+    },
+    {
+      "feature": "to pay",
+      "importance": 0.0051144621377958
+    },
+    {
+      "feature": "use",
+      "importance": 0.004778094548719038
+    },
+    {
+      "feature": "help",
+      "importance": 0.004591179755516446
+    },
+    {
+      "feature": "cash",
+      "importance": 0.004400656438539215
+    },
+    {
+      "feature": "the",
+      "importance": 0.004311647068249765
+    }
+  ],
+  "3": [
+    {
+      "feature": "atm",
+      "importance": 0.04395061384985755
+    },
+    {
+      "feature": "my",
+      "importance": 0.03788690084930521
+    },
+    {
+      "feature": "atms",
+      "importance": 0.023613262531953588
+    },
+    {
+      "feature": "withdraw money",
+      "importance": 0.017782272338931142
+    },
+    {
+      "feature": "money",
+      "importance": 0.017429523975655628
+    },
+    {
+      "feature": "the",
+      "importance": 0.01704806010622394
+    },
+    {
+      "feature": "withdraw",
+      "importance": 0.01514582318543081
+    },
+    {
+      "feature": "can",
+      "importance": 0.014976249268876802
+    },
+    {
+      "feature": "what",
+      "importance": 0.01451358435807123
+    },
+    {
+      "feature": "why",
+      "importance": 0.014293635063922793
+    },
+    {
+      "feature": "the atm",
+      "importance": 0.012617499159066776
+    },
+    {
+      "feature": "use",
+      "importance": 0.010468285271893056
+    },
+    {
+      "feature": "for",
+      "importance": 0.01041456722639634
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.009511759590036115
+    },
+    {
+      "feature": "how do",
+      "importance": 0.008460416085770205
+    },
+    {
+      "feature": "up",
+      "importance": 0.00832202034868251
+    },
+    {
+      "feature": "where",
+      "importance": 0.007672042329854789
+    },
+    {
+      "feature": "change",
+      "importance": 0.007568525846741274
+    },
+    {
+      "feature": "you",
+      "importance": 0.007563970194865077
+    },
+    {
+      "feature": "was",
+      "importance": 0.007384454754229547
+    }
+  ],
+  "4": [
+    {
+      "feature": "top",
+      "importance": 0.021894844684751398
+    },
+    {
+      "feature": "card",
+      "importance": 0.020608454068974463
+    },
+    {
+      "feature": "automatically",
+      "importance": 0.020075380366131674
+    },
+    {
+      "feature": "my",
+      "importance": 0.019562114774552063
+    },
+    {
+      "feature": "can",
+      "importance": 0.01797121155283363
+    },
+    {
+      "feature": "up",
+      "importance": 0.008950469380264182
+    },
+    {
+      "feature": "was",
+      "importance": 0.007641953331025981
+    },
+    {
+      "feature": "it",
+      "importance": 0.007402276425532444
+    },
+    {
+      "feature": "how do",
+      "importance": 0.0071314642718502365
+    },
+    {
+      "feature": "when",
+      "importance": 0.007072110336919339
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.006488577877017764
+    },
+    {
+      "feature": "traveling",
+      "importance": 0.0060869146670065296
+    },
+    {
+      "feature": "why",
+      "importance": 0.005958113079320038
+    },
+    {
+      "feature": "my top",
+      "importance": 0.005694778358849354
+    },
+    {
+      "feature": "pay",
+      "importance": 0.005384431937256608
+    },
+    {
+      "feature": "for",
+      "importance": 0.005235047141975429
+    },
+    {
+      "feature": "with",
+      "importance": 0.005234070526293726
+    },
+    {
+      "feature": "me",
+      "importance": 0.005104705429000591
+    },
+    {
+      "feature": "top up",
+      "importance": 0.005104535319942824
+    },
+    {
+      "feature": "will",
+      "importance": 0.00505815765585659
+    }
+  ],
+  "5": [
+    {
+      "feature": "transfer",
+      "importance": 0.0331471296197251
+    },
+    {
+      "feature": "card",
+      "importance": 0.028580093459763332
+    },
+    {
+      "feature": "how",
+      "importance": 0.020870267775532855
+    },
+    {
+      "feature": "my card",
+      "importance": 0.018678274152861732
+    },
+    {
+      "feature": "top up",
+      "importance": 0.016973969506199872
+    },
+    {
+      "feature": "can",
+      "importance": 0.016770314970714843
+    },
+    {
+      "feature": "top",
+      "importance": 0.016240419940438625
+    },
+    {
+      "feature": "the",
+      "importance": 0.014597696596327061
+    },
+    {
+      "feature": "did",
+      "importance": 0.010674889809900813
+    },
+    {
+      "feature": "was",
+      "importance": 0.00999179260908358
+    },
+    {
+      "feature": "payment",
+      "importance": 0.009547577541610688
+    },
+    {
+      "feature": "up",
+      "importance": 0.009411392778739609
+    },
+    {
+      "feature": "see",
+      "importance": 0.009173626998964233
+    },
+    {
+      "feature": "there",
+      "importance": 0.009090602643996576
+    },
+    {
+      "feature": "that",
+      "importance": 0.008453824237985514
+    },
+    {
+      "feature": "not",
+      "importance": 0.008433582414885947
+    },
+    {
+      "feature": "made",
+      "importance": 0.008300607820339347
+    },
+    {
+      "feature": "cash",
+      "importance": 0.008189809128453707
+    },
+    {
+      "feature": "get",
+      "importance": 0.008135050860102138
+    },
+    {
+      "feature": "transfer not",
+      "importance": 0.007965272847066945
+    }
+  ],
+  "6": [
+    {
+      "feature": "transfer",
+      "importance": 0.03146181774508388
+    },
+    {
+      "feature": "can",
+      "importance": 0.029854645591577477
+    },
+    {
+      "feature": "top up",
+      "importance": 0.02707996724900489
+    },
+    {
+      "feature": "top",
+      "importance": 0.026256331722891494
+    },
+    {
+      "feature": "card",
+      "importance": 0.02243714159955419
+    },
+    {
+      "feature": "will",
+      "importance": 0.01886500676305496
+    },
+    {
+      "feature": "cash",
+      "importance": 0.015786990721192825
+    },
+    {
+      "feature": "my card",
+      "importance": 0.014359667883669089
+    },
+    {
+      "feature": "the",
+      "importance": 0.014026058984799418
+    },
+    {
+      "feature": "do",
+      "importance": 0.013688950136948158
+    },
+    {
+      "feature": "up",
+      "importance": 0.013353879918778611
+    },
+    {
+      "feature": "how",
+      "importance": 0.012449347814058914
+    },
+    {
+      "feature": "atm",
+      "importance": 0.010855074754826381
+    },
+    {
+      "feature": "how do",
+      "importance": 0.010676035704805617
+    },
+    {
+      "feature": "to",
+      "importance": 0.010138566541906318
+    },
+    {
+      "feature": "payment",
+      "importance": 0.009495090333949917
+    },
+    {
+      "feature": "but",
+      "importance": 0.008539595904264577
+    },
+    {
+      "feature": "account",
+      "importance": 0.007806201531400445
+    },
+    {
+      "feature": "still",
+      "importance": 0.007765844551016428
+    },
+    {
+      "feature": "and",
+      "importance": 0.0075355817824753046
+    }
+  ],
+  "7": [
+    {
+      "feature": "card",
+      "importance": 0.02974144777677699
+    },
+    {
+      "feature": "why",
+      "importance": 0.026095658285491208
+    },
+    {
+      "feature": "how",
+      "importance": 0.02469576235106942
+    },
+    {
+      "feature": "to",
+      "importance": 0.02343596203718555
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.021930992585664874
+    },
+    {
+      "feature": "my",
+      "importance": 0.019753202172738574
+    },
+    {
+      "feature": "not",
+      "importance": 0.017938634643483477
+    },
+    {
+      "feature": "up",
+      "importance": 0.017769165896478485
+    },
+    {
+      "feature": "the",
+      "importance": 0.017730995046487348
+    },
+    {
+      "feature": "can",
+      "importance": 0.016052873616194462
+    },
+    {
+      "feature": "my card",
+      "importance": 0.013659574536035599
+    },
+    {
+      "feature": "top",
+      "importance": 0.013621962682620677
+    },
+    {
+      "feature": "top up",
+      "importance": 0.012770692768855911
+    },
+    {
+      "feature": "declined",
+      "importance": 0.011579744676606623
+    },
+    {
+      "feature": "charged",
+      "importance": 0.0106588372876531
+    },
+    {
+      "feature": "is",
+      "importance": 0.010639487433669693
+    },
+    {
+      "feature": "for",
+      "importance": 0.010486461764874777
+    },
+    {
+      "feature": "in",
+      "importance": 0.009451068365739944
+    },
+    {
+      "feature": "use",
+      "importance": 0.009267819754533778
+    },
+    {
+      "feature": "money",
+      "importance": 0.00879102121988513
+    }
+  ],
+  "8": [
+    {
+      "feature": "my",
+      "importance": 0.04102660355215151
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.03855082251447156
+    },
+    {
+      "feature": "card",
+      "importance": 0.03255120113490176
+    },
+    {
+      "feature": "to",
+      "importance": 0.023590201214824896
+    },
+    {
+      "feature": "it",
+      "importance": 0.018609961559892627
+    },
+    {
+      "feature": "why",
+      "importance": 0.018574984769206156
+    },
+    {
+      "feature": "transaction",
+      "importance": 0.01641602573400058
+    },
+    {
+      "feature": "my account",
+      "importance": 0.014944336213564176
+    },
+    {
+      "feature": "my card",
+      "importance": 0.012092084040919599
+    },
+    {
+      "feature": "can",
+      "importance": 0.011248154631077438
+    },
+    {
+      "feature": "how do",
+      "importance": 0.010962676452276315
+    },
+    {
+      "feature": "help",
+      "importance": 0.009044536028745465
+    },
+    {
+      "feature": "atm",
+      "importance": 0.009002491645773625
+    },
+    {
+      "feature": "what",
+      "importance": 0.008499258952043856
+    },
+    {
+      "feature": "need",
+      "importance": 0.008413309035550778
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.008182232327276856
+    },
+    {
+      "feature": "how can",
+      "importance": 0.007792868894451243
+    },
+    {
+      "feature": "made",
+      "importance": 0.007655716454407297
+    },
+    {
+      "feature": "do",
+      "importance": 0.007178630727440739
+    },
+    {
+      "feature": "up",
+      "importance": 0.007024967381193303
+    }
+  ],
+  "9": [
+    {
+      "feature": "card",
+      "importance": 0.019074436053240745
+    },
+    {
+      "feature": "my card",
+      "importance": 0.013150572390352671
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.01178261451774426
+    },
+    {
+      "feature": "china",
+      "importance": 0.010129388357276397
+    },
+    {
+      "feature": "card is",
+      "importance": 0.009995582365074203
+    },
+    {
+      "feature": "new",
+      "importance": 0.009829978943547006
+    },
+    {
+      "feature": "expire",
+      "importance": 0.009030432835990766
+    },
+    {
+      "feature": "when my",
+      "importance": 0.007350500029401804
+    },
+    {
+      "feature": "is",
+      "importance": 0.007203311708184466
+    },
+    {
+      "feature": "for",
+      "importance": 0.007042721748630854
+    },
+    {
+      "feature": "will",
+      "importance": 0.007017605744751094
+    },
+    {
+      "feature": "my",
+      "importance": 0.006901340175966037
+    },
+    {
+      "feature": "in",
+      "importance": 0.006740676440288664
+    },
+    {
+      "feature": "do",
+      "importance": 0.006604568750954016
+    },
+    {
+      "feature": "up",
+      "importance": 0.006372372507774636
+    },
+    {
+      "feature": "to expire",
+      "importance": 0.006303360717787782
+    },
+    {
+      "feature": "can",
+      "importance": 0.005967304503133538
+    },
+    {
+      "feature": "top",
+      "importance": 0.005771985736184154
+    },
+    {
+      "feature": "and",
+      "importance": 0.005693336521797512
+    },
+    {
+      "feature": "what",
+      "importance": 0.005632875503956989
+    }
+  ],
+  "10": [
+    {
+      "feature": "card",
+      "importance": 0.06314581457361651
+    },
+    {
+      "feature": "my card",
+      "importance": 0.047210139355274544
+    },
+    {
+      "feature": "where",
+      "importance": 0.025892676077478246
+    },
+    {
+      "feature": "atm",
+      "importance": 0.02263031304014296
+    },
+    {
+      "feature": "is",
+      "importance": 0.022162937829778354
+    },
+    {
+      "feature": "to",
+      "importance": 0.019354584988570445
+    },
+    {
+      "feature": "why",
+      "importance": 0.018131956149606273
+    },
+    {
+      "feature": "pay",
+      "importance": 0.015385117695135786
+    },
+    {
+      "feature": "how",
+      "importance": 0.013706943789052066
+    },
+    {
+      "feature": "is the",
+      "importance": 0.013416110625434794
+    },
+    {
+      "feature": "atms",
+      "importance": 0.012939432403291828
+    },
+    {
+      "feature": "will",
+      "importance": 0.012856760794736261
+    },
+    {
+      "feature": "can",
+      "importance": 0.011369832986047084
+    },
+    {
+      "feature": "accept",
+      "importance": 0.011257868495524017
+    },
+    {
+      "feature": "use",
+      "importance": 0.010901523357396595
+    },
+    {
+      "feature": "top",
+      "importance": 0.01036899364219939
+    },
+    {
+      "feature": "it",
+      "importance": 0.010277921785846567
+    },
+    {
+      "feature": "for",
+      "importance": 0.010232167276136619
+    },
+    {
+      "feature": "can use",
+      "importance": 0.010076714741215671
+    },
+    {
+      "feature": "not",
+      "importance": 0.009702044882194486
+    }
+  ],
+  "11": [
+    {
+      "feature": "card",
+      "importance": 0.06282624436040787
+    },
+    {
+      "feature": "my card",
+      "importance": 0.03688864249140926
+    },
+    {
+      "feature": "how",
+      "importance": 0.023515253201360872
+    },
+    {
+      "feature": "can",
+      "importance": 0.022601818931596407
+    },
+    {
+      "feature": "money",
+      "importance": 0.016384121670953086
+    },
+    {
+      "feature": "payment",
+      "importance": 0.015582319939188967
+    },
+    {
+      "feature": "do",
+      "importance": 0.015004043105069465
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.014695092876321196
+    },
+    {
+      "feature": "how do",
+      "importance": 0.01392400391531826
+    },
+    {
+      "feature": "what",
+      "importance": 0.013339120255695336
+    },
+    {
+      "feature": "use",
+      "importance": 0.013107170910312533
+    },
+    {
+      "feature": "still",
+      "importance": 0.01292916521520745
+    },
+    {
+      "feature": "my new",
+      "importance": 0.012526435173704718
+    },
+    {
+      "feature": "was",
+      "importance": 0.012406347273313377
+    },
+    {
+      "feature": "app",
+      "importance": 0.011943607180236886
+    },
+    {
+      "feature": "new card",
+      "importance": 0.009753034502210755
+    },
+    {
+      "feature": "get",
+      "importance": 0.009667699058981396
+    },
+    {
+      "feature": "me",
+      "importance": 0.009557545824573774
+    },
+    {
+      "feature": "the app",
+      "importance": 0.008518142464986568
+    },
+    {
+      "feature": "declined",
+      "importance": 0.0085013629934223
+    }
+  ],
+  "12": [
+    {
+      "feature": "my card",
+      "importance": 0.05907309281563177
+    },
+    {
+      "feature": "do",
+      "importance": 0.030945999530721323
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.028337824484475523
+    },
+    {
+      "feature": "money",
+      "importance": 0.023454524338780546
+    },
+    {
+      "feature": "card",
+      "importance": 0.02064182619278444
+    },
+    {
+      "feature": "when",
+      "importance": 0.01822175490903576
+    },
+    {
+      "feature": "delivered",
+      "importance": 0.01644696840254438
+    },
+    {
+      "feature": "it",
+      "importance": 0.016226652495805884
+    },
+    {
+      "feature": "how do",
+      "importance": 0.016148450869389555
+    },
+    {
+      "feature": "can",
+      "importance": 0.01466851459077597
+    },
+    {
+      "feature": "my",
+      "importance": 0.014578352439604182
+    },
+    {
+      "feature": "up",
+      "importance": 0.013881355312066428
+    },
+    {
+      "feature": "what is",
+      "importance": 0.013352710813355042
+    },
+    {
+      "feature": "where",
+      "importance": 0.013154912083608432
+    },
+    {
+      "feature": "will",
+      "importance": 0.012108287626985726
+    },
+    {
+      "feature": "to",
+      "importance": 0.012032659355472076
+    },
+    {
+      "feature": "arrive",
+      "importance": 0.011799443666750089
+    },
+    {
+      "feature": "how can",
+      "importance": 0.011701827740512259
+    },
+    {
+      "feature": "for",
+      "importance": 0.011215480898693739
+    },
+    {
+      "feature": "need",
+      "importance": 0.009699917621230677
+    }
+  ],
+  "13": [
+    {
+      "feature": "card",
+      "importance": 0.07727373195044912
+    },
+    {
+      "feature": "link",
+      "importance": 0.0375122270398605
+    },
+    {
+      "feature": "it",
+      "importance": 0.03248303192431341
+    },
+    {
+      "feature": "app",
+      "importance": 0.03228695163142579
+    },
+    {
+      "feature": "how do",
+      "importance": 0.02091425528104308
+    },
+    {
+      "feature": "the app",
+      "importance": 0.020669175339714917
+    },
+    {
+      "feature": "how",
+      "importance": 0.018988633087323233
+    },
+    {
+      "feature": "is",
+      "importance": 0.016393562059457866
+    },
+    {
+      "feature": "money",
+      "importance": 0.01466987610376071
+    },
+    {
+      "feature": "in",
+      "importance": 0.014003684221814843
+    },
+    {
+      "feature": "my card",
+      "importance": 0.01273878542073888
+    },
+    {
+      "feature": "top",
+      "importance": 0.012292743093804981
+    },
+    {
+      "feature": "to",
+      "importance": 0.009997317618922722
+    },
+    {
+      "feature": "top up",
+      "importance": 0.009797499727336002
+    },
+    {
+      "feature": "atm",
+      "importance": 0.009692104798409186
+    },
+    {
+      "feature": "why",
+      "importance": 0.009554571066963474
+    },
+    {
+      "feature": "do",
+      "importance": 0.009138590735336191
+    },
+    {
+      "feature": "payment",
+      "importance": 0.008832040852322335
+    },
+    {
+      "feature": "my",
+      "importance": 0.008004514076891862
+    },
+    {
+      "feature": "was",
+      "importance": 0.007375140621422426
+    }
+  ],
+  "14": [
+    {
+      "feature": "card",
+      "importance": 0.06387094209938458
+    },
+    {
+      "feature": "my card",
+      "importance": 0.05921255419382255
+    },
+    {
+      "feature": "up",
+      "importance": 0.023672593600971875
+    },
+    {
+      "feature": "what",
+      "importance": 0.022057377837328508
+    },
+    {
+      "feature": "payment",
+      "importance": 0.021474310631021426
+    },
+    {
+      "feature": "atm",
+      "importance": 0.021443139629254128
+    },
+    {
+      "feature": "top up",
+      "importance": 0.021245507946171166
+    },
+    {
+      "feature": "top",
+      "importance": 0.020121783732310963
+    },
+    {
+      "feature": "how",
+      "importance": 0.01763179650475196
+    },
+    {
+      "feature": "why",
+      "importance": 0.01757862185527763
+    },
+    {
+      "feature": "working",
+      "importance": 0.01610067187512219
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.014936234043105075
+    },
+    {
+      "feature": "use",
+      "importance": 0.013558448722765628
+    },
+    {
+      "feature": "my",
+      "importance": 0.012925838410651584
+    },
+    {
+      "feature": "where",
+      "importance": 0.012014594469172427
+    },
+    {
+      "feature": "work",
+      "importance": 0.011770899802606675
+    },
+    {
+      "feature": "money",
+      "importance": 0.011641763105767738
+    },
+    {
+      "feature": "that",
+      "importance": 0.011046422385524508
+    },
+    {
+      "feature": "me",
+      "importance": 0.010254895507887525
+    },
+    {
+      "feature": "card is",
+      "importance": 0.010028449092927019
+    }
+  ],
+  "15": [
+    {
+      "feature": "card",
+      "importance": 0.06381009599893295
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.040375781519455936
+    },
+    {
+      "feature": "atm",
+      "importance": 0.030485304913067366
+    },
+    {
+      "feature": "charged",
+      "importance": 0.030135425795817947
+    },
+    {
+      "feature": "my card",
+      "importance": 0.023747755568006932
+    },
+    {
+      "feature": "money",
+      "importance": 0.02181665571054803
+    },
+    {
+      "feature": "fee",
+      "importance": 0.021042226490031863
+    },
+    {
+      "feature": "when",
+      "importance": 0.0201976626352099
+    },
+    {
+      "feature": "cash",
+      "importance": 0.019553483653885574
+    },
+    {
+      "feature": "top",
+      "importance": 0.015986506219769225
+    },
+    {
+      "feature": "on",
+      "importance": 0.014639585370923181
+    },
+    {
+      "feature": "top up",
+      "importance": 0.014158665022036608
+    },
+    {
+      "feature": "why",
+      "importance": 0.014119960930186484
+    },
+    {
+      "feature": "payment",
+      "importance": 0.013637690946844876
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.011948624033249167
+    },
+    {
+      "feature": "have",
+      "importance": 0.01180919947642375
+    },
+    {
+      "feature": "you",
+      "importance": 0.011608603089338181
+    },
+    {
+      "feature": "with",
+      "importance": 0.011496723210367902
+    },
+    {
+      "feature": "up",
+      "importance": 0.011496463888402576
+    },
+    {
+      "feature": "fees",
+      "importance": 0.011478660805805957
+    }
+  ],
+  "16": [
+    {
+      "feature": "payment",
+      "importance": 0.052882084087629184
+    },
+    {
+      "feature": "do",
+      "importance": 0.02443807452820801
+    },
+    {
+      "feature": "can",
+      "importance": 0.019081719767553594
+    },
+    {
+      "feature": "why",
+      "importance": 0.01764075012420134
+    },
+    {
+      "feature": "make",
+      "importance": 0.017156292352592604
+    },
+    {
+      "feature": "my",
+      "importance": 0.016860790985366685
+    },
+    {
+      "feature": "app",
+      "importance": 0.014824988676304529
+    },
+    {
+      "feature": "there",
+      "importance": 0.013883533347491865
+    },
+    {
+      "feature": "with",
+      "importance": 0.013750478798989892
+    },
+    {
+      "feature": "pending",
+      "importance": 0.013651930176927174
+    },
+    {
+      "feature": "you",
+      "importance": 0.01279168156872
+    },
+    {
+      "feature": "cash",
+      "importance": 0.011624172048563522
+    },
+    {
+      "feature": "this",
+      "importance": 0.01160577348680701
+    },
+    {
+      "feature": "charge",
+      "importance": 0.01089832741288406
+    },
+    {
+      "feature": "debit",
+      "importance": 0.010359965444351806
+    },
+    {
+      "feature": "was",
+      "importance": 0.009949700395924415
+    },
+    {
+      "feature": "that",
+      "importance": 0.008388005010931978
+    },
+    {
+      "feature": "money",
+      "importance": 0.008257665670175393
+    },
+    {
+      "feature": "not",
+      "importance": 0.008231251819132084
+    },
+    {
+      "feature": "an",
+      "importance": 0.00809550635153175
+    }
+  ],
+  "17": [
+    {
+      "feature": "how",
+      "importance": 0.04254670231786263
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.03352476056148885
+    },
+    {
+      "feature": "cash",
+      "importance": 0.030832545128206042
+    },
+    {
+      "feature": "what",
+      "importance": 0.027939914277487533
+    },
+    {
+      "feature": "do",
+      "importance": 0.017690772552779666
+    },
+    {
+      "feature": "rate",
+      "importance": 0.01692830141772976
+    },
+    {
+      "feature": "atm",
+      "importance": 0.016635650005483785
+    },
+    {
+      "feature": "what is",
+      "importance": 0.016041212003113415
+    },
+    {
+      "feature": "the",
+      "importance": 0.015834406147695115
+    },
+    {
+      "feature": "money",
+      "importance": 0.013963883842195943
+    },
+    {
+      "feature": "currency",
+      "importance": 0.013334643007399047
+    },
+    {
+      "feature": "payment",
+      "importance": 0.012985200098596918
+    },
+    {
+      "feature": "on",
+      "importance": 0.012695547970520471
+    },
+    {
+      "feature": "something",
+      "importance": 0.012421418040313721
+    },
+    {
+      "feature": "do you",
+      "importance": 0.012328857675516907
+    },
+    {
+      "feature": "how do",
+      "importance": 0.012130906807020782
+    },
+    {
+      "feature": "get",
+      "importance": 0.012099988269216804
+    },
+    {
+      "feature": "charged",
+      "importance": 0.011693481816844735
+    },
+    {
+      "feature": "on my",
+      "importance": 0.009735635778130048
+    },
+    {
+      "feature": "incorrect",
+      "importance": 0.008673716885053508
+    }
+  ],
+  "18": [
+    {
+      "feature": "atm",
+      "importance": 0.05144340945265357
+    },
+    {
+      "feature": "card",
+      "importance": 0.05081831423219045
+    },
+    {
+      "feature": "my card",
+      "importance": 0.03841230473985066
+    },
+    {
+      "feature": "do",
+      "importance": 0.02344730638687297
+    },
+    {
+      "feature": "the",
+      "importance": 0.023443469831136175
+    },
+    {
+      "feature": "my",
+      "importance": 0.01937127518513108
+    },
+    {
+      "feature": "the atm",
+      "importance": 0.01673563536656713
+    },
+    {
+      "feature": "money",
+      "importance": 0.012261309945574223
+    },
+    {
+      "feature": "is",
+      "importance": 0.011564014021407278
+    },
+    {
+      "feature": "can",
+      "importance": 0.011500237964393114
+    },
+    {
+      "feature": "why",
+      "importance": 0.011091549666792589
+    },
+    {
+      "feature": "what",
+      "importance": 0.011002548917989161
+    },
+    {
+      "feature": "for",
+      "importance": 0.009343567672784539
+    },
+    {
+      "feature": "me",
+      "importance": 0.009250092059737237
+    },
+    {
+      "feature": "to",
+      "importance": 0.008985808363122521
+    },
+    {
+      "feature": "stuck",
+      "importance": 0.00851756903139142
+    },
+    {
+      "feature": "app",
+      "importance": 0.008447521880580565
+    },
+    {
+      "feature": "how can",
+      "importance": 0.008283289146895561
+    },
+    {
+      "feature": "use",
+      "importance": 0.008248896691254151
+    },
+    {
+      "feature": "cash",
+      "importance": 0.007881035202354093
+    }
+  ],
+  "19": [
+    {
+      "feature": "card",
+      "importance": 0.07127949268811276
+    },
+    {
+      "feature": "atm",
+      "importance": 0.03715716611400803
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.03593963319412131
+    },
+    {
+      "feature": "my card",
+      "importance": 0.03143604780149654
+    },
+    {
+      "feature": "cash",
+      "importance": 0.029028751987006888
+    },
+    {
+      "feature": "my",
+      "importance": 0.027574460647242446
+    },
+    {
+      "feature": "charged",
+      "importance": 0.027205696367304272
+    },
+    {
+      "feature": "for",
+      "importance": 0.025698699263627566
+    },
+    {
+      "feature": "money",
+      "importance": 0.022761749336951596
+    },
+    {
+      "feature": "there",
+      "importance": 0.019393064931777348
+    },
+    {
+      "feature": "fee",
+      "importance": 0.015849206621182117
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.015816799583624693
+    },
+    {
+      "feature": "can",
+      "importance": 0.0157326463468343
+    },
+    {
+      "feature": "to",
+      "importance": 0.015352389058756433
+    },
+    {
+      "feature": "is",
+      "importance": 0.014149676454737414
+    },
+    {
+      "feature": "pending",
+      "importance": 0.012204518063073726
+    },
+    {
+      "feature": "why",
+      "importance": 0.011857498163450546
+    },
+    {
+      "feature": "app",
+      "importance": 0.011029038360865141
+    },
+    {
+      "feature": "not",
+      "importance": 0.010193829773934767
+    },
+    {
+      "feature": "withdrawal",
+      "importance": 0.00925377241771526
+    }
+  ],
+  "20": [
+    {
+      "feature": "payment",
+      "importance": 0.0344234113552574
+    },
+    {
+      "feature": "app",
+      "importance": 0.027273144808314807
+    },
+    {
+      "feature": "cash",
+      "importance": 0.022564926954084425
+    },
+    {
+      "feature": "money",
+      "importance": 0.022311936476372817
+    },
+    {
+      "feature": "why",
+      "importance": 0.020255614734125005
+    },
+    {
+      "feature": "how",
+      "importance": 0.018963815494042226
+    },
+    {
+      "feature": "pending",
+      "importance": 0.01723328368673642
+    },
+    {
+      "feature": "for",
+      "importance": 0.016909412703418426
+    },
+    {
+      "feature": "help",
+      "importance": 0.01630537771170717
+    },
+    {
+      "feature": "is",
+      "importance": 0.01520277806391258
+    },
+    {
+      "feature": "do",
+      "importance": 0.01397518648150158
+    },
+    {
+      "feature": "that",
+      "importance": 0.013218761059201304
+    },
+    {
+      "feature": "withdraw",
+      "importance": 0.012934465291836417
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.012816696364251208
+    },
+    {
+      "feature": "someone",
+      "importance": 0.012530527265074427
+    },
+    {
+      "feature": "charged",
+      "importance": 0.011085523962284185
+    },
+    {
+      "feature": "withdrawal",
+      "importance": 0.010916204558628557
+    },
+    {
+      "feature": "top up",
+      "importance": 0.010875320411827377
+    },
+    {
+      "feature": "there",
+      "importance": 0.010634478168529825
+    },
+    {
+      "feature": "an",
+      "importance": 0.010495884436357607
+    }
+  ],
+  "21": [
+    {
+      "feature": "can",
+      "importance": 0.03932402635259297
+    },
+    {
+      "feature": "my",
+      "importance": 0.02662171086469521
+    },
+    {
+      "feature": "change",
+      "importance": 0.025205346033416173
+    },
+    {
+      "feature": "change my",
+      "importance": 0.022567229076611142
+    },
+    {
+      "feature": "to",
+      "importance": 0.020694843114429148
+    },
+    {
+      "feature": "pin",
+      "importance": 0.020505349054172818
+    },
+    {
+      "feature": "my card",
+      "importance": 0.01707987143149592
+    },
+    {
+      "feature": "atm",
+      "importance": 0.016456587558171545
+    },
+    {
+      "feature": "how",
+      "importance": 0.012216568198757764
+    },
+    {
+      "feature": "in",
+      "importance": 0.01202231289658723
+    },
+    {
+      "feature": "how do",
+      "importance": 0.01198391071889611
+    },
+    {
+      "feature": "me",
+      "importance": 0.010319048805778708
+    },
+    {
+      "feature": "is",
+      "importance": 0.010223130460801127
+    },
+    {
+      "feature": "currency",
+      "importance": 0.010103799892805155
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.009753817416100574
+    },
+    {
+      "feature": "get",
+      "importance": 0.009285488844863054
+    },
+    {
+      "feature": "my pin",
+      "importance": 0.009010985044160535
+    },
+    {
+      "feature": "do",
+      "importance": 0.008065212622792046
+    },
+    {
+      "feature": "on",
+      "importance": 0.00778993565742338
+    },
+    {
+      "feature": "unblock",
+      "importance": 0.007687695887282333
+    }
+  ],
+  "22": [
+    {
+      "feature": "card",
+      "importance": 0.035918176274651076
+    },
+    {
+      "feature": "my card",
+      "importance": 0.021097187279163255
+    },
+    {
+      "feature": "someone",
+      "importance": 0.020431578148478197
+    },
+    {
+      "feature": "money",
+      "importance": 0.01855241939102641
+    },
+    {
+      "feature": "has",
+      "importance": 0.014737891522398119
+    },
+    {
+      "feature": "charged",
+      "importance": 0.014102943168762698
+    },
+    {
+      "feature": "can",
+      "importance": 0.013907861706873798
+    },
+    {
+      "feature": "up",
+      "importance": 0.01376143695947945
+    },
+    {
+      "feature": "payment",
+      "importance": 0.012494644842378055
+    },
+    {
+      "feature": "the",
+      "importance": 0.010385822833381561
+    },
+    {
+      "feature": "if",
+      "importance": 0.010232385448418958
+    },
+    {
+      "feature": "top",
+      "importance": 0.008910735258753799
+    },
+    {
+      "feature": "top up",
+      "importance": 0.008792290395643613
+    },
+    {
+      "feature": "use",
+      "importance": 0.008220336073076269
+    },
+    {
+      "feature": "my",
+      "importance": 0.00804088711260149
+    },
+    {
+      "feature": "why",
+      "importance": 0.007780972207583221
+    },
+    {
+      "feature": "cash",
+      "importance": 0.007628576250290406
+    },
+    {
+      "feature": "it",
+      "importance": 0.007607815467725306
+    },
+    {
+      "feature": "in",
+      "importance": 0.007533508476027744
+    },
+    {
+      "feature": "think",
+      "importance": 0.007464213845127514
+    }
+  ],
+  "23": [
+    {
+      "feature": "contactless",
+      "importance": 0.04179155074476617
+    },
+    {
+      "feature": "do",
+      "importance": 0.021076398007375142
+    },
+    {
+      "feature": "how can",
+      "importance": 0.017695691248815502
+    },
+    {
+      "feature": "can",
+      "importance": 0.014214455141511569
+    },
+    {
+      "feature": "how",
+      "importance": 0.01339432319103775
+    },
+    {
+      "feature": "the",
+      "importance": 0.013297453891648265
+    },
+    {
+      "feature": "what",
+      "importance": 0.01109587849705706
+    },
+    {
+      "feature": "my",
+      "importance": 0.010430376670540866
+    },
+    {
+      "feature": "would",
+      "importance": 0.009827555250954854
+    },
+    {
+      "feature": "how do",
+      "importance": 0.009445447306662363
+    },
+    {
+      "feature": "new card",
+      "importance": 0.008958665831844964
+    },
+    {
+      "feature": "app",
+      "importance": 0.007240788225617566
+    },
+    {
+      "feature": "top",
+      "importance": 0.007074286705817801
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.006730781056227098
+    },
+    {
+      "feature": "problem",
+      "importance": 0.006453419762263007
+    },
+    {
+      "feature": "there",
+      "importance": 0.006212417642631018
+    },
+    {
+      "feature": "in",
+      "importance": 0.005912491815091114
+    },
+    {
+      "feature": "the app",
+      "importance": 0.005767966805561067
+    },
+    {
+      "feature": "is",
+      "importance": 0.005504896008313054
+    },
+    {
+      "feature": "top up",
+      "importance": 0.005337318392036201
+    }
+  ],
+  "24": [
+    {
+      "feature": "my",
+      "importance": 0.03438493652103927
+    },
+    {
+      "feature": "in",
+      "importance": 0.029930250883490037
+    },
+    {
+      "feature": "how",
+      "importance": 0.017160029532629493
+    },
+    {
+      "feature": "top",
+      "importance": 0.014823072791926264
+    },
+    {
+      "feature": "money",
+      "importance": 0.014670928166048118
+    },
+    {
+      "feature": "you",
+      "importance": 0.014116358849138168
+    },
+    {
+      "feature": "my card",
+      "importance": 0.013053051155000939
+    },
+    {
+      "feature": "currencies",
+      "importance": 0.012973618773330751
+    },
+    {
+      "feature": "to",
+      "importance": 0.012307438125916241
+    },
+    {
+      "feature": "what",
+      "importance": 0.01221526703945807
+    },
+    {
+      "feature": "top up",
+      "importance": 0.011523999888824894
+    },
+    {
+      "feature": "what is",
+      "importance": 0.011475792497673751
+    },
+    {
+      "feature": "support",
+      "importance": 0.011389010245767333
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.011111744746147047
+    },
+    {
+      "feature": "app",
+      "importance": 0.009752141446865883
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.009748739027603983
+    },
+    {
+      "feature": "currency",
+      "importance": 0.009709849886369524
+    },
+    {
+      "feature": "up",
+      "importance": 0.009348771901612062
+    },
+    {
+      "feature": "get",
+      "importance": 0.008796171814025235
+    },
+    {
+      "feature": "the app",
+      "importance": 0.00869268396271458
+    }
+  ],
+  "25": [
+    {
+      "feature": "declined",
+      "importance": 0.04393392752623227
+    },
+    {
+      "feature": "my card",
+      "importance": 0.04361551391561916
+    },
+    {
+      "feature": "card",
+      "importance": 0.03759139262752258
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.03515428031316887
+    },
+    {
+      "feature": "payment",
+      "importance": 0.03223522837550972
+    },
+    {
+      "feature": "up",
+      "importance": 0.023261843260842144
+    },
+    {
+      "feature": "why",
+      "importance": 0.021347077584647944
+    },
+    {
+      "feature": "top up",
+      "importance": 0.020654667403193674
+    },
+    {
+      "feature": "top",
+      "importance": 0.019562194116652144
+    },
+    {
+      "feature": "can",
+      "importance": 0.01935659197381479
+    },
+    {
+      "feature": "my transfer",
+      "importance": 0.016376716482266712
+    },
+    {
+      "feature": "atm",
+      "importance": 0.01597369561658802
+    },
+    {
+      "feature": "pay",
+      "importance": 0.01286292394002445
+    },
+    {
+      "feature": "not",
+      "importance": 0.01241794190562158
+    },
+    {
+      "feature": "will",
+      "importance": 0.011795176359337658
+    },
+    {
+      "feature": "my payment",
+      "importance": 0.011652650778257802
+    },
+    {
+      "feature": "pending",
+      "importance": 0.011387066338175161
+    },
+    {
+      "feature": "for",
+      "importance": 0.011146843692418125
+    },
+    {
+      "feature": "was",
+      "importance": 0.010900612792186792
+    },
+    {
+      "feature": "you",
+      "importance": 0.010802220817125521
+    }
+  ],
+  "26": [
+    {
+      "feature": "atm",
+      "importance": 0.04463885308815687
+    },
+    {
+      "feature": "cash",
+      "importance": 0.028505490878472654
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.02792525596989764
+    },
+    {
+      "feature": "money",
+      "importance": 0.02761511832777914
+    },
+    {
+      "feature": "declined",
+      "importance": 0.026193585182876258
+    },
+    {
+      "feature": "why",
+      "importance": 0.023734192162758537
+    },
+    {
+      "feature": "card",
+      "importance": 0.022025128912147793
+    },
+    {
+      "feature": "charged",
+      "importance": 0.02140417327191286
+    },
+    {
+      "feature": "up",
+      "importance": 0.016451583866733305
+    },
+    {
+      "feature": "how",
+      "importance": 0.015200084716810912
+    },
+    {
+      "feature": "do",
+      "importance": 0.014764356608085871
+    },
+    {
+      "feature": "payment",
+      "importance": 0.013724257616658327
+    },
+    {
+      "feature": "where",
+      "importance": 0.013409666861151652
+    },
+    {
+      "feature": "how do",
+      "importance": 0.012991707791525172
+    },
+    {
+      "feature": "app",
+      "importance": 0.012542719604151875
+    },
+    {
+      "feature": "to",
+      "importance": 0.01247004768934942
+    },
+    {
+      "feature": "get",
+      "importance": 0.012049411087683292
+    },
+    {
+      "feature": "that",
+      "importance": 0.012046703910554504
+    },
+    {
+      "feature": "top",
+      "importance": 0.012000486020690895
+    },
+    {
+      "feature": "top up",
+      "importance": 0.011951497824292771
+    }
+  ],
+  "27": [
+    {
+      "feature": "card",
+      "importance": 0.05956693002778255
+    },
+    {
+      "feature": "declined",
+      "importance": 0.053745382725067535
+    },
+    {
+      "feature": "my card",
+      "importance": 0.0452369137910178
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.03844539904542226
+    },
+    {
+      "feature": "my",
+      "importance": 0.02393989015922797
+    },
+    {
+      "feature": "payment",
+      "importance": 0.021067655764751607
+    },
+    {
+      "feature": "my transfer",
+      "importance": 0.016723842846162063
+    },
+    {
+      "feature": "is",
+      "importance": 0.01610464498233542
+    },
+    {
+      "feature": "cash",
+      "importance": 0.014212915885972937
+    },
+    {
+      "feature": "it",
+      "importance": 0.01398579010234062
+    },
+    {
+      "feature": "top up",
+      "importance": 0.013431937740262983
+    },
+    {
+      "feature": "top",
+      "importance": 0.012721491385389319
+    },
+    {
+      "feature": "can",
+      "importance": 0.012145143567336503
+    },
+    {
+      "feature": "me",
+      "importance": 0.01056481124298514
+    },
+    {
+      "feature": "use",
+      "importance": 0.010530195593773318
+    },
+    {
+      "feature": "up",
+      "importance": 0.010318779178452555
+    },
+    {
+      "feature": "for",
+      "importance": 0.009993922765450415
+    },
+    {
+      "feature": "have",
+      "importance": 0.009466535891560135
+    },
+    {
+      "feature": "pending",
+      "importance": 0.00923760214305174
+    },
+    {
+      "feature": "money",
+      "importance": 0.008138555351687553
+    }
+  ],
+  "28": [
+    {
+      "feature": "debit",
+      "importance": 0.022917832823208344
+    },
+    {
+      "feature": "card",
+      "importance": 0.014482366567455007
+    },
+    {
+      "feature": "that",
+      "importance": 0.009529799219761426
+    },
+    {
+      "feature": "why",
+      "importance": 0.009348005576352108
+    },
+    {
+      "feature": "what is",
+      "importance": 0.008406426447175978
+    },
+    {
+      "feature": "is the",
+      "importance": 0.008122327741053422
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.007594922968419092
+    },
+    {
+      "feature": "cash",
+      "importance": 0.00754869181806146
+    },
+    {
+      "feature": "there",
+      "importance": 0.007251722423196497
+    },
+    {
+      "feature": "where",
+      "importance": 0.006926268481266448
+    },
+    {
+      "feature": "not make",
+      "importance": 0.006923876755827421
+    },
+    {
+      "feature": "can",
+      "importance": 0.006736016158047047
+    },
+    {
+      "feature": "know",
+      "importance": 0.006726394465288264
+    },
+    {
+      "feature": "top",
+      "importance": 0.006656806833371872
+    },
+    {
+      "feature": "make",
+      "importance": 0.006606047651290433
+    },
+    {
+      "feature": "not",
+      "importance": 0.006605208436204261
+    },
+    {
+      "feature": "was",
+      "importance": 0.006494033857882628
+    },
+    {
+      "feature": "what",
+      "importance": 0.006095527215020926
+    },
+    {
+      "feature": "my",
+      "importance": 0.005735120988000909
+    },
+    {
+      "feature": "direct",
+      "importance": 0.005697414680953035
+    }
+  ],
+  "29": [
+    {
+      "feature": "top",
+      "importance": 0.027121275239650338
+    },
+    {
+      "feature": "do",
+      "importance": 0.023408011006757348
+    },
+    {
+      "feature": "disposable",
+      "importance": 0.022391928605308947
+    },
+    {
+      "feature": "up",
+      "importance": 0.02232657002996869
+    },
+    {
+      "feature": "top up",
+      "importance": 0.020338214831045313
+    },
+    {
+      "feature": "my",
+      "importance": 0.0165664369891626
+    },
+    {
+      "feature": "cards",
+      "importance": 0.015574298472289774
+    },
+    {
+      "feature": "can",
+      "importance": 0.014877977633351684
+    },
+    {
+      "feature": "how can",
+      "importance": 0.012909235245282147
+    },
+    {
+      "feature": "can use",
+      "importance": 0.01241109144439626
+    },
+    {
+      "feature": "how do",
+      "importance": 0.01173830298805447
+    },
+    {
+      "feature": "my card",
+      "importance": 0.011119855179437652
+    },
+    {
+      "feature": "disposable cards",
+      "importance": 0.010907801697244
+    },
+    {
+      "feature": "to",
+      "importance": 0.010804995578813785
+    },
+    {
+      "feature": "for",
+      "importance": 0.010705131434235677
+    },
+    {
+      "feature": "the",
+      "importance": 0.010615509764382088
+    },
+    {
+      "feature": "if",
+      "importance": 0.010341267129434444
+    },
+    {
+      "feature": "where",
+      "importance": 0.009485501508865186
+    },
+    {
+      "feature": "why",
+      "importance": 0.009058064419841135
+    },
+    {
+      "feature": "use the",
+      "importance": 0.009021837439436579
+    }
+  ],
+  "30": [
+    {
+      "feature": "card",
+      "importance": 0.032102404981216685
+    },
+    {
+      "feature": "details",
+      "importance": 0.018158280280460556
+    },
+    {
+      "feature": "my",
+      "importance": 0.016237276584401626
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.01593352056907606
+    },
+    {
+      "feature": "the",
+      "importance": 0.01417895108713013
+    },
+    {
+      "feature": "my card",
+      "importance": 0.012801159846605192
+    },
+    {
+      "feature": "how",
+      "importance": 0.012628838067293265
+    },
+    {
+      "feature": "change",
+      "importance": 0.01260401174824067
+    },
+    {
+      "feature": "currency",
+      "importance": 0.01213011211777816
+    },
+    {
+      "feature": "information",
+      "importance": 0.011085988699145117
+    },
+    {
+      "feature": "change my",
+      "importance": 0.010823026922582473
+    },
+    {
+      "feature": "for",
+      "importance": 0.010205654462360022
+    },
+    {
+      "feature": "pin",
+      "importance": 0.009603318605390326
+    },
+    {
+      "feature": "why",
+      "importance": 0.009577065963060322
+    },
+    {
+      "feature": "what",
+      "importance": 0.00873987470625685
+    },
+    {
+      "feature": "money",
+      "importance": 0.00820369774086546
+    },
+    {
+      "feature": "up",
+      "importance": 0.007383758392109921
+    },
+    {
+      "feature": "my pin",
+      "importance": 0.007226822405116935
+    },
+    {
+      "feature": "how can",
+      "importance": 0.006711951972847248
+    },
+    {
+      "feature": "are",
+      "importance": 0.006476173208450147
+    }
+  ],
+  "31": [
+    {
+      "feature": "exchange",
+      "importance": 0.04297568945873228
+    },
+    {
+      "feature": "currency",
+      "importance": 0.03421119487728455
+    },
+    {
+      "feature": "card",
+      "importance": 0.03027013008615077
+    },
+    {
+      "feature": "how",
+      "importance": 0.026995157988643097
+    },
+    {
+      "feature": "how do",
+      "importance": 0.024552040943406434
+    },
+    {
+      "feature": "currencies",
+      "importance": 0.023391228633062092
+    },
+    {
+      "feature": "my",
+      "importance": 0.018271914389486214
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.017418459994044854
+    },
+    {
+      "feature": "can",
+      "importance": 0.015898057655223317
+    },
+    {
+      "feature": "why",
+      "importance": 0.015625849277340075
+    },
+    {
+      "feature": "top",
+      "importance": 0.015129491197732157
+    },
+    {
+      "feature": "up",
+      "importance": 0.01360794942194528
+    },
+    {
+      "feature": "app",
+      "importance": 0.013570675260094606
+    },
+    {
+      "feature": "if",
+      "importance": 0.012675486954268818
+    },
+    {
+      "feature": "top up",
+      "importance": 0.012026273151000218
+    },
+    {
+      "feature": "fee",
+      "importance": 0.010673087235502254
+    },
+    {
+      "feature": "for",
+      "importance": 0.01020813624723146
+    },
+    {
+      "feature": "exchanges",
+      "importance": 0.009565979202110003
+    },
+    {
+      "feature": "pay",
+      "importance": 0.008993411732107093
+    },
+    {
+      "feature": "the",
+      "importance": 0.008955757404783667
+    }
+  ],
+  "32": [
+    {
+      "feature": "how",
+      "importance": 0.04727268906504977
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.03830596670568047
+    },
+    {
+      "feature": "what",
+      "importance": 0.03600524900349333
+    },
+    {
+      "feature": "my",
+      "importance": 0.024450590733159198
+    },
+    {
+      "feature": "card",
+      "importance": 0.01633412206846411
+    },
+    {
+      "feature": "how do",
+      "importance": 0.015257566817760313
+    },
+    {
+      "feature": "will",
+      "importance": 0.014811195485776675
+    },
+    {
+      "feature": "do you",
+      "importance": 0.014634644227154256
+    },
+    {
+      "feature": "my card",
+      "importance": 0.013484457312995874
+    },
+    {
+      "feature": "currencies",
+      "importance": 0.013444998432796802
+    },
+    {
+      "feature": "was",
+      "importance": 0.01334724663515449
+    },
+    {
+      "feature": "rate",
+      "importance": 0.01257786837264433
+    },
+    {
+      "feature": "why",
+      "importance": 0.012562124785650998
+    },
+    {
+      "feature": "exchange rate",
+      "importance": 0.012106166071079831
+    },
+    {
+      "feature": "you",
+      "importance": 0.01058190631869433
+    },
+    {
+      "feature": "cash",
+      "importance": 0.010224686565884862
+    },
+    {
+      "feature": "what is",
+      "importance": 0.009937710469022488
+    },
+    {
+      "feature": "for",
+      "importance": 0.009636961922090988
+    },
+    {
+      "feature": "payment",
+      "importance": 0.00947506843441726
+    },
+    {
+      "feature": "know",
+      "importance": 0.009422531158739556
+    }
+  ],
+  "33": [
+    {
+      "feature": "currency",
+      "importance": 0.03916213683957007
+    },
+    {
+      "feature": "card",
+      "importance": 0.035959481767710855
+    },
+    {
+      "feature": "currencies",
+      "importance": 0.027538530052923494
+    },
+    {
+      "feature": "app",
+      "importance": 0.027106632260027158
+    },
+    {
+      "feature": "can",
+      "importance": 0.026950725155813517
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.02488833284379406
+    },
+    {
+      "feature": "how do",
+      "importance": 0.023813798663769096
+    },
+    {
+      "feature": "my",
+      "importance": 0.0230692543961813
+    },
+    {
+      "feature": "to",
+      "importance": 0.01955275420488132
+    },
+    {
+      "feature": "to exchange",
+      "importance": 0.01663270172217215
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.016245583277475755
+    },
+    {
+      "feature": "how",
+      "importance": 0.015479596108511552
+    },
+    {
+      "feature": "do",
+      "importance": 0.013805414861677034
+    },
+    {
+      "feature": "gbp",
+      "importance": 0.013478382392955367
+    },
+    {
+      "feature": "is",
+      "importance": 0.012329256225711096
+    },
+    {
+      "feature": "this",
+      "importance": 0.01205992247409171
+    },
+    {
+      "feature": "in",
+      "importance": 0.011831022990907564
+    },
+    {
+      "feature": "my card",
+      "importance": 0.011277651174554064
+    },
+    {
+      "feature": "up",
+      "importance": 0.01027980598303418
+    },
+    {
+      "feature": "usd",
+      "importance": 0.010182877001434554
+    }
+  ],
+  "34": [
+    {
+      "feature": "card",
+      "importance": 0.048056290521336115
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.03401741832078755
+    },
+    {
+      "feature": "my card",
+      "importance": 0.02764041973340186
+    },
+    {
+      "feature": "what",
+      "importance": 0.02676926750786971
+    },
+    {
+      "feature": "payment",
+      "importance": 0.022968889906229664
+    },
+    {
+      "feature": "money",
+      "importance": 0.019121173574648802
+    },
+    {
+      "feature": "extra",
+      "importance": 0.01883285099711128
+    },
+    {
+      "feature": "atm",
+      "importance": 0.01840100157806097
+    },
+    {
+      "feature": "statement",
+      "importance": 0.01819890968673841
+    },
+    {
+      "feature": "why",
+      "importance": 0.016289946198375045
+    },
+    {
+      "feature": "cash",
+      "importance": 0.015419126438871538
+    },
+    {
+      "feature": "charged",
+      "importance": 0.015251497094285242
+    },
+    {
+      "feature": "up",
+      "importance": 0.014779200166026263
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.014439037175174765
+    },
+    {
+      "feature": "when",
+      "importance": 0.014341810524467829
+    },
+    {
+      "feature": "there",
+      "importance": 0.014052667226975669
+    },
+    {
+      "feature": "my statement",
+      "importance": 0.013748091196514132
+    },
+    {
+      "feature": "for",
+      "importance": 0.013111671437574312
+    },
+    {
+      "feature": "pound",
+      "importance": 0.013075448620627223
+    },
+    {
+      "feature": "my",
+      "importance": 0.0130169963177507
+    }
+  ],
+  "35": [
+    {
+      "feature": "transfer",
+      "importance": 0.053443576079746834
+    },
+    {
+      "feature": "card",
+      "importance": 0.037252424397024496
+    },
+    {
+      "feature": "why",
+      "importance": 0.026646480110491585
+    },
+    {
+      "feature": "my card",
+      "importance": 0.02659956489499121
+    },
+    {
+      "feature": "up",
+      "importance": 0.023706127863486325
+    },
+    {
+      "feature": "what",
+      "importance": 0.02047008932752395
+    },
+    {
+      "feature": "top",
+      "importance": 0.020204305462925443
+    },
+    {
+      "feature": "top up",
+      "importance": 0.01945801809381522
+    },
+    {
+      "feature": "how do",
+      "importance": 0.016929045767138606
+    },
+    {
+      "feature": "how",
+      "importance": 0.01518634293773976
+    },
+    {
+      "feature": "declined",
+      "importance": 0.01341775197828248
+    },
+    {
+      "feature": "this",
+      "importance": 0.012600759897176855
+    },
+    {
+      "feature": "my transfer",
+      "importance": 0.012083386202204368
+    },
+    {
+      "feature": "tried to",
+      "importance": 0.011607007538589089
+    },
+    {
+      "feature": "can",
+      "importance": 0.011154218934476252
+    },
+    {
+      "feature": "pending",
+      "importance": 0.009785672869802841
+    },
+    {
+      "feature": "charged",
+      "importance": 0.009589514497222418
+    },
+    {
+      "feature": "for",
+      "importance": 0.009533825071609185
+    },
+    {
+      "feature": "help",
+      "importance": 0.00925264824831068
+    },
+    {
+      "feature": "can you",
+      "importance": 0.008970509390719974
+    }
+  ],
+  "36": [
+    {
+      "feature": "currencies",
+      "importance": 0.04386094321585384
+    },
+    {
+      "feature": "card",
+      "importance": 0.034704897199614206
+    },
+    {
+      "feature": "you",
+      "importance": 0.018752373694122595
+    },
+    {
+      "feature": "the",
+      "importance": 0.018268407709089093
+    },
+    {
+      "feature": "currency",
+      "importance": 0.017303524624674858
+    },
+    {
+      "feature": "how",
+      "importance": 0.015062535170401127
+    },
+    {
+      "feature": "cards",
+      "importance": 0.014243100685942398
+    },
+    {
+      "feature": "how do",
+      "importance": 0.014033354889044732
+    },
+    {
+      "feature": "in",
+      "importance": 0.012874478885660779
+    },
+    {
+      "feature": "app",
+      "importance": 0.012342636165547562
+    },
+    {
+      "feature": "fiat",
+      "importance": 0.012202285176135245
+    },
+    {
+      "feature": "my",
+      "importance": 0.011177714787455929
+    },
+    {
+      "feature": "of",
+      "importance": 0.011004502082017807
+    },
+    {
+      "feature": "can",
+      "importance": 0.010326124001123782
+    },
+    {
+      "feature": "up",
+      "importance": 0.00985000489971024
+    },
+    {
+      "feature": "top",
+      "importance": 0.009756504725322203
+    },
+    {
+      "feature": "do",
+      "importance": 0.009243804924444946
+    },
+    {
+      "feature": "fiat currencies",
+      "importance": 0.009126172891415053
+    },
+    {
+      "feature": "use",
+      "importance": 0.008762916775098786
+    },
+    {
+      "feature": "get",
+      "importance": 0.00873912893982039
+    }
+  ],
+  "37": [
+    {
+      "feature": "disposable",
+      "importance": 0.033884934079006876
+    },
+    {
+      "feature": "my",
+      "importance": 0.023352789863968857
+    },
+    {
+      "feature": "for",
+      "importance": 0.018616278924554804
+    },
+    {
+      "feature": "how",
+      "importance": 0.016768387908879856
+    },
+    {
+      "feature": "use",
+      "importance": 0.016347412778409343
+    },
+    {
+      "feature": "to",
+      "importance": 0.01342164272796044
+    },
+    {
+      "feature": "card",
+      "importance": 0.012219070086339528
+    },
+    {
+      "feature": "you",
+      "importance": 0.012005655102518175
+    },
+    {
+      "feature": "the",
+      "importance": 0.009913201824589763
+    },
+    {
+      "feature": "how do",
+      "importance": 0.009759055157604259
+    },
+    {
+      "feature": "use the",
+      "importance": 0.009584327441131114
+    },
+    {
+      "feature": "can use",
+      "importance": 0.008777609390782959
+    },
+    {
+      "feature": "do you",
+      "importance": 0.00871331100204742
+    },
+    {
+      "feature": "if",
+      "importance": 0.008289091120166035
+    },
+    {
+      "feature": "limit",
+      "importance": 0.008252326367850678
+    },
+    {
+      "feature": "have",
+      "importance": 0.00799998691690914
+    },
+    {
+      "feature": "in",
+      "importance": 0.007373375456187064
+    },
+    {
+      "feature": "not",
+      "importance": 0.007292455028438985
+    },
+    {
+      "feature": "disposable card",
+      "importance": 0.007140156611114058
+    },
+    {
+      "feature": "working",
+      "importance": 0.007093240596808523
+    }
+  ],
+  "38": [
+    {
+      "feature": "can",
+      "importance": 0.033449744196249014
+    },
+    {
+      "feature": "pin",
+      "importance": 0.02706471312097094
+    },
+    {
+      "feature": "change",
+      "importance": 0.023483136167071105
+    },
+    {
+      "feature": "how can",
+      "importance": 0.02176325627703648
+    },
+    {
+      "feature": "the",
+      "importance": 0.016592386365992286
+    },
+    {
+      "feature": "get",
+      "importance": 0.016100254485932688
+    },
+    {
+      "feature": "change my",
+      "importance": 0.013660283929646598
+    },
+    {
+      "feature": "my",
+      "importance": 0.012891859399086157
+    },
+    {
+      "feature": "do",
+      "importance": 0.012729153223495111
+    },
+    {
+      "feature": "locate",
+      "importance": 0.011780196421709861
+    },
+    {
+      "feature": "how do",
+      "importance": 0.010517319025215683
+    },
+    {
+      "feature": "when",
+      "importance": 0.009592057885356792
+    },
+    {
+      "feature": "unblock",
+      "importance": 0.009393063782137194
+    },
+    {
+      "feature": "have",
+      "importance": 0.009353718407575116
+    },
+    {
+      "feature": "unblock my",
+      "importance": 0.009149278734898333
+    },
+    {
+      "feature": "if",
+      "importance": 0.008834609597915925
+    },
+    {
+      "feature": "to",
+      "importance": 0.008749868087119153
+    },
+    {
+      "feature": "my card",
+      "importance": 0.008397709931515363
+    },
+    {
+      "feature": "was",
+      "importance": 0.007911611872505699
+    },
+    {
+      "feature": "card",
+      "importance": 0.00781426102715822
+    }
+  ],
+  "39": [
+    {
+      "feature": "card",
+      "importance": 0.07323469079433126
+    },
+    {
+      "feature": "cards",
+      "importance": 0.031361743313938616
+    },
+    {
+      "feature": "my card",
+      "importance": 0.02398988299702154
+    },
+    {
+      "feature": "my",
+      "importance": 0.018822588785130205
+    },
+    {
+      "feature": "money",
+      "importance": 0.01874357571854754
+    },
+    {
+      "feature": "the",
+      "importance": 0.018415425372931987
+    },
+    {
+      "feature": "up",
+      "importance": 0.014484640967918268
+    },
+    {
+      "feature": "top",
+      "importance": 0.013762401991147038
+    },
+    {
+      "feature": "top up",
+      "importance": 0.012427497005556967
+    },
+    {
+      "feature": "disposable",
+      "importance": 0.012239948879208285
+    },
+    {
+      "feature": "extra",
+      "importance": 0.011950211428595989
+    },
+    {
+      "feature": "currency",
+      "importance": 0.010869150207237459
+    },
+    {
+      "feature": "you",
+      "importance": 0.010009618340237607
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.00988910458922416
+    },
+    {
+      "feature": "why",
+      "importance": 0.009105221947976541
+    },
+    {
+      "feature": "have",
+      "importance": 0.0089313754562755
+    },
+    {
+      "feature": "if",
+      "importance": 0.008717408500027127
+    },
+    {
+      "feature": "get",
+      "importance": 0.00837177464720138
+    },
+    {
+      "feature": "currencies",
+      "importance": 0.008175920920464002
+    },
+    {
+      "feature": "additional",
+      "importance": 0.007880256008544567
+    }
+  ],
+  "40": [
+    {
+      "feature": "disposable",
+      "importance": 0.022136348412730062
+    },
+    {
+      "feature": "can",
+      "importance": 0.02130652763061934
+    },
+    {
+      "feature": "how can",
+      "importance": 0.01386429498335462
+    },
+    {
+      "feature": "my card",
+      "importance": 0.013470796901485718
+    },
+    {
+      "feature": "to",
+      "importance": 0.013099742054289282
+    },
+    {
+      "feature": "my",
+      "importance": 0.011871642467401456
+    },
+    {
+      "feature": "what is",
+      "importance": 0.010504581344193374
+    },
+    {
+      "feature": "for",
+      "importance": 0.01026966087737288
+    },
+    {
+      "feature": "card",
+      "importance": 0.010161625015940659
+    },
+    {
+      "feature": "how",
+      "importance": 0.010108101493575933
+    },
+    {
+      "feature": "virtual",
+      "importance": 0.009709146002328138
+    },
+    {
+      "feature": "where",
+      "importance": 0.009706972274629381
+    },
+    {
+      "feature": "have",
+      "importance": 0.008364999355073446
+    },
+    {
+      "feature": "work",
+      "importance": 0.008331992411134186
+    },
+    {
+      "feature": "can get",
+      "importance": 0.008135803086077819
+    },
+    {
+      "feature": "are",
+      "importance": 0.007704804110570047
+    },
+    {
+      "feature": "this",
+      "importance": 0.0076920758889941175
+    },
+    {
+      "feature": "me",
+      "importance": 0.007667872778989298
+    },
+    {
+      "feature": "an",
+      "importance": 0.0071768436515893385
+    },
+    {
+      "feature": "was",
+      "importance": 0.007123263280768601
+    }
+  ],
+  "41": [
+    {
+      "feature": "card",
+      "importance": 0.0612527669580024
+    },
+    {
+      "feature": "my card",
+      "importance": 0.040283660267343736
+    },
+    {
+      "feature": "you",
+      "importance": 0.019486161482361573
+    },
+    {
+      "feature": "atm",
+      "importance": 0.017650083330502945
+    },
+    {
+      "feature": "lost",
+      "importance": 0.015620720884693818
+    },
+    {
+      "feature": "card is",
+      "importance": 0.014071396636584728
+    },
+    {
+      "feature": "help",
+      "importance": 0.013149695175965058
+    },
+    {
+      "feature": "use",
+      "importance": 0.012350727415507426
+    },
+    {
+      "feature": "retrieve",
+      "importance": 0.011060412055805338
+    },
+    {
+      "feature": "find",
+      "importance": 0.010456801320114601
+    },
+    {
+      "feature": "money",
+      "importance": 0.010337447919492222
+    },
+    {
+      "feature": "how",
+      "importance": 0.009253586311761784
+    },
+    {
+      "feature": "up",
+      "importance": 0.008608825202594275
+    },
+    {
+      "feature": "can find",
+      "importance": 0.008087398135992145
+    },
+    {
+      "feature": "my phone",
+      "importance": 0.007695671396876785
+    },
+    {
+      "feature": "get",
+      "importance": 0.007283823021043892
+    },
+    {
+      "feature": "will",
+      "importance": 0.0071103455723838535
+    },
+    {
+      "feature": "is lost",
+      "importance": 0.006981431661233916
+    },
+    {
+      "feature": "can",
+      "importance": 0.0068991280666630805
+    },
+    {
+      "feature": "app",
+      "importance": 0.006895767057590543
+    }
+  ],
+  "42": [
+    {
+      "feature": "card",
+      "importance": 0.046392800547191915
+    },
+    {
+      "feature": "my card",
+      "importance": 0.026375309738043643
+    },
+    {
+      "feature": "phone",
+      "importance": 0.016855244594171006
+    },
+    {
+      "feature": "app",
+      "importance": 0.013966771626873575
+    },
+    {
+      "feature": "my phone",
+      "importance": 0.012675134796752065
+    },
+    {
+      "feature": "use",
+      "importance": 0.010498253220716992
+    },
+    {
+      "feature": "do",
+      "importance": 0.009295430968012792
+    },
+    {
+      "feature": "change",
+      "importance": 0.008559042993145565
+    },
+    {
+      "feature": "someone",
+      "importance": 0.00806814216688075
+    },
+    {
+      "feature": "was",
+      "importance": 0.007958726173177168
+    },
+    {
+      "feature": "on",
+      "importance": 0.0076124873272376695
+    },
+    {
+      "feature": "up",
+      "importance": 0.007531896209349005
+    },
+    {
+      "feature": "top",
+      "importance": 0.0075181938524323646
+    },
+    {
+      "feature": "change my",
+      "importance": 0.006866599517796228
+    },
+    {
+      "feature": "on my",
+      "importance": 0.0063727007974711215
+    },
+    {
+      "feature": "for",
+      "importance": 0.006155004614003114
+    },
+    {
+      "feature": "money",
+      "importance": 0.006128714477543255
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.005977654316878456
+    },
+    {
+      "feature": "in",
+      "importance": 0.005899971840434789
+    },
+    {
+      "feature": "top up",
+      "importance": 0.005713864557764075
+    }
+  ],
+  "43": [
+    {
+      "feature": "card",
+      "importance": 0.0959523341340323
+    },
+    {
+      "feature": "my",
+      "importance": 0.036095794534304296
+    },
+    {
+      "feature": "do",
+      "importance": 0.028577788694988546
+    },
+    {
+      "feature": "physical",
+      "importance": 0.024139571755040334
+    },
+    {
+      "feature": "my card",
+      "importance": 0.016739970226109766
+    },
+    {
+      "feature": "cards",
+      "importance": 0.016478469413251328
+    },
+    {
+      "feature": "physical card",
+      "importance": 0.016456971430346613
+    },
+    {
+      "feature": "for physical",
+      "importance": 0.014146901135307144
+    },
+    {
+      "feature": "where",
+      "importance": 0.014055620733976714
+    },
+    {
+      "feature": "up",
+      "importance": 0.013884741711651613
+    },
+    {
+      "feature": "what",
+      "importance": 0.012880987143511895
+    },
+    {
+      "feature": "when",
+      "importance": 0.01249842356562605
+    },
+    {
+      "feature": "top",
+      "importance": 0.01132082055195386
+    },
+    {
+      "feature": "delivered",
+      "importance": 0.010770993064527867
+    },
+    {
+      "feature": "how do",
+      "importance": 0.010681114371719466
+    },
+    {
+      "feature": "get",
+      "importance": 0.009993751871184939
+    },
+    {
+      "feature": "me",
+      "importance": 0.009684149815584566
+    },
+    {
+      "feature": "top up",
+      "importance": 0.009648783314995857
+    },
+    {
+      "feature": "if",
+      "importance": 0.00903541093600934
+    },
+    {
+      "feature": "in",
+      "importance": 0.008950564914719291
+    }
+  ],
+  "44": [
+    {
+      "feature": "card",
+      "importance": 0.032204688153148454
+    },
+    {
+      "feature": "code",
+      "importance": 0.02201572672376143
+    },
+    {
+      "feature": "can",
+      "importance": 0.015737245326257022
+    },
+    {
+      "feature": "up",
+      "importance": 0.013841858973159418
+    },
+    {
+      "feature": "top up",
+      "importance": 0.012425720173029309
+    },
+    {
+      "feature": "top",
+      "importance": 0.012381888948905824
+    },
+    {
+      "feature": "how",
+      "importance": 0.01201606626618726
+    },
+    {
+      "feature": "my card",
+      "importance": 0.011663378306805014
+    },
+    {
+      "feature": "verification code",
+      "importance": 0.009177604241880251
+    },
+    {
+      "feature": "my",
+      "importance": 0.007477286106216702
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.006868112968198222
+    },
+    {
+      "feature": "is",
+      "importance": 0.0066317228546834295
+    },
+    {
+      "feature": "the",
+      "importance": 0.006527961806799256
+    },
+    {
+      "feature": "how do",
+      "importance": 0.006522143701822445
+    },
+    {
+      "feature": "verification",
+      "importance": 0.00646168813971981
+    },
+    {
+      "feature": "money",
+      "importance": 0.006369368695812637
+    },
+    {
+      "feature": "app",
+      "importance": 0.006168542369382504
+    },
+    {
+      "feature": "pin",
+      "importance": 0.005151179556035329
+    },
+    {
+      "feature": "payment",
+      "importance": 0.004675984102282652
+    },
+    {
+      "feature": "the top",
+      "importance": 0.00441047558525217
+    }
+  ],
+  "45": [
+    {
+      "feature": "payment",
+      "importance": 0.06076492369895688
+    },
+    {
+      "feature": "pending",
+      "importance": 0.04384221327631261
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.04011604323836709
+    },
+    {
+      "feature": "top",
+      "importance": 0.02749278256818423
+    },
+    {
+      "feature": "up",
+      "importance": 0.022475716780071035
+    },
+    {
+      "feature": "my",
+      "importance": 0.02154130286426835
+    },
+    {
+      "feature": "top up",
+      "importance": 0.020573852438972542
+    },
+    {
+      "feature": "can",
+      "importance": 0.020426303764769088
+    },
+    {
+      "feature": "my card",
+      "importance": 0.019434186928109047
+    },
+    {
+      "feature": "cash",
+      "importance": 0.016234052141806475
+    },
+    {
+      "feature": "when",
+      "importance": 0.014202846873863367
+    },
+    {
+      "feature": "the",
+      "importance": 0.013856974127245876
+    },
+    {
+      "feature": "it",
+      "importance": 0.013788758666302707
+    },
+    {
+      "feature": "card",
+      "importance": 0.01346153809191454
+    },
+    {
+      "feature": "was",
+      "importance": 0.013149690839434467
+    },
+    {
+      "feature": "what",
+      "importance": 0.012857132088516892
+    },
+    {
+      "feature": "money",
+      "importance": 0.012028951543011255
+    },
+    {
+      "feature": "my transfer",
+      "importance": 0.011578110867326925
+    },
+    {
+      "feature": "declined",
+      "importance": 0.011184947713112674
+    },
+    {
+      "feature": "will",
+      "importance": 0.01089757176432348
+    }
+  ],
+  "46": [
+    {
+      "feature": "payment",
+      "importance": 0.028295561504780516
+    },
+    {
+      "feature": "pending",
+      "importance": 0.02813035784590155
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.026559406144504562
+    },
+    {
+      "feature": "atm",
+      "importance": 0.025771327650367968
+    },
+    {
+      "feature": "how",
+      "importance": 0.024567213868662875
+    },
+    {
+      "feature": "top",
+      "importance": 0.023756150818798404
+    },
+    {
+      "feature": "cash",
+      "importance": 0.023517767890128414
+    },
+    {
+      "feature": "top up",
+      "importance": 0.018904592171507563
+    },
+    {
+      "feature": "was",
+      "importance": 0.017191882182642573
+    },
+    {
+      "feature": "still",
+      "importance": 0.016120901142024004
+    },
+    {
+      "feature": "me",
+      "importance": 0.015255484699850552
+    },
+    {
+      "feature": "it",
+      "importance": 0.014014130091540096
+    },
+    {
+      "feature": "card",
+      "importance": 0.013769584856625008
+    },
+    {
+      "feature": "withdraw",
+      "importance": 0.01373101902108521
+    },
+    {
+      "feature": "up",
+      "importance": 0.01370852351665431
+    },
+    {
+      "feature": "do",
+      "importance": 0.013359975807791542
+    },
+    {
+      "feature": "my",
+      "importance": 0.01298649706277336
+    },
+    {
+      "feature": "withdrawal",
+      "importance": 0.011510297428162803
+    },
+    {
+      "feature": "if",
+      "importance": 0.011381198651066675
+    },
+    {
+      "feature": "for",
+      "importance": 0.011195093783742439
+    }
+  ],
+  "47": [
+    {
+      "feature": "up",
+      "importance": 0.04437161060731374
+    },
+    {
+      "feature": "top",
+      "importance": 0.041861885117708865
+    },
+    {
+      "feature": "top up",
+      "importance": 0.03372508340275306
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.027902932514257062
+    },
+    {
+      "feature": "payment",
+      "importance": 0.02674220737171992
+    },
+    {
+      "feature": "pending",
+      "importance": 0.026206637580915522
+    },
+    {
+      "feature": "card",
+      "importance": 0.019429312433356005
+    },
+    {
+      "feature": "can",
+      "importance": 0.01911710687106127
+    },
+    {
+      "feature": "it",
+      "importance": 0.018320734052614977
+    },
+    {
+      "feature": "funds",
+      "importance": 0.01817506806209695
+    },
+    {
+      "feature": "my",
+      "importance": 0.018140951632890298
+    },
+    {
+      "feature": "my top",
+      "importance": 0.01662608450647924
+    },
+    {
+      "feature": "money",
+      "importance": 0.014069772761141196
+    },
+    {
+      "feature": "app",
+      "importance": 0.012884877297827358
+    },
+    {
+      "feature": "my card",
+      "importance": 0.01237374211530032
+    },
+    {
+      "feature": "cash",
+      "importance": 0.010074418883176738
+    },
+    {
+      "feature": "not",
+      "importance": 0.00999737644364242
+    },
+    {
+      "feature": "there",
+      "importance": 0.009851764241967846
+    },
+    {
+      "feature": "get",
+      "importance": 0.009388689991028576
+    },
+    {
+      "feature": "to",
+      "importance": 0.009336902511275301
+    }
+  ],
+  "48": [
+    {
+      "feature": "transfer",
+      "importance": 0.048425205586382844
+    },
+    {
+      "feature": "pending",
+      "importance": 0.040563261350266125
+    },
+    {
+      "feature": "my",
+      "importance": 0.03611721910557447
+    },
+    {
+      "feature": "top",
+      "importance": 0.033263134127120904
+    },
+    {
+      "feature": "card",
+      "importance": 0.029137575004046387
+    },
+    {
+      "feature": "payment",
+      "importance": 0.028918305672672034
+    },
+    {
+      "feature": "top up",
+      "importance": 0.02763010371655432
+    },
+    {
+      "feature": "my card",
+      "importance": 0.01997766516491096
+    },
+    {
+      "feature": "up",
+      "importance": 0.019231104911678013
+    },
+    {
+      "feature": "money",
+      "importance": 0.016902909280351493
+    },
+    {
+      "feature": "cash",
+      "importance": 0.013743390136628673
+    },
+    {
+      "feature": "have",
+      "importance": 0.012713455731713466
+    },
+    {
+      "feature": "declined",
+      "importance": 0.012308394848418122
+    },
+    {
+      "feature": "my transfer",
+      "importance": 0.011465679927009038
+    },
+    {
+      "feature": "you",
+      "importance": 0.0104261680727714
+    },
+    {
+      "feature": "my top",
+      "importance": 0.009646561514656772
+    },
+    {
+      "feature": "for",
+      "importance": 0.008865311299211835
+    },
+    {
+      "feature": "how",
+      "importance": 0.008651208445530766
+    },
+    {
+      "feature": "it",
+      "importance": 0.008538860296398193
+    },
+    {
+      "feature": "will",
+      "importance": 0.00792159494176593
+    }
+  ],
+  "49": [
+    {
+      "feature": "unblock",
+      "importance": 0.022018983439110112
+    },
+    {
+      "feature": "unblock my",
+      "importance": 0.01937945038810377
+    },
+    {
+      "feature": "how do",
+      "importance": 0.017751290500399242
+    },
+    {
+      "feature": "change",
+      "importance": 0.014568971309680606
+    },
+    {
+      "feature": "pin",
+      "importance": 0.014329591220336908
+    },
+    {
+      "feature": "can",
+      "importance": 0.013794071935942589
+    },
+    {
+      "feature": "card",
+      "importance": 0.01353625351206126
+    },
+    {
+      "feature": "up",
+      "importance": 0.01098658340145189
+    },
+    {
+      "feature": "change my",
+      "importance": 0.010727269706101493
+    },
+    {
+      "feature": "if",
+      "importance": 0.009834806158114938
+    },
+    {
+      "feature": "the",
+      "importance": 0.009529865391946198
+    },
+    {
+      "feature": "will",
+      "importance": 0.008561286647504308
+    },
+    {
+      "feature": "do unblock",
+      "importance": 0.007405426067946692
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.00727488088456012
+    },
+    {
+      "feature": "when",
+      "importance": 0.007050029611348967
+    },
+    {
+      "feature": "my pin",
+      "importance": 0.006656644097647016
+    },
+    {
+      "feature": "of",
+      "importance": 0.0064445417224206535
+    },
+    {
+      "feature": "where",
+      "importance": 0.006014221686761084
+    },
+    {
+      "feature": "is",
+      "importance": 0.0058092932838684705
+    },
+    {
+      "feature": "know",
+      "importance": 0.005782586303647768
+    }
+  ],
+  "50": [
+    {
+      "feature": "card",
+      "importance": 0.04482991453528951
+    },
+    {
+      "feature": "can",
+      "importance": 0.024192845088916455
+    },
+    {
+      "feature": "in",
+      "importance": 0.01977311707616155
+    },
+    {
+      "feature": "my card",
+      "importance": 0.019234991802919835
+    },
+    {
+      "feature": "currency",
+      "importance": 0.01702988253069364
+    },
+    {
+      "feature": "why",
+      "importance": 0.01699910821981004
+    },
+    {
+      "feature": "me",
+      "importance": 0.014619379130621753
+    },
+    {
+      "feature": "my",
+      "importance": 0.014286042853857902
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.01191500130955735
+    },
+    {
+      "feature": "up",
+      "importance": 0.011785313169176602
+    },
+    {
+      "feature": "top",
+      "importance": 0.011143466660956535
+    },
+    {
+      "feature": "how do",
+      "importance": 0.01050732360968319
+    },
+    {
+      "feature": "what",
+      "importance": 0.01009571317387008
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.01006162762082553
+    },
+    {
+      "feature": "money",
+      "importance": 0.009605097783304197
+    },
+    {
+      "feature": "do",
+      "importance": 0.009563180868693615
+    },
+    {
+      "feature": "you",
+      "importance": 0.00921633455276509
+    },
+    {
+      "feature": "pay",
+      "importance": 0.008795803203921074
+    },
+    {
+      "feature": "top up",
+      "importance": 0.008717512763179123
+    },
+    {
+      "feature": "app",
+      "importance": 0.008326244300022245
+    }
+  ],
+  "51": [
+    {
+      "feature": "refund",
+      "importance": 0.03847988018409737
+    },
+    {
+      "feature": "do",
+      "importance": 0.021345022620503026
+    },
+    {
+      "feature": "my refund",
+      "importance": 0.02058922403565012
+    },
+    {
+      "feature": "how do",
+      "importance": 0.01856438021169771
+    },
+    {
+      "feature": "can",
+      "importance": 0.017695303492754187
+    },
+    {
+      "feature": "card",
+      "importance": 0.016962452826674884
+    },
+    {
+      "feature": "what",
+      "importance": 0.015806127555006485
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.015795493916474647
+    },
+    {
+      "feature": "my",
+      "importance": 0.012949974939693765
+    },
+    {
+      "feature": "the",
+      "importance": 0.012872376268441219
+    },
+    {
+      "feature": "how",
+      "importance": 0.012407761460739807
+    },
+    {
+      "feature": "payment",
+      "importance": 0.012185230926769987
+    },
+    {
+      "feature": "but",
+      "importance": 0.01184759629052377
+    },
+    {
+      "feature": "not",
+      "importance": 0.01070808645975311
+    },
+    {
+      "feature": "cash",
+      "importance": 0.009757651805777683
+    },
+    {
+      "feature": "when",
+      "importance": 0.009447728005255212
+    },
+    {
+      "feature": "top up",
+      "importance": 0.009157031333074658
+    },
+    {
+      "feature": "top",
+      "importance": 0.00890115158438507
+    },
+    {
+      "feature": "my card",
+      "importance": 0.008209244811215561
+    },
+    {
+      "feature": "what is",
+      "importance": 0.007947564730011663
+    }
+  ],
+  "52": [
+    {
+      "feature": "card",
+      "importance": 0.06215618304660228
+    },
+    {
+      "feature": "can",
+      "importance": 0.027962523296847026
+    },
+    {
+      "feature": "refund",
+      "importance": 0.027945226708371518
+    },
+    {
+      "feature": "my card",
+      "importance": 0.02300741611779832
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.019678359957428317
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.016076492087417897
+    },
+    {
+      "feature": "why",
+      "importance": 0.014993900378032025
+    },
+    {
+      "feature": "was",
+      "importance": 0.013805665544747981
+    },
+    {
+      "feature": "is",
+      "importance": 0.012549397788328268
+    },
+    {
+      "feature": "what",
+      "importance": 0.01229396652260272
+    },
+    {
+      "feature": "the",
+      "importance": 0.011956114141561263
+    },
+    {
+      "feature": "do",
+      "importance": 0.011102883969438032
+    },
+    {
+      "feature": "how do",
+      "importance": 0.010129433727311555
+    },
+    {
+      "feature": "charged",
+      "importance": 0.009750682694819806
+    },
+    {
+      "feature": "item",
+      "importance": 0.009414336973405603
+    },
+    {
+      "feature": "get",
+      "importance": 0.00865039870875283
+    },
+    {
+      "feature": "up",
+      "importance": 0.008394424244645315
+    },
+    {
+      "feature": "something",
+      "importance": 0.008307797814205823
+    },
+    {
+      "feature": "my refund",
+      "importance": 0.007952302740577032
+    },
+    {
+      "feature": "account",
+      "importance": 0.007785702892666903
+    }
+  ],
+  "53": [
+    {
+      "feature": "payment",
+      "importance": 0.046413017797851806
+    },
+    {
+      "feature": "up",
+      "importance": 0.032544118414914315
+    },
+    {
+      "feature": "top up",
+      "importance": 0.031407813440930264
+    },
+    {
+      "feature": "top",
+      "importance": 0.03007088701441476
+    },
+    {
+      "feature": "declined",
+      "importance": 0.025422069329320514
+    },
+    {
+      "feature": "do",
+      "importance": 0.019322061275705727
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.017631193560662818
+    },
+    {
+      "feature": "card",
+      "importance": 0.016642080369843496
+    },
+    {
+      "feature": "was",
+      "importance": 0.013576011381407394
+    },
+    {
+      "feature": "pending",
+      "importance": 0.013150111752146847
+    },
+    {
+      "feature": "my top",
+      "importance": 0.012879189085470456
+    },
+    {
+      "feature": "atm",
+      "importance": 0.012382717161834911
+    },
+    {
+      "feature": "reverted",
+      "importance": 0.012233890148988336
+    },
+    {
+      "feature": "been",
+      "importance": 0.011755053744920307
+    },
+    {
+      "feature": "my payment",
+      "importance": 0.010935134967726926
+    },
+    {
+      "feature": "is",
+      "importance": 0.010774119120732038
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.01035321175363208
+    },
+    {
+      "feature": "can",
+      "importance": 0.010324344507947275
+    },
+    {
+      "feature": "not",
+      "importance": 0.010104745476093167
+    },
+    {
+      "feature": "but",
+      "importance": 0.009961944365598534
+    }
+  ],
+  "54": [
+    {
+      "feature": "card",
+      "importance": 0.035155956361824545
+    },
+    {
+      "feature": "currency",
+      "importance": 0.026393134626609856
+    },
+    {
+      "feature": "cards",
+      "importance": 0.02182648796441565
+    },
+    {
+      "feature": "how can",
+      "importance": 0.01903132737219146
+    },
+    {
+      "feature": "payment",
+      "importance": 0.018948159142820283
+    },
+    {
+      "feature": "use",
+      "importance": 0.018341162366518556
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.01783641292005055
+    },
+    {
+      "feature": "currencies",
+      "importance": 0.017478748431066275
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.017182763566296503
+    },
+    {
+      "feature": "what",
+      "importance": 0.015313540953372189
+    },
+    {
+      "feature": "funds",
+      "importance": 0.011763803264618176
+    },
+    {
+      "feature": "top",
+      "importance": 0.011664300383718884
+    },
+    {
+      "feature": "and",
+      "importance": 0.011415894360890654
+    },
+    {
+      "feature": "from",
+      "importance": 0.011347751110699416
+    },
+    {
+      "feature": "card from",
+      "importance": 0.011067026398325295
+    },
+    {
+      "feature": "are",
+      "importance": 0.010898845414594722
+    },
+    {
+      "feature": "my card",
+      "importance": 0.010608538600822526
+    },
+    {
+      "feature": "support",
+      "importance": 0.010009765943685255
+    },
+    {
+      "feature": "accept",
+      "importance": 0.009670878909501052
+    },
+    {
+      "feature": "get",
+      "importance": 0.009558694695599026
+    }
+  ],
+  "55": [
+    {
+      "feature": "account",
+      "importance": 0.030995344222216836
+    },
+    {
+      "feature": "card",
+      "importance": 0.021255503948927227
+    },
+    {
+      "feature": "can",
+      "importance": 0.020752637282937855
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.01605192738819274
+    },
+    {
+      "feature": "my account",
+      "importance": 0.015102850552355771
+    },
+    {
+      "feature": "up",
+      "importance": 0.015023645367456165
+    },
+    {
+      "feature": "money",
+      "importance": 0.013627672904614817
+    },
+    {
+      "feature": "in",
+      "importance": 0.011647856289873325
+    },
+    {
+      "feature": "on",
+      "importance": 0.010665981657313138
+    },
+    {
+      "feature": "is",
+      "importance": 0.009926135165643928
+    },
+    {
+      "feature": "why",
+      "importance": 0.009806470557623334
+    },
+    {
+      "feature": "my card",
+      "importance": 0.009605474358962364
+    },
+    {
+      "feature": "top",
+      "importance": 0.009380585523650436
+    },
+    {
+      "feature": "you",
+      "importance": 0.009128244431121011
+    },
+    {
+      "feature": "top up",
+      "importance": 0.00885083183400775
+    },
+    {
+      "feature": "on my",
+      "importance": 0.008842187138052406
+    },
+    {
+      "feature": "payment",
+      "importance": 0.008041221752983255
+    },
+    {
+      "feature": "have",
+      "importance": 0.007396202801849886
+    },
+    {
+      "feature": "use",
+      "importance": 0.007127513819992717
+    },
+    {
+      "feature": "was",
+      "importance": 0.00608650455082573
+    }
+  ],
+  "56": [
+    {
+      "feature": "card",
+      "importance": 0.07977316057365051
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.04691534887019567
+    },
+    {
+      "feature": "how",
+      "importance": 0.02804570454249441
+    },
+    {
+      "feature": "why",
+      "importance": 0.02779334127338897
+    },
+    {
+      "feature": "money",
+      "importance": 0.018670586501976595
+    },
+    {
+      "feature": "my card",
+      "importance": 0.015701775157074417
+    },
+    {
+      "feature": "if",
+      "importance": 0.015551998714158206
+    },
+    {
+      "feature": "my",
+      "importance": 0.015280965067096681
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.015244112013127557
+    },
+    {
+      "feature": "there",
+      "importance": 0.014833143107499842
+    },
+    {
+      "feature": "how do",
+      "importance": 0.014690335693377415
+    },
+    {
+      "feature": "do",
+      "importance": 0.014296977869538317
+    },
+    {
+      "feature": "currency",
+      "importance": 0.013643787494788697
+    },
+    {
+      "feature": "can",
+      "importance": 0.013447827197902157
+    },
+    {
+      "feature": "charged",
+      "importance": 0.012642372220998366
+    },
+    {
+      "feature": "is",
+      "importance": 0.012343367449352789
+    },
+    {
+      "feature": "for",
+      "importance": 0.012149049173962416
+    },
+    {
+      "feature": "cards",
+      "importance": 0.009698630155696341
+    },
+    {
+      "feature": "how can",
+      "importance": 0.009610389731202177
+    },
+    {
+      "feature": "was",
+      "importance": 0.009251524949873021
+    }
+  ],
+  "57": [
+    {
+      "feature": "card",
+      "importance": 0.05813957990310896
+    },
+    {
+      "feature": "top",
+      "importance": 0.032244303895744286
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.03190208783353369
+    },
+    {
+      "feature": "up",
+      "importance": 0.029189254668332335
+    },
+    {
+      "feature": "can",
+      "importance": 0.02620075067568753
+    },
+    {
+      "feature": "how",
+      "importance": 0.02454891776077446
+    },
+    {
+      "feature": "the",
+      "importance": 0.021889353196074785
+    },
+    {
+      "feature": "do",
+      "importance": 0.019887025878095287
+    },
+    {
+      "feature": "why",
+      "importance": 0.01925767213347313
+    },
+    {
+      "feature": "how do",
+      "importance": 0.01635963136412257
+    },
+    {
+      "feature": "top up",
+      "importance": 0.015529516550029893
+    },
+    {
+      "feature": "my card",
+      "importance": 0.014882140716722517
+    },
+    {
+      "feature": "you",
+      "importance": 0.012925599923241842
+    },
+    {
+      "feature": "will",
+      "importance": 0.012798476972694636
+    },
+    {
+      "feature": "if",
+      "importance": 0.011735794380370312
+    },
+    {
+      "feature": "my",
+      "importance": 0.010733293303379444
+    },
+    {
+      "feature": "currency",
+      "importance": 0.010250023712416621
+    },
+    {
+      "feature": "currencies",
+      "importance": 0.009520216429289255
+    },
+    {
+      "feature": "card is",
+      "importance": 0.00940318752383697
+    },
+    {
+      "feature": "charge",
+      "importance": 0.009090374609451678
+    }
+  ],
+  "58": [
+    {
+      "feature": "card",
+      "importance": 0.04516770495602863
+    },
+    {
+      "feature": "cash",
+      "importance": 0.0321603188376421
+    },
+    {
+      "feature": "can",
+      "importance": 0.026463937908381495
+    },
+    {
+      "feature": "my",
+      "importance": 0.024733867115222817
+    },
+    {
+      "feature": "up",
+      "importance": 0.023523581868985764
+    },
+    {
+      "feature": "top up",
+      "importance": 0.022739468740008165
+    },
+    {
+      "feature": "the",
+      "importance": 0.022572888507051636
+    },
+    {
+      "feature": "top",
+      "importance": 0.02226502924034955
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.015748316325373962
+    },
+    {
+      "feature": "use",
+      "importance": 0.013865421339929265
+    },
+    {
+      "feature": "physical",
+      "importance": 0.013210734136476691
+    },
+    {
+      "feature": "to",
+      "importance": 0.01280320834645682
+    },
+    {
+      "feature": "why",
+      "importance": 0.012152662877183055
+    },
+    {
+      "feature": "with",
+      "importance": 0.011848392874954261
+    },
+    {
+      "feature": "do",
+      "importance": 0.01055256617816782
+    },
+    {
+      "feature": "pay",
+      "importance": 0.010127793978067196
+    },
+    {
+      "feature": "do you",
+      "importance": 0.009858940089782012
+    },
+    {
+      "feature": "how can",
+      "importance": 0.00919402453944021
+    },
+    {
+      "feature": "it",
+      "importance": 0.00863307066158426
+    },
+    {
+      "feature": "my card",
+      "importance": 0.007977303384261057
+    }
+  ],
+  "59": [
+    {
+      "feature": "up",
+      "importance": 0.04478427087306593
+    },
+    {
+      "feature": "top",
+      "importance": 0.029224633273007287
+    },
+    {
+      "feature": "do",
+      "importance": 0.027890185326531546
+    },
+    {
+      "feature": "it",
+      "importance": 0.025611085117712554
+    },
+    {
+      "feature": "top up",
+      "importance": 0.024432751457857168
+    },
+    {
+      "feature": "how",
+      "importance": 0.022470071801538274
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.021973398532008234
+    },
+    {
+      "feature": "my top",
+      "importance": 0.014817710658277479
+    },
+    {
+      "feature": "my",
+      "importance": 0.014773154197035943
+    },
+    {
+      "feature": "app",
+      "importance": 0.014743528189317047
+    },
+    {
+      "feature": "to",
+      "importance": 0.01374795884993655
+    },
+    {
+      "feature": "pay",
+      "importance": 0.01301821124146143
+    },
+    {
+      "feature": "on",
+      "importance": 0.01207924056603966
+    },
+    {
+      "feature": "this",
+      "importance": 0.01159582994236693
+    },
+    {
+      "feature": "payment",
+      "importance": 0.011461761010575961
+    },
+    {
+      "feature": "me",
+      "importance": 0.01098712159636161
+    },
+    {
+      "feature": "why",
+      "importance": 0.010735902606677337
+    },
+    {
+      "feature": "declined",
+      "importance": 0.010596579205422904
+    },
+    {
+      "feature": "is",
+      "importance": 0.010533076069813957
+    },
+    {
+      "feature": "card",
+      "importance": 0.009970616873934334
+    }
+  ],
+  "60": [
+    {
+      "feature": "top",
+      "importance": 0.03941180074031678
+    },
+    {
+      "feature": "card",
+      "importance": 0.02609003468571
+    },
+    {
+      "feature": "up",
+      "importance": 0.02570944227532386
+    },
+    {
+      "feature": "limit",
+      "importance": 0.024069835511900915
+    },
+    {
+      "feature": "can",
+      "importance": 0.019772776634950657
+    },
+    {
+      "feature": "top up",
+      "importance": 0.019213985742014356
+    },
+    {
+      "feature": "what",
+      "importance": 0.01758086570566338
+    },
+    {
+      "feature": "amount",
+      "importance": 0.013855218809556329
+    },
+    {
+      "feature": "disposable",
+      "importance": 0.012124732652843981
+    },
+    {
+      "feature": "cards",
+      "importance": 0.012014370775954276
+    },
+    {
+      "feature": "can top",
+      "importance": 0.011174394649875045
+    },
+    {
+      "feature": "pay",
+      "importance": 0.011029312773409993
+    },
+    {
+      "feature": "that",
+      "importance": 0.009941114062516004
+    },
+    {
+      "feature": "for",
+      "importance": 0.009651894001456017
+    },
+    {
+      "feature": "why",
+      "importance": 0.009440826387494328
+    },
+    {
+      "feature": "how can",
+      "importance": 0.00922441994790614
+    },
+    {
+      "feature": "on my",
+      "importance": 0.009063209525472958
+    },
+    {
+      "feature": "it",
+      "importance": 0.008944412894720023
+    },
+    {
+      "feature": "is the",
+      "importance": 0.008498217772501853
+    },
+    {
+      "feature": "me",
+      "importance": 0.008146684954366391
+    }
+  ],
+  "61": [
+    {
+      "feature": "card",
+      "importance": 0.04042406187367547
+    },
+    {
+      "feature": "top",
+      "importance": 0.03280074377908396
+    },
+    {
+      "feature": "payment",
+      "importance": 0.031137131211474628
+    },
+    {
+      "feature": "up",
+      "importance": 0.029367134620243193
+    },
+    {
+      "feature": "my card",
+      "importance": 0.026845502831434914
+    },
+    {
+      "feature": "top up",
+      "importance": 0.024220164731962725
+    },
+    {
+      "feature": "can",
+      "importance": 0.02406911951628083
+    },
+    {
+      "feature": "what",
+      "importance": 0.0214313713901161
+    },
+    {
+      "feature": "money",
+      "importance": 0.021298352878606056
+    },
+    {
+      "feature": "you",
+      "importance": 0.018896644459230175
+    },
+    {
+      "feature": "it",
+      "importance": 0.018401700077562862
+    },
+    {
+      "feature": "why",
+      "importance": 0.018205791736243947
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.017806613760297404
+    },
+    {
+      "feature": "was",
+      "importance": 0.014938751619878
+    },
+    {
+      "feature": "my top",
+      "importance": 0.014029737797226698
+    },
+    {
+      "feature": "my",
+      "importance": 0.013924686562010102
+    },
+    {
+      "feature": "did",
+      "importance": 0.012147564116160851
+    },
+    {
+      "feature": "and",
+      "importance": 0.011228259826729365
+    },
+    {
+      "feature": "reverted",
+      "importance": 0.01082124616684662
+    },
+    {
+      "feature": "how do",
+      "importance": 0.01074497066497133
+    }
+  ],
+  "62": [
+    {
+      "feature": "card",
+      "importance": 0.06471392008601548
+    },
+    {
+      "feature": "up",
+      "importance": 0.046187692804268855
+    },
+    {
+      "feature": "top",
+      "importance": 0.03655105865927126
+    },
+    {
+      "feature": "my",
+      "importance": 0.03510892248102356
+    },
+    {
+      "feature": "money",
+      "importance": 0.03127666891550134
+    },
+    {
+      "feature": "top up",
+      "importance": 0.02714637154282998
+    },
+    {
+      "feature": "my card",
+      "importance": 0.026788460727845746
+    },
+    {
+      "feature": "you",
+      "importance": 0.016137199350839865
+    },
+    {
+      "feature": "is",
+      "importance": 0.01419219139026371
+    },
+    {
+      "feature": "how do",
+      "importance": 0.014032731737953379
+    },
+    {
+      "feature": "can",
+      "importance": 0.013751739860398737
+    },
+    {
+      "feature": "for",
+      "importance": 0.01240179263778136
+    },
+    {
+      "feature": "will",
+      "importance": 0.010601811029724717
+    },
+    {
+      "feature": "why",
+      "importance": 0.010014412428969032
+    },
+    {
+      "feature": "to",
+      "importance": 0.009696700429405614
+    },
+    {
+      "feature": "how",
+      "importance": 0.009428650941415914
+    },
+    {
+      "feature": "the",
+      "importance": 0.009227812174304689
+    },
+    {
+      "feature": "pay",
+      "importance": 0.009163894551920338
+    },
+    {
+      "feature": "do you",
+      "importance": 0.008571001939811949
+    },
+    {
+      "feature": "cash",
+      "importance": 0.008259670925510703
+    }
+  ],
+  "63": [
+    {
+      "feature": "twice",
+      "importance": 0.03818406215854303
+    },
+    {
+      "feature": "card",
+      "importance": 0.02143171904024166
+    },
+    {
+      "feature": "charged",
+      "importance": 0.019892604763286033
+    },
+    {
+      "feature": "can",
+      "importance": 0.018026987880797308
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.011032656026574312
+    },
+    {
+      "feature": "charged twice",
+      "importance": 0.010925908168590006
+    },
+    {
+      "feature": "times",
+      "importance": 0.009584714205175237
+    },
+    {
+      "feature": "to",
+      "importance": 0.00956066712106443
+    },
+    {
+      "feature": "money",
+      "importance": 0.009177126890757649
+    },
+    {
+      "feature": "top",
+      "importance": 0.008813975750989439
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.008752601135968924
+    },
+    {
+      "feature": "one",
+      "importance": 0.008251734802289799
+    },
+    {
+      "feature": "top up",
+      "importance": 0.007999464534847078
+    },
+    {
+      "feature": "for",
+      "importance": 0.007613429774339178
+    },
+    {
+      "feature": "an",
+      "importance": 0.007557675650168151
+    },
+    {
+      "feature": "on my",
+      "importance": 0.0073552321177517066
+    },
+    {
+      "feature": "same",
+      "importance": 0.0071307822758341155
+    },
+    {
+      "feature": "cards",
+      "importance": 0.006856191455051381
+    },
+    {
+      "feature": "you",
+      "importance": 0.006674766767517253
+    },
+    {
+      "feature": "transaction",
+      "importance": 0.0065583137700545935
+    }
+  ],
+  "64": [
+    {
+      "feature": "transfer",
+      "importance": 0.05704774362440786
+    },
+    {
+      "feature": "card",
+      "importance": 0.05378249799862334
+    },
+    {
+      "feature": "my",
+      "importance": 0.029179017263847366
+    },
+    {
+      "feature": "my card",
+      "importance": 0.026068837872400986
+    },
+    {
+      "feature": "can",
+      "importance": 0.025202440300461385
+    },
+    {
+      "feature": "why",
+      "importance": 0.01936525524230169
+    },
+    {
+      "feature": "how",
+      "importance": 0.018399579348919604
+    },
+    {
+      "feature": "for",
+      "importance": 0.018204662138755868
+    },
+    {
+      "feature": "cash",
+      "importance": 0.018155716890951995
+    },
+    {
+      "feature": "fee",
+      "importance": 0.018106333143048294
+    },
+    {
+      "feature": "atm",
+      "importance": 0.017576173815178616
+    },
+    {
+      "feature": "the",
+      "importance": 0.017296478140148126
+    },
+    {
+      "feature": "was",
+      "importance": 0.016910256521584864
+    },
+    {
+      "feature": "that",
+      "importance": 0.016373963594415057
+    },
+    {
+      "feature": "do",
+      "importance": 0.01566671884262548
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.014296501023186338
+    },
+    {
+      "feature": "payment",
+      "importance": 0.013588733390606553
+    },
+    {
+      "feature": "top",
+      "importance": 0.013412809308191364
+    },
+    {
+      "feature": "money",
+      "importance": 0.013381980086260887
+    },
+    {
+      "feature": "declined",
+      "importance": 0.012529395635647115
+    }
+  ],
+  "65": [
+    {
+      "feature": "how",
+      "importance": 0.040597545764607085
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.03936006305195233
+    },
+    {
+      "feature": "money",
+      "importance": 0.033459715126946274
+    },
+    {
+      "feature": "card",
+      "importance": 0.03003862663332846
+    },
+    {
+      "feature": "do",
+      "importance": 0.024188381694028153
+    },
+    {
+      "feature": "account",
+      "importance": 0.021797970703047866
+    },
+    {
+      "feature": "app",
+      "importance": 0.01769459960713742
+    },
+    {
+      "feature": "why",
+      "importance": 0.017585230976877933
+    },
+    {
+      "feature": "what",
+      "importance": 0.017278718298082408
+    },
+    {
+      "feature": "you",
+      "importance": 0.013205933506635648
+    },
+    {
+      "feature": "will",
+      "importance": 0.01124292047129861
+    },
+    {
+      "feature": "charged",
+      "importance": 0.010900047238790723
+    },
+    {
+      "feature": "the app",
+      "importance": 0.009330152670653808
+    },
+    {
+      "feature": "but",
+      "importance": 0.009300950718430416
+    },
+    {
+      "feature": "of",
+      "importance": 0.009158743644211096
+    },
+    {
+      "feature": "how do",
+      "importance": 0.008898274568062674
+    },
+    {
+      "feature": "bank",
+      "importance": 0.008496193442453216
+    },
+    {
+      "feature": "currency",
+      "importance": 0.008321660014929247
+    },
+    {
+      "feature": "my account",
+      "importance": 0.00825585917156635
+    },
+    {
+      "feature": "currencies",
+      "importance": 0.007905089250611976
+    }
+  ],
+  "66": [
+    {
+      "feature": "card",
+      "importance": 0.044534169491991384
+    },
+    {
+      "feature": "money",
+      "importance": 0.026808622198708783
+    },
+    {
+      "feature": "the",
+      "importance": 0.026214909820992557
+    },
+    {
+      "feature": "my card",
+      "importance": 0.023111821958423432
+    },
+    {
+      "feature": "how",
+      "importance": 0.02209853397190888
+    },
+    {
+      "feature": "it",
+      "importance": 0.02186075644845069
+    },
+    {
+      "feature": "can",
+      "importance": 0.020426862899813852
+    },
+    {
+      "feature": "up",
+      "importance": 0.01538823439866511
+    },
+    {
+      "feature": "arrive",
+      "importance": 0.014223487754096615
+    },
+    {
+      "feature": "my account",
+      "importance": 0.013567281956961339
+    },
+    {
+      "feature": "transaction",
+      "importance": 0.013386427423815817
+    },
+    {
+      "feature": "was",
+      "importance": 0.012164356064042349
+    },
+    {
+      "feature": "me",
+      "importance": 0.011607128816512834
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.010871643301180244
+    },
+    {
+      "feature": "top up",
+      "importance": 0.009919428162214791
+    },
+    {
+      "feature": "top",
+      "importance": 0.00975774634220011
+    },
+    {
+      "feature": "where",
+      "importance": 0.009308600597745763
+    },
+    {
+      "feature": "isn",
+      "importance": 0.008968018414970363
+    },
+    {
+      "feature": "not",
+      "importance": 0.008932357927046032
+    },
+    {
+      "feature": "pending",
+      "importance": 0.008828781289503224
+    }
+  ],
+  "67": [
+    {
+      "feature": "transfer",
+      "importance": 0.03988613459220134
+    },
+    {
+      "feature": "card",
+      "importance": 0.034724622544039414
+    },
+    {
+      "feature": "how",
+      "importance": 0.018621849669993175
+    },
+    {
+      "feature": "my card",
+      "importance": 0.016722009311073795
+    },
+    {
+      "feature": "the",
+      "importance": 0.015646717438768977
+    },
+    {
+      "feature": "money",
+      "importance": 0.015299072031864796
+    },
+    {
+      "feature": "to",
+      "importance": 0.014263449085666766
+    },
+    {
+      "feature": "from",
+      "importance": 0.01255083589753515
+    },
+    {
+      "feature": "my account",
+      "importance": 0.012196496505089235
+    },
+    {
+      "feature": "account",
+      "importance": 0.01171053012698077
+    },
+    {
+      "feature": "when",
+      "importance": 0.011300512788597535
+    },
+    {
+      "feature": "in",
+      "importance": 0.010583819875438214
+    },
+    {
+      "feature": "pending",
+      "importance": 0.010362626590004961
+    },
+    {
+      "feature": "why",
+      "importance": 0.00979347359565017
+    },
+    {
+      "feature": "take",
+      "importance": 0.009719576954117574
+    },
+    {
+      "feature": "is",
+      "importance": 0.009354993247856701
+    },
+    {
+      "feature": "not",
+      "importance": 0.008408843666114496
+    },
+    {
+      "feature": "something",
+      "importance": 0.008284277102671364
+    },
+    {
+      "feature": "top up",
+      "importance": 0.007908531693693243
+    },
+    {
+      "feature": "can",
+      "importance": 0.007891611883425204
+    }
+  ],
+  "68": [
+    {
+      "feature": "how",
+      "importance": 0.0397607930406763
+    },
+    {
+      "feature": "card",
+      "importance": 0.03850491473458504
+    },
+    {
+      "feature": "what",
+      "importance": 0.028502504922030956
+    },
+    {
+      "feature": "app",
+      "importance": 0.02488915756142023
+    },
+    {
+      "feature": "me",
+      "importance": 0.023885743102234458
+    },
+    {
+      "feature": "why",
+      "importance": 0.02271065042335169
+    },
+    {
+      "feature": "my card",
+      "importance": 0.02187279477689533
+    },
+    {
+      "feature": "do",
+      "importance": 0.021270338133115012
+    },
+    {
+      "feature": "how do",
+      "importance": 0.01997155555590493
+    },
+    {
+      "feature": "up",
+      "importance": 0.01797084835015516
+    },
+    {
+      "feature": "top",
+      "importance": 0.01727751258250279
+    },
+    {
+      "feature": "the app",
+      "importance": 0.016236050638596983
+    },
+    {
+      "feature": "use",
+      "importance": 0.015898350983164354
+    },
+    {
+      "feature": "to",
+      "importance": 0.015732465524849762
+    },
+    {
+      "feature": "how can",
+      "importance": 0.014794688283703955
+    },
+    {
+      "feature": "not",
+      "importance": 0.014394948787460624
+    },
+    {
+      "feature": "top up",
+      "importance": 0.013735220526685115
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.013301792289188834
+    },
+    {
+      "feature": "money",
+      "importance": 0.01284373040105027
+    },
+    {
+      "feature": "problem",
+      "importance": 0.011327821333556108
+    }
+  ],
+  "69": [
+    {
+      "feature": "how",
+      "importance": 0.04901436802437814
+    },
+    {
+      "feature": "what",
+      "importance": 0.0483789881651038
+    },
+    {
+      "feature": "card",
+      "importance": 0.04271108566119167
+    },
+    {
+      "feature": "my",
+      "importance": 0.03641621614732072
+    },
+    {
+      "feature": "up",
+      "importance": 0.026841137211789226
+    },
+    {
+      "feature": "why",
+      "importance": 0.024237036167386122
+    },
+    {
+      "feature": "do",
+      "importance": 0.024058442317676888
+    },
+    {
+      "feature": "how do",
+      "importance": 0.021191059203507022
+    },
+    {
+      "feature": "can",
+      "importance": 0.019121414444225108
+    },
+    {
+      "feature": "my card",
+      "importance": 0.017503328028231787
+    },
+    {
+      "feature": "is",
+      "importance": 0.01736020603427379
+    },
+    {
+      "feature": "how can",
+      "importance": 0.016266663323225163
+    },
+    {
+      "feature": "for",
+      "importance": 0.01479943460207757
+    },
+    {
+      "feature": "it",
+      "importance": 0.013583255023413095
+    },
+    {
+      "feature": "top up",
+      "importance": 0.013547135971395539
+    },
+    {
+      "feature": "top",
+      "importance": 0.013192980147475466
+    },
+    {
+      "feature": "help",
+      "importance": 0.010902963090441753
+    },
+    {
+      "feature": "not",
+      "importance": 0.010542206077748755
+    },
+    {
+      "feature": "of",
+      "importance": 0.010448604295638925
+    },
+    {
+      "feature": "is the",
+      "importance": 0.00968169112737041
+    }
+  ],
+  "70": [
+    {
+      "feature": "card",
+      "importance": 0.028264345056954424
+    },
+    {
+      "feature": "funds",
+      "importance": 0.027972468582226115
+    },
+    {
+      "feature": "money",
+      "importance": 0.02640567014073912
+    },
+    {
+      "feature": "where",
+      "importance": 0.023106744534726924
+    },
+    {
+      "feature": "up",
+      "importance": 0.016310093024622763
+    },
+    {
+      "feature": "from",
+      "importance": 0.014962129322883998
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.014828179556954611
+    },
+    {
+      "feature": "why",
+      "importance": 0.01374153365391031
+    },
+    {
+      "feature": "my card",
+      "importance": 0.013287636807874375
+    },
+    {
+      "feature": "top",
+      "importance": 0.011326175283008564
+    },
+    {
+      "feature": "source",
+      "importance": 0.011315501815595173
+    },
+    {
+      "feature": "of",
+      "importance": 0.010954633692827393
+    },
+    {
+      "feature": "top up",
+      "importance": 0.009775571679700666
+    },
+    {
+      "feature": "me",
+      "importance": 0.009396548233003314
+    },
+    {
+      "feature": "not",
+      "importance": 0.008712769364390478
+    },
+    {
+      "feature": "my",
+      "importance": 0.008546366368894739
+    },
+    {
+      "feature": "how can",
+      "importance": 0.00848236548698927
+    },
+    {
+      "feature": "my funds",
+      "importance": 0.008459534006266341
+    },
+    {
+      "feature": "that",
+      "importance": 0.008255238910776423
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.008013118970616559
+    }
+  ],
+  "71": [
+    {
+      "feature": "card",
+      "importance": 0.034767557960186664
+    },
+    {
+      "feature": "top",
+      "importance": 0.03444603236309453
+    },
+    {
+      "feature": "my",
+      "importance": 0.03230342668530958
+    },
+    {
+      "feature": "up",
+      "importance": 0.028843027069176342
+    },
+    {
+      "feature": "top up",
+      "importance": 0.02814383909453541
+    },
+    {
+      "feature": "verification",
+      "importance": 0.021947179013324315
+    },
+    {
+      "feature": "code",
+      "importance": 0.020943429284906986
+    },
+    {
+      "feature": "do",
+      "importance": 0.017988564490304507
+    },
+    {
+      "feature": "verification code",
+      "importance": 0.01772560094718507
+    },
+    {
+      "feature": "why",
+      "importance": 0.01647344790871395
+    },
+    {
+      "feature": "can",
+      "importance": 0.01429560383296613
+    },
+    {
+      "feature": "up verification",
+      "importance": 0.010962796111055445
+    },
+    {
+      "feature": "the top",
+      "importance": 0.010673752910051596
+    },
+    {
+      "feature": "my card",
+      "importance": 0.009824681204988311
+    },
+    {
+      "feature": "funds",
+      "importance": 0.009048737021297246
+    },
+    {
+      "feature": "how",
+      "importance": 0.008026787629827541
+    },
+    {
+      "feature": "where",
+      "importance": 0.00736737921154517
+    },
+    {
+      "feature": "account",
+      "importance": 0.0072470134243591425
+    },
+    {
+      "feature": "my account",
+      "importance": 0.006529535405169027
+    },
+    {
+      "feature": "was",
+      "importance": 0.005831946080240053
+    }
+  ],
+  "72": [
+    {
+      "feature": "my card",
+      "importance": 0.04631854038862385
+    },
+    {
+      "feature": "how",
+      "importance": 0.04566934526620009
+    },
+    {
+      "feature": "this",
+      "importance": 0.0223153005635089
+    },
+    {
+      "feature": "card",
+      "importance": 0.019215774636863837
+    },
+    {
+      "feature": "where",
+      "importance": 0.018738556683884366
+    },
+    {
+      "feature": "why",
+      "importance": 0.018373993837815728
+    },
+    {
+      "feature": "need",
+      "importance": 0.014756687091822783
+    },
+    {
+      "feature": "card to",
+      "importance": 0.012766316055409552
+    },
+    {
+      "feature": "how do",
+      "importance": 0.011049229821331961
+    },
+    {
+      "feature": "for",
+      "importance": 0.010707116187940204
+    },
+    {
+      "feature": "work",
+      "importance": 0.010325488674165408
+    },
+    {
+      "feature": "to",
+      "importance": 0.009246017874795702
+    },
+    {
+      "feature": "working",
+      "importance": 0.009221077548823006
+    },
+    {
+      "feature": "my",
+      "importance": 0.008694659468801982
+    },
+    {
+      "feature": "not",
+      "importance": 0.008692234713506388
+    },
+    {
+      "feature": "do",
+      "importance": 0.008353390089685983
+    },
+    {
+      "feature": "card is",
+      "importance": 0.008149588811344373
+    },
+    {
+      "feature": "was",
+      "importance": 0.00791026248835365
+    },
+    {
+      "feature": "with",
+      "importance": 0.007016083116352592
+    },
+    {
+      "feature": "top up",
+      "importance": 0.006875036628325031
+    }
+  ],
+  "73": [
+    {
+      "feature": "card",
+      "importance": 0.01671114717154194
+    },
+    {
+      "feature": "atm",
+      "importance": 0.014121052620018879
+    },
+    {
+      "feature": "my",
+      "importance": 0.012757915450268132
+    },
+    {
+      "feature": "how",
+      "importance": 0.011475971035777174
+    },
+    {
+      "feature": "the",
+      "importance": 0.011457613997689851
+    },
+    {
+      "feature": "up",
+      "importance": 0.010815872967279603
+    },
+    {
+      "feature": "where",
+      "importance": 0.010002830237795246
+    },
+    {
+      "feature": "top up",
+      "importance": 0.00919158733639721
+    },
+    {
+      "feature": "top",
+      "importance": 0.009149140800034403
+    },
+    {
+      "feature": "to",
+      "importance": 0.009093221825088624
+    },
+    {
+      "feature": "my card",
+      "importance": 0.007194269873263357
+    },
+    {
+      "feature": "get",
+      "importance": 0.007159892402889103
+    },
+    {
+      "feature": "currency",
+      "importance": 0.006574760592830253
+    },
+    {
+      "feature": "when",
+      "importance": 0.006282759797016836
+    },
+    {
+      "feature": "money",
+      "importance": 0.005957377619209579
+    },
+    {
+      "feature": "accept",
+      "importance": 0.005638199675197051
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.005360986597290284
+    },
+    {
+      "feature": "currencies",
+      "importance": 0.005137317345496405
+    },
+    {
+      "feature": "can use",
+      "importance": 0.005020539056927843
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.0047709794915483696
+    }
+  ],
+  "74": [
+    {
+      "feature": "card",
+      "importance": 0.04002044303076452
+    },
+    {
+      "feature": "why",
+      "importance": 0.03491676041908036
+    },
+    {
+      "feature": "how",
+      "importance": 0.03381892233737719
+    },
+    {
+      "feature": "is",
+      "importance": 0.03227381784890435
+    },
+    {
+      "feature": "you",
+      "importance": 0.030074516150980068
+    },
+    {
+      "feature": "what",
+      "importance": 0.02763075081469798
+    },
+    {
+      "feature": "top",
+      "importance": 0.024934071923610808
+    },
+    {
+      "feature": "top up",
+      "importance": 0.02226723109530615
+    },
+    {
+      "feature": "my card",
+      "importance": 0.02165814159386537
+    },
+    {
+      "feature": "how do",
+      "importance": 0.0171547003246645
+    },
+    {
+      "feature": "help",
+      "importance": 0.014971268462213918
+    },
+    {
+      "feature": "verification",
+      "importance": 0.01373006909878105
+    },
+    {
+      "feature": "use",
+      "importance": 0.013153364580655509
+    },
+    {
+      "feature": "up",
+      "importance": 0.012942149103779742
+    },
+    {
+      "feature": "on",
+      "importance": 0.011551510296650101
+    },
+    {
+      "feature": "what is",
+      "importance": 0.01149418758644245
+    },
+    {
+      "feature": "do",
+      "importance": 0.01075546790341145
+    },
+    {
+      "feature": "can",
+      "importance": 0.010683948338340245
+    },
+    {
+      "feature": "my account",
+      "importance": 0.01057082696460788
+    },
+    {
+      "feature": "for",
+      "importance": 0.010491760140485987
+    }
+  ],
+  "75": [
+    {
+      "feature": "card",
+      "importance": 0.03723339825473339
+    },
+    {
+      "feature": "my card",
+      "importance": 0.025269928946674954
+    },
+    {
+      "feature": "my",
+      "importance": 0.022550821251679398
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.022052624305083927
+    },
+    {
+      "feature": "can",
+      "importance": 0.021253232220523503
+    },
+    {
+      "feature": "amount",
+      "importance": 0.01956577220410824
+    },
+    {
+      "feature": "to",
+      "importance": 0.019420513758308618
+    },
+    {
+      "feature": "atm",
+      "importance": 0.018210382135742866
+    },
+    {
+      "feature": "up",
+      "importance": 0.017834725236139107
+    },
+    {
+      "feature": "cash",
+      "importance": 0.015502168053828584
+    },
+    {
+      "feature": "money",
+      "importance": 0.015312335152211518
+    },
+    {
+      "feature": "why",
+      "importance": 0.014348921857477324
+    },
+    {
+      "feature": "is",
+      "importance": 0.01284467423473394
+    },
+    {
+      "feature": "how can",
+      "importance": 0.012325091530936402
+    },
+    {
+      "feature": "top",
+      "importance": 0.011978627376010393
+    },
+    {
+      "feature": "me",
+      "importance": 0.01109927454732501
+    },
+    {
+      "feature": "of",
+      "importance": 0.010758987528042541
+    },
+    {
+      "feature": "transfer",
+      "importance": 0.010619149417320064
+    },
+    {
+      "feature": "top up",
+      "importance": 0.010149063752270916
+    },
+    {
+      "feature": "in",
+      "importance": 0.010122248525127355
+    }
+  ],
+  "76": [
+    {
+      "feature": "card",
+      "importance": 0.02865564285603877
+    },
+    {
+      "feature": "payment",
+      "importance": 0.027512132066312932
+    },
+    {
+      "feature": "cash",
+      "importance": 0.026102222922713744
+    },
+    {
+      "feature": "exchange",
+      "importance": 0.02558199923055962
+    },
+    {
+      "feature": "how",
+      "importance": 0.023536885940959394
+    },
+    {
+      "feature": "currency",
+      "importance": 0.02279134949143396
+    },
+    {
+      "feature": "my card",
+      "importance": 0.021058942684166988
+    },
+    {
+      "feature": "when",
+      "importance": 0.016821767449145233
+    },
+    {
+      "feature": "something",
+      "importance": 0.01596954204100119
+    },
+    {
+      "feature": "can",
+      "importance": 0.015324921389414596
+    },
+    {
+      "feature": "money",
+      "importance": 0.015143458594531534
+    },
+    {
+      "feature": "why",
+      "importance": 0.01379159728192057
+    },
+    {
+      "feature": "of",
+      "importance": 0.013749169837814913
+    },
+    {
+      "feature": "what",
+      "importance": 0.012529300218062669
+    },
+    {
+      "feature": "have",
+      "importance": 0.012216344193871118
+    },
+    {
+      "feature": "rate",
+      "importance": 0.012000669623897326
+    },
+    {
+      "feature": "atm",
+      "importance": 0.011966116080214105
+    },
+    {
+      "feature": "withdraw",
+      "importance": 0.011800958731671897
+    },
+    {
+      "feature": "do",
+      "importance": 0.011729260056820427
+    },
+    {
+      "feature": "was",
+      "importance": 0.011045430780494025
+    }
+  ]
+}

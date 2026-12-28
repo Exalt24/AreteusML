@@ -1,19 +1,15 @@
 # Stage 1: Builder - install dependencies
 FROM python:3.12-slim AS builder
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.11.29 /uv /usr/local/bin/uv
 
 WORKDIR /build
 
-COPY pyproject.toml uv.lock* ./
+COPY pyproject.toml uv.lock ./
 
-# The project pins the CUDA build of PyTorch for training. Serving runs on CPU, so take
-# torch from the CPU index: the default Linux wheel brings the whole CUDA stack with it.
-RUN sed -i 's#download.pytorch.org/whl/cu126#download.pytorch.org/whl/cpu#' pyproject.toml
-
-# Install only dependencies (not the project itself) so we control imports
-# via PYTHONPATH pointing at /app rather than site-packages.
-RUN uv sync --no-dev --no-install-project --inexact
+# Only what serving the ONNX model needs, at the locked versions: no PyTorch, no training tools.
+# The project itself is not installed; PYTHONPATH points at /app instead.
+RUN uv sync --locked --no-default-groups --no-install-project
 
 # Stage 2: Runtime - lean image
 FROM python:3.12-slim
@@ -32,8 +28,7 @@ COPY ml/training/ ./ml/training/
 COPY ml/utils/ ./ml/utils/
 COPY monitoring/ ./monitoring/
 
-# Models are volume-mounted at runtime (see docker-compose.yml) so we do NOT
-# COPY them here. This keeps the image small (~2GB vs ~2.7GB with models).
+# Models are volume-mounted at runtime (see docker-compose.yml), not copied in.
 
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONPATH="/app" \

@@ -3,28 +3,40 @@
 ![CI](https://github.com/Exalt24/AreteusML/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
-![Tests](https://img.shields.io/badge/Tests-117%20collected-blue)
+![Tests](https://img.shields.io/badge/Tests-214%20collected-blue)
 
-ML pipeline for Banking77 intent classification, from data validation through ONNX-optimized serving. Fine-tunes ModernBERT-base on 77 banking intent classes (13,083 samples) with class-weighted loss, exports to ONNX INT8 for about 10 ms per request on CPU (10.11 ms mean over 100 samples; PyTorch 45.66 ms), and serves predictions through a FastAPI REST API.
+ML pipeline for Banking77 intent classification, from data validation through ONNX-optimized serving. Fine-tunes ModernBERT-base on 77 banking intent classes (13,083 samples) with class-weighted loss, scores 93.2% on the official test set, exports to ONNX INT8 for about 7 ms per message on a desktop CPU (PyTorch takes about 20 ms), and serves predictions through a FastAPI REST API with a Streamlit dashboard.
 
-**The LLM work is in this repo too:** a QLoRA fine-tune of Qwen2.5 1.5B served with vLLM and Transformers, then DPO, SGLang, TensorRT-LLM, distillation and two-GPU training runs. Code is in [`llm/`](llm/), results and training logs are in [`docs/llm/`](docs/llm/README.md), and [`docs/llm/more-runs.md`](docs/llm/more-runs.md) covers DPO and distillation.
+**The LLM work is in this repo too:** a QLoRA fine-tune of Qwen2.5 1.5B served with vLLM and Transformers, then DPO, SGLang, TensorRT-LLM, distillation and two-GPU training runs. Code is in [`llm/`](llm/), results and training logs are in [`docs/llm/`](docs/llm/README.md).
 
 ![terminal: pytest on a fresh clone, 86 passed and 5 skipped](docs/demo.gif)
 
 *The test suite on a fresh clone: 86 passed, 5 skipped (the five are integration tests that need a running API). The clip replays the output of one real run. Full-quality clip: [`docs/demo.mp4`](docs/demo.mp4).*
 
+## Try it
+
+The trained model is published with the repo, so no GPU or training is needed. With Docker and Python installed:
+
+```bash
+git clone https://github.com/Exalt24/AreteusML && cd AreteusML
+python scripts/download_model.py    # the INT8 model from the model-v1 release, 180 MB
+docker compose up --build
+```
+
+Then open the dashboard at `http://localhost:8501` and type a message such as "where is my card". It answers with the intent, the next two candidates and the words that mattered. The API is at `http://localhost:8000/docs`.
+
 ## Key Results
 
-| Model | Accuracy | F1 Macro | Inference Latency |
-|-------|----------|----------|-------------------|
-| **ModernBERT-base (fine-tuned)** | **91.3%** | **91.4%** | 45.66ms (PyTorch) |
-| ONNX FP32 | -- | -- | 19.86ms (2.3x faster) |
-| **ONNX INT8 (served)** | -- | -- | **10.11ms (4.52x faster)** |
-| SVM baseline | 87.9% | -- | -- |
-| Logistic Regression baseline | 84.5% | -- | -- |
-| Random Forest baseline | 83.9% | -- | -- |
+| Model | Accuracy | F1 Macro | Time per message (CPU) |
+|-------|----------|----------|------------------------|
+| **ModernBERT-base (fine-tuned)** | **93.2%** | **93.2%** | 20.2 ms (PyTorch) |
+| ONNX FP32 | 93.2% | 93.2% | 10.8 ms |
+| **ONNX INT8 (served)** | **92.8%** | **92.8%** | **6.6 ms** |
+| TF-IDF + SVM | 89.0% | 89.0% | 0.2 ms |
+| TF-IDF + Logistic Regression | 86.6% | 86.6% | 0.2 ms |
+| TF-IDF + Random Forest | 85.3% | 85.3% | 27 ms |
 
-*These are numbers I recorded from my own training and benchmark runs. The trained weights and the benchmark output file are not in the repo (`ml/models/` is gitignored), so a fresh clone does not reproduce them until you run training yourself. See "ONNX Export and Benchmarks" for what is and is not re-runnable.*
+All scored on the official Banking77 test set (3,080 messages, 40 per intent). Times are means over 100 test messages, one at a time, on a Ryzen 7 9800X3D. The figures come from the files in [`results/`](results/), and the served model is the one in the [model-v1 release](https://github.com/Exalt24/AreteusML/releases/tag/model-v1). The [model card](docs/model-card.md) covers intended use and limits.
 
 ## Architecture
 
@@ -42,7 +54,8 @@ graph LR
     H --> K["/model/info"]
     H --> L["/model/health"]
     H --> P["/feedback"]
-    E --> M[SHAP Explainability]
+    D --> M[SHAP on the baselines]
+    H --> Q["/predict/explain"]
     H --> N[Monitoring<br>SQLite + Alerts]
     N --> O[Grafana Dashboard]
 ```
@@ -57,7 +70,7 @@ areteusml/
 │   ├── training/        # train.py, train_baseline.py, evaluate.py, hyperparameter_search.py
 │   ├── models/          # Saved models (production/, onnx/)
 │   ├── pipelines/       # Dagster pipeline definitions
-│   ├── explainability/  # SHAP analysis
+│   ├── explainability/  # SHAP on the baselines, attention plots
 │   ├── utils/           # Reproducibility, seed management
 │   └── tests/           # ML unit tests
 ├── backend/
@@ -69,10 +82,11 @@ areteusml/
 ├── dashboard/           # Streamlit dashboard (5 pages)
 ├── monitoring/          # Performance tracking, alerts, drift detection
 ├── infrastructure/      # Prometheus, Grafana configs
-├── artifacts/           # Training metrics, plots, confusion matrices
+├── artifacts/           # Your own training reports (not in git)
+├── results/             # Reports of the published run, shown by the dashboard
 ├── notebooks/           # EDA and analysis notebooks
-├── scripts/             # Drift reports, prediction generation, run_all
-├── docs/                # Project walkthrough and decision records
+├── scripts/             # Model download, drift reports, prediction generation, run_all
+├── docs/                # API, training and run notes, model card
 ├── Makefile             # install, dev, lint, test, train, serve, docker targets
 ├── docker-compose.yml   # Full stack: API, Redis, Dashboard, Prometheus, Grafana
 └── pyproject.toml
@@ -93,7 +107,7 @@ uv sync
 uv run python -m ml.data.load_data
 ```
 
-Downloads Banking77 from HuggingFace and creates train/val/test splits in `ml/data/processed/`.
+Downloads Banking77 from HuggingFace into `ml/data/processed/`. The official test file stays the test set; validation is 15% of the official train file.
 
 ### Train Classical Baselines
 
@@ -109,7 +123,7 @@ Trains SVM, Logistic Regression, and Random Forest with TF-IDF features. Results
 uv run python -m ml.training.train
 ```
 
-Fine-tunes `answerdotai/ModernBERT-base` with class-weighted cross-entropy loss. Runs on a CUDA GPU with as little as 6GB VRAM thanks to gradient checkpointing, a batch size of 2 with gradient accumulation, and the memory-efficient Adafactor optimizer (trained on the Kaggle T4 free tier); more VRAM just lets you raise the batch size and train faster. Model saved to `ml/models/production/`, metrics to `artifacts/modernbert/`.
+Fine-tunes `answerdotai/ModernBERT-base` with class-weighted cross-entropy loss. On a card with 12 GB or more it uses batches of 16; below that it uses batches of 2 with gradient checkpointing and the Adafactor optimizer so that a 6 GB card can run it. The published run took under 6 minutes on an RTX 5070 Ti. Model saved to `ml/models/production/`, metrics to `artifacts/modernbert/`.
 
 ### Export to ONNX
 
@@ -141,43 +155,49 @@ The reply carries the intent name, its confidence and a `prediction_id` for feed
 docker compose up --build
 ```
 
-Predictions need a trained model in `ml/models/`, which the repository does not carry: run the data and training steps above first. Without one the API starts but answers predictions with 503.
+Predictions need a model in `ml/models/`: run `python scripts/download_model.py` for the published one, or train your own. Without one the API starts but answers predictions with 503. Prometheus and Grafana are optional: `docker compose --profile monitoring up` adds them.
 
 | Service | URL | Description |
 |---------|-----|-------------|
 | API | http://localhost:8000 | FastAPI prediction service |
 | Redis | localhost:6379 | Prediction caching |
 | Dashboard | http://localhost:8501 | Streamlit analytics dashboard |
-| Prometheus | http://localhost:9090 | Metrics collection |
-| Grafana | http://localhost:3000 | Monitoring dashboards (admin/admin) |
+| Prometheus | http://localhost:9090 | Metrics collection (`monitoring` profile) |
+| Grafana | http://localhost:3000 | Monitoring dashboards, admin/admin (`monitoring` profile) |
 
-To run the dashboard alone: `uv run streamlit run dashboard/app.py`. It classifies one message, up to 100 lines, or a `.txt` or `.csv` file (with the API running), shows the per-intent scores weakest first, takes corrections, and downloads its tables as CSV. Without the report files each page says which command makes them. Its tests are `uv run --extra dev pytest dashboard/tests`.
+To run the dashboard alone: `uv run streamlit run dashboard/app.py`. It classifies one message, up to 100 lines, or a `.txt` or `.csv` file (with the API running), shows the per-intent scores weakest first, takes corrections, and downloads its tables as CSV. Without your own reports it shows the published ones from `results/`. Its tests are `uv run --extra dev pytest dashboard/tests`.
 
 ## Training Details
 
-ModernBERT-base with class-weighted cross-entropy for the uneven intents, early stopping on validation F1 macro, and gradient checkpointing so it fits on a 6 GB card. Hyperparameters are in [`docs/training.md`](docs/training.md).
+ModernBERT-base with class-weighted cross-entropy for the uneven intents and early stopping on validation F1 macro. Hyperparameters are in [`docs/training.md`](docs/training.md).
 
 ## ONNX Export and Benchmarks
 
 The trained PyTorch model is exported to ONNX and quantized to INT8 using dynamic quantization via ONNX Runtime.
 
-| Format | Model size | Latency (avg, 100 samples) | Speedup |
-|--------|-----------|----------------------------|---------|
-| PyTorch FP32 | 571 MB | 45.66ms | 1.0x |
-| ONNX FP32 | 577 MB | 19.86ms | 2.3x |
-| **ONNX INT8** | **146 MB** | **10.11ms** | **4.52x** |
+| Format | Model size | Time per message | Speedup | Test accuracy |
+|--------|-----------|------------------|---------|---------------|
+| PyTorch FP32 | 571 MB | 20.2 ms | 1.0x | 93.2% |
+| ONNX FP32 | 574 MB | 10.8 ms | 1.9x | 93.2% |
+| **ONNX INT8** | **202 MB** | **6.6 ms** | **3.1x** | **92.8%** |
 
-The API serves the INT8 model. The accuracy and F1 above are for the PyTorch model, and the INT8 row reports size and latency.
-
-The latencies are CPU wall-clock means over 100 test-split texts, one request at a time, measured once on one machine. `python -m ml.training.export_onnx` re-runs the export and the benchmark and writes `ml/models/onnx/benchmark_results.json`. It needs the fine-tuned model in `ml/models/production/`, which `python -m ml.training.train` produces. The `artifacts/` and `data/` folders are tracked with DVC, but the DVC remote is a local folder on my own machine, so `dvc pull` only works there. DVC is not a project dependency; run it as a standalone tool with `uvx dvc pull`.
+`python -m ml.training.export_onnx` re-runs the export, the timing and the test scoring and writes `ml/models/onnx/benchmark_results.json`. It needs the fine-tuned model in `ml/models/production/`, which `python -m ml.training.train` produces. The training outputs are also tracked with DVC, but the DVC remote is a local folder on my own machine, so `dvc pull` only works there; use the release and `results/` instead.
 
 ### What broke
 
-ONNX export of ModernBERT failed through `optimum` (LayerNorm), so the export calls `torch.onnx.export` directly with opset 18. INT8 quantization then failed on the exported graph until I cleared its `value_info` entries, because the stale shape information broke shape inference.
+- ONNX export of ModernBERT failed through `optimum` (LayerNorm), so the export calls `torch.onnx.export` directly with opset 18. INT8 quantization then failed on the exported graph until I cleared its `value_info` entries, because the stale shape information broke shape inference.
+- The first INT8 model scored 83.1%, about 9 points under full precision. Trying settings on the validation split traced it to the 22 layers that close each feed forward block, whose inputs have large outliers. They now stay in full precision, which costs 59 MB and keeps INT8 within half a point.
+- An earlier split pooled the official train and test files before splitting, so its test rows included training-file messages and its score could not be compared with published Banking77 results. The test set is now the official file.
+
+## Limits
+
+- English only, and only the 77 Banking77 intents.
+- There is no "none of these" answer: a message about something else still gets the closest intent, so check the confidence.
+- Messages are cut at 64 tokens.
 
 ## Fine-tuning a small LLM with QLoRA, serving it and testing it against its base model
 
-The Banking77 task again, this time with a chat model that must answer with one of the 77 intent names. `llm/train_qlora.py` trains a LoRA adapter on Qwen2.5-1.5B-Instruct loaded in 4-bit NF4 with bitsandbytes in a plain PyTorch loop, `llm/serve.py` merges the adapter and serves it with Hugging Face Transformers behind a FastAPI chat endpoint that batches requests, `llm/train_unsloth.py` repeats the training through Unsloth, `llm/merge.py` writes the merged model so vLLM can load it, and `llm/evaluate.py` scores every model on the same 1,963 test rows the ModernBERT run uses. On the local RTX 5070 Ti (2026-12-19), trained on 1,000 of the 9,158 training rows for one epoch in 396 seconds:
+The Banking77 task again, this time with a chat model that must answer with one of the 77 intent names. `llm/train_qlora.py` trains a LoRA adapter on Qwen2.5-1.5B-Instruct loaded in 4-bit NF4 with bitsandbytes in a plain PyTorch loop, `llm/serve.py` merges the adapter and serves it with Hugging Face Transformers behind a FastAPI chat endpoint that batches requests, `llm/train_unsloth.py` repeats the training through Unsloth, `llm/merge.py` writes the merged model so vLLM can load it, and `llm/evaluate.py` scores every model on 1,963 test rows from a stratified 70/15/15 split of all 13,083 messages. On the local RTX 5070 Ti (2026-12-19), trained on 1,000 of the 9,158 training rows for one epoch in 396 seconds:
 
 | Model and server | Accuracy | F1 macro | Answers that are not an intent name | Requests per second |
 |------------------|----------|----------|-------------------------------------|---------------------|
@@ -185,26 +205,16 @@ The Banking77 task again, this time with a chat model that must answer with one 
 | Same model, QLoRA adapter merged, Transformers | **70.2%** | **71.0%** | 70 of 1,963 | 31.1 |
 | Same merged model, vLLM in Docker | 70.0% | 70.9% | 70 of 1,963 | 328.4 |
 | Adapter trained with Unsloth, merged, Transformers | 71.7% | 72.2% | 34 of 1,963 | 33.0 |
-| Same merged model, vLLM in Docker, rerun in the same session as the next three | 70.2% | 71.1% | 71 of 1,963 | 346.7 |
-| Same merged model, SGLang in Docker | 71.1% | 71.0% | 9 of 1,963 | 206.7 |
-| Same merged model, SGLang with fp8 weights | 71.0% | 70.9% | 9 of 1,963 | 197.6 |
-| Same merged model, TensorRT-LLM in Docker | 70.9% | 70.7% | 8 of 1,963 | 286.8 |
-| Base model plus a DPO adapter, Transformers | 62.5% | 60.3% | 27 of 1,963 | 29.4 |
-| Tuned model plus a DPO adapter, Transformers | 67.6% | 66.2% | 3 of 1,963 | 28.4 |
 
-The vLLM row is the official `vllm/vllm-openai` image with the merged model mounted, which is how I ran vLLM on this Windows machine; it answers the same test rows about ten times faster than the Transformers server (32 client threads against 16, so a rough ratio), and its accuracy differs by a few rows from the Transformers run. It is not like for like with ModernBERT's 91.3% above, which trained on all the rows. I ran the 1.5B model only, not a 7B. Twenty one tests cover the label mask, the batcher, the endpoint, the preference pairs, the DPO loss, the synthetic data reader, the receipt scorer and the per-GPU data split. The run, the repeat commands and the limits are in [`docs/llm/README.md`](docs/llm/README.md), and the later runs below are in [`docs/llm/more-runs.md`](docs/llm/more-runs.md).
+The vLLM row answers the same test rows about ten times faster than the Transformers server (32 client threads against 16, so a rough ratio). It is not like for like with ModernBERT's figure above, which uses the official test set and trains on 8,502 messages. I ran the 1.5B model only, not a 7B. The run, the repeat commands and the limits are in [`docs/llm/README.md`](docs/llm/README.md).
 
-Direct preference optimisation (DPO): `llm/prefs.py` turns a model's wrong answers on training rows into preference pairs (chosen is the gold intent name, rejected is the model's own answer) and `llm/train_dpo.py` runs DPO in a plain PyTorch loop, which took the base model from 42.1% to 62.5% on the test rows once a likelihood term on the chosen answer was added, while plain DPO broke it (5.9% accuracy, 1,711 answers that were not an intent name) and on top of the tuned model it scored 67.6%, below the 70.2% it started from. A control with the preference loss switched off (`--no-dpo`, same pairs and steps) scored 62.9% against 61.8% for DPO retrained and scored the same way, so the gain came from the right answers and not from DPO.
+Later runs, each written up with its commands and limits in [`docs/llm/more-runs.md`](docs/llm/more-runs.md):
 
-Serving: the merged model also ran on SGLang and on the TensorRT-LLM 1.3 container (its PyTorch backend, not a prebuilt engine), both official Docker images on the RTX 5070 Ti, and SGLang with fp8 weights used 1.76 GB against 3.03 GB for bf16 at 0.1 points of accuracy; each throughput is the second of two runs on a warm server, so read the ratios between servers as rough.
-
-Model distillation with synthetic training data: Qwen3 14B wrote 2,302 synthetic customer messages from the intent names alone, and a Qwen2.5-0.5B student trained on those rows only scored 52.5% on the real test rows against 19.3% untrained and 57.9% when trained on 1,000 real rows.
-
-Mixture of experts: OLMoE-1B-7B-Instruct (6.92B parameters in total, 1.28B active at a time) in 4-bit scored 1.6% zero shot because it explains instead of naming an intent, and 42.4% on a 500 row sample with 10 worked examples, at 1.7 to 2.9 requests per second on the Transformers server.
-
-Multimodal document understanding: Qwen2-VL-2B, a vision language model, read 50 receipt photos from the CORD test split and returned valid JSON for 47, with the total exactly right on 39 of the 47 receipts that have one; it is not fine-tuned and tax was the weakest field at 8 of 23.
-
-Two GPUs: on a rented pair of RTX 5080s, the same QLoRA training under PyTorch DistributedDataParallel took 57 seconds against 107 on one card with the same accuracy, and splitting the served model across both with tensor parallelism answered fewer requests per second (176 against 215), so splitting is for a model that does not fit on one card ([details](docs/llm/more-runs.md)).
+- **DPO:** 42.1% to 62.5% on the base model, but a control without the preference loss scored the same, so the gain came from the right answers and not from DPO.
+- **Serving:** SGLang and TensorRT-LLM in Docker; SGLang with fp8 weights used 1.76 GB against 3.03 GB for bf16.
+- **Distillation:** a 0.5B student trained only on 2,302 synthetic messages reached 52.5%, against 19.3% untrained.
+- **Two GPUs:** PyTorch DistributedDataParallel cut the same training from 107 to 57 seconds.
+- **Also:** a mixture of experts model (OLMoE) and a vision language model reading receipts (Qwen2-VL).
 
 ## More runs
 
@@ -231,5 +241,5 @@ Two GPUs: on a rented pair of RTX 5080s, the same QLoRA training under PyTorch D
 | Data Versioning | DVC |
 | Containerization | Docker, Docker Compose |
 | Linting | Ruff |
-| Testing | pytest (117 collected: 91 earlier, 86 passing and 5 skipped, plus 26 new) |
+| Testing | pytest (214 collected; integration tests need a running API and are skipped otherwise) |
 | CI | GitHub Actions: ruff, pytest with coverage, pip-audit (no deploy workflow) |

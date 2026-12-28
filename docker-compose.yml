@@ -44,6 +44,7 @@ services:
     environment:
       API_URL: http://api:8000
     volumes:
+      # Your own training reports, if you have them; the published ones are in the image
       - ./artifacts:/app/artifacts:ro
       - ./ml/explainability/outputs:/app/ml/explainability/outputs:ro
     depends_on:
@@ -51,7 +52,8 @@ services:
         condition: service_healthy
 
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3.17.0
+    profiles: ["monitoring"]
     ports:
       - "9090:9090"
     volumes:
@@ -61,7 +63,8 @@ services:
         condition: service_healthy
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.4.1
+    profiles: ["monitoring"]
     ports:
       - "3000:3000"
     environment:

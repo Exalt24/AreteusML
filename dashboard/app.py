@@ -25,10 +25,24 @@ DASHBOARD_DIR = Path(__file__).parent
 CSS_FILE = DASHBOARD_DIR / "css" / "custom.css"
 API_URL = os.getenv("API_URL", "http://localhost:8000")
 
-ARTIFACTS = Path(os.getenv("ARTIFACTS_DIR", PROJECT_ROOT / "artifacts"))
+# The reports of the published run are committed here, so a fresh checkout has something to show.
+PUBLISHED = PROJECT_ROOT / "results"
+
+
+def reports(own: Path, published: Path, marker: str) -> Path:
+    """Your own run's files once you have trained, the committed ones until then."""
+    return own if (own / marker).exists() else published
+
+
+if "ARTIFACTS_DIR" in os.environ:
+    ARTIFACTS = Path(os.environ["ARTIFACTS_DIR"])
+else:
+    ARTIFACTS = reports(PROJECT_ROOT / "artifacts", PUBLISHED, "modernbert/test_metrics.json")
 MODERNBERT_DIR = ARTIFACTS / "modernbert"
 BASELINE_DIR = ARTIFACTS / "baseline"
-EXPLAINABILITY_DIR = PROJECT_ROOT / "ml" / "explainability" / "outputs"
+EXPLAINABILITY_DIR = reports(
+    PROJECT_ROOT / "ml" / "explainability" / "outputs", PUBLISHED / "explainability", "shap_summary.png"
+)
 
 # The same limits the API enforces (backend/app/api/routes), so the page refuses first and says why.
 MAX_CHARS = 10_000
@@ -304,10 +318,56 @@ def results_table(rows: list[dict], corrected: dict[str, str] | None = None) -> 
 # ---------------------------------------------------------------------------
 
 
+def load_benchmarks() -> dict:
+    """Latency and served model scores from the ONNX export step. Empty when it has not run."""
+    data = load_json(ARTIFACTS / "benchmark_results.json")
+    return data if isinstance(data, dict) else {}
+
+
+def comparison_rows(baseline_names: list[str]) -> list[dict]:
+    """One row per model that has saved scores. Nothing is typed in: no file, no row."""
+    saved = load_json(BASELINE_DIR / "baseline_metrics.json")
+    saved = saved if isinstance(saved, dict) else {}
+    rows = [
+        {
+            "model": name,
+            "accuracy": saved[name]["accuracy"],
+            "f1_macro": saved[name]["f1_macro"],
+            "latency_ms": saved[name].get("latency_ms"),
+        }
+        for name in baseline_names
+        if isinstance(saved.get(name), dict) and {"accuracy", "f1_macro"} <= saved[name].keys()
+    ]
+    modernbert = load_metrics()
+    if modernbert:
+        rows.append(
+            {
+                "model": "ModernBERT",
+                "accuracy": modernbert["accuracy"],
+                "f1_macro": modernbert["f1_macro"],
+                "latency_ms": load_benchmarks().get("onnx_int8_ms"),
+            }
+        )
+    return rows
+
+
+def latency_text(latency_ms: float | None) -> str:
+    return "" if latency_ms is None else f" | {latency_ms:.1f}ms"
+
+
+def served_score() -> str:
+    served = load_benchmarks().get("onnx_int8_test")
+    if not isinstance(served, dict) or "accuracy" not in served:
+        return ""
+    return f", which scores {served['accuracy'] * 100:.1f}% on the same messages"
+
+
 def page_overview() -> None:
     """Overview page - ModernBERT test metrics, training curves, confusion matrix."""
     st.header("Overview", anchor=False)
-    st.caption("How the fine-tuned ModernBERT model did on the Banking77 test set.")
+    st.caption("How the fine-tuned ModernBERT model did on the official Banking77 test set.")
+    if ARTIFACTS == PUBLISHED:
+        st.caption("These are the figures of the published run. Train your own and they are replaced.")
 
     # --- Metric cards from test_metrics.json ---
     metrics = load_metrics()
@@ -423,62 +483,28 @@ def page_model_comparison() -> None:
         "otherwise the figures recorded from the published run."
     )
 
-    # --- Load ModernBERT metrics ---
-    mb_metrics = load_metrics()
-    mb_acc = mb_metrics.get("accuracy", 0.913) if mb_metrics else 0.913
-    mb_f1 = mb_metrics.get("f1_macro", 0.914) if mb_metrics else 0.914
-
-    # --- Model definitions ---
     baselines = [
         {
-            "model": "TF-IDF + SVM",
-            "accuracy": 0.879,
-            "f1_macro": 0.879,
-            "latency_ms": 1,
-            "csv": BASELINE_DIR / "TF-IDF_+_SVM_per_class.csv",
-            "cm": BASELINE_DIR / "TF-IDF_+_SVM_confusion_matrix.png",
-        },
-        {
-            "model": "TF-IDF + LogReg",
-            "accuracy": 0.845,
-            "f1_macro": 0.845,
-            "latency_ms": 1,
-            "csv": BASELINE_DIR / "TF-IDF_+_LogReg_per_class.csv",
-            "cm": BASELINE_DIR / "TF-IDF_+_LogReg_confusion_matrix.png",
-        },
-        {
-            "model": "TF-IDF + RandomForest",
-            "accuracy": 0.839,
-            "f1_macro": 0.839,
-            "latency_ms": 2,
-            "csv": BASELINE_DIR / "TF-IDF_+_RandomForest_per_class.csv",
-            "cm": BASELINE_DIR / "TF-IDF_+_RandomForest_confusion_matrix.png",
-        },
+            "model": name,
+            "cm": BASELINE_DIR / f"{name.replace(' ', '_')}_confusion_matrix.png",
+        }
+        for name in ("TF-IDF + SVM", "TF-IDF + LogReg", "TF-IDF + RandomForest")
     ]
-
-    # Try to read real F1 from per_class CSVs
-    for b in baselines:
-        df = load_csv(b["csv"])
-        if df is not None and "f1-score" in df.columns:
-            b["f1_macro"] = df["f1-score"].mean()
-            if {"recall", "support"} <= set(df.columns) and df["support"].sum():
-                b["accuracy"] = float((df["recall"] * df["support"]).sum() / df["support"].sum())
-
-    all_models = [
-        *[
-            {"model": b["model"], "accuracy": b["accuracy"], "f1_macro": b["f1_macro"], "latency_ms": b["latency_ms"]}
-            for b in baselines
-        ],
-        {"model": "ModernBERT", "accuracy": mb_acc, "f1_macro": mb_f1, "latency_ms": 10},
-    ]
+    all_models = comparison_rows([b["model"] for b in baselines])
 
     # --- Metric cards ---
+    if not all_models:
+        empty_state("scores to compare", f"{TRAIN}\nuv run python -m ml.training.train_baseline")
+        return
     cols = st.columns(len(all_models))
     for idx, m in enumerate(all_models):
         with cols[idx]:
             st.metric(f"{m['model']} accuracy", f"{m['accuracy'] * 100:.1f}%")
-            st.caption(f"F1: {m['f1_macro']:.3f} | {m['latency_ms']}ms")
-    st.caption("ModernBERT accuracy and F1 are the PyTorch model's. Its 10ms is the INT8 ONNX export the API serves.")
+            st.caption(f"F1: {m['f1_macro']:.3f}{latency_text(m['latency_ms'])}")
+    st.caption(
+        "ModernBERT accuracy and F1 are the PyTorch model's. The API serves its INT8 ONNX export"
+        f"{served_score()}. Times are for one message on one CPU."
+    )
 
     st.divider()
 
@@ -582,6 +608,14 @@ def page_inference() -> None:
         "Type or paste a message, or press an example, then press **Predict**. "
         "Messages the model is unsure about are marked for review."
     )
+    names = label_names()
+    if names:
+        st.caption(
+            f"It knows {len(names)} intents from banking support, in English. "
+            "A message about anything else is still given one of them."
+        )
+        with st.expander(f"The {len(names)} intents"):
+            st.text(", ".join(name.replace("_", " ") for _, name in names))
 
     for column, (name, message) in zip(st.columns(len(SAMPLE_MESSAGES)), SAMPLE_MESSAGES.items(), strict=True):
         with column:
@@ -639,6 +673,7 @@ def page_inference() -> None:
             try:
                 with st.spinner(f"Classifying {len(messages)} {noun}...", show_time=True):
                     st.session_state["results"] = classify(messages)
+                    st.session_state["words"] = words_behind(messages[0]) if len(messages) == 1 else []
                 st.session_state["run_number"] = st.session_state.get("run_number", 0) + 1
                 single = len(messages) == 1
                 st.session_state["feedback_id_box"] = (
@@ -654,6 +689,37 @@ def page_inference() -> None:
                     st.caption("The result below is from your last successful run.")
 
     show_results(st.session_state.get("results"))
+
+
+def words_behind(message: str) -> list[dict]:
+    """The words the answer leans on, most first. Empty when the API cannot say: the prediction still stands."""
+    try:
+        resp = httpx.post(f"{API_URL}/predict/explain", json={"text": message}, timeout=60)
+        resp.raise_for_status()
+        words = read_reply(resp).get("words") or []
+        return sorted(words, key=lambda w: w["weight"], reverse=True)
+    except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+        logger.warning(f"No word explanation: {exc}")
+        return []
+
+
+def show_runners_up(alternatives: list[dict] | None) -> None:
+    others = (alternatives or [])[1:]
+    if others:
+        listed = ", ".join(f"{a['label_name']} ({a['confidence'] * 100:.1f}%)" for a in others)
+        st.caption(f"Next most likely: {listed}")
+
+
+def show_words(words: list[dict] | None) -> None:
+    """Drop one word at a time: the points of confidence lost show how much the answer needed it."""
+    if not words:
+        return
+    mattered = [w for w in words if w["weight"] >= 0.005][:5]
+    if not mattered:
+        st.caption("No single word changes the answer much.")
+        return
+    st.caption("Words the answer leans on, by the points of confidence lost when each is removed:")
+    st.text("   ".join(f"{w['word']} {w['weight'] * 100:.0f}" for w in mattered))
 
 
 def announce(rows: list[dict]) -> None:
@@ -689,6 +755,8 @@ def show_results(rows: list[dict] | None) -> None:
         if result.get("low_confidence"):
             st.warning("Low confidence: a person should check this one.")
         st.markdown(confidence_bar_html(confidence), unsafe_allow_html=True)
+        show_runners_up(result.get("alternatives"))
+        show_words(st.session_state.get("words"))
         st.caption("Prediction ID:")
         st.code(result.get("prediction_id", ""), language=None)
         st.button("Wrong intent? Correct it", on_click=go_correct, args=(result.get("prediction_id", ""),))
@@ -729,10 +797,14 @@ def label_names() -> list[tuple[int, str]]:
 def page_explainability() -> None:
     """Explainability page - SHAP, per-class features, attention, drift."""
     st.header("Explainability", anchor=False)
-    st.caption("Why the model answers as it does, and a drift check on its predictions.")
+    st.caption(
+        "Which words carry each intent, what the network attends to, and a drift check. For one message, "
+        "see the words under its result on the Inference page."
+    )
 
     # --- SHAP summary ---
     st.subheader("SHAP Summary", anchor=False)
+    st.caption("Computed on the TF-IDF baseline, not on ModernBERT: it shows which words separate the intents.")
     shap_path = EXPLAINABILITY_DIR / "shap_summary.png"
     if shap_path.exists():
         st.image(str(shap_path), caption="Words that move the predictions most", width="stretch", alt="SHAP word chart")
