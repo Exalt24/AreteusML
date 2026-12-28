@@ -9,6 +9,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from dashboard import app
+from ml.training.labels import LABEL_NAMES
 
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
 CSS = (Path(__file__).resolve().parents[1] / "css" / "custom.css").read_text(encoding="utf-8")
@@ -36,7 +37,11 @@ def reply(payload: dict, status: int = 200) -> httpx.Response:
     return httpx.Response(status, json=payload, request=httpx.Request("POST", "http://api"))
 
 
-def prediction(confidence: float = 0.93, label: str = "card_arrival", pid: str = "abc123") -> dict:
+PID = "0123456789abcdef0123456789abcdef"
+INTENT = (11, LABEL_NAMES[11])
+
+
+def prediction(confidence: float = 0.93, label: str = "card_arrival", pid: str = PID) -> dict:
     return {
         "label": 11,
         "label_name": label,
@@ -145,9 +150,9 @@ def test_an_example_is_classified_and_the_id_reaches_feedback(monkeypatch):
     assert at.text_area(key="message_box").value == app.SAMPLE_MESSAGES["Exchange rate"]
     next(b for b in at.button if b.label == "Predict").click().run()
     assert not at.exception
-    assert any(c.value == "abc123" for c in at.code)
+    assert any(c.value == PID for c in at.code)
     at.sidebar.radio[0].set_value("Feedback").run()
-    assert at.text_input(key="feedback_id_box").value == "abc123"
+    assert at.text_input(key="feedback_id_box").value == PID
     assert "No corrections yet" in words(at.info)
     at.sidebar.radio[0].set_value("Inference").run()
     assert at.text_area(key="message_box").value == app.SAMPLE_MESSAGES["Exchange rate"]
@@ -203,9 +208,10 @@ def test_a_correction_is_saved_and_answered_on_screen(monkeypatch):
     at = run("Feedback")
     next(b for b in at.button if b.label == "Submit Feedback").click().run()
     assert "prediction ID first" in words(at.warning)
-    at.text_input(key="feedback_id_box").input("abc123").run()
+    at.text_input(key="feedback_id_box").input(PID).run()
+    at.selectbox(key="correct_label_box").set_value(INTENT).run()
     next(b for b in at.button if b.label == "Submit Feedback").click().run()
-    assert sent["prediction_id"] == "abc123"
+    assert sent["prediction_id"] == PID
     assert "fb1" in words(at.success)
 
 
@@ -221,7 +227,7 @@ def test_statistics_offer_another_try_when_the_api_is_off(monkeypatch):
 
 def test_the_published_comparison_figures_are_on_screen(no_reports):
     at = run("Model Comparison")
-    assert [m.label for m in at.metric][-1] == "ModernBERT (ONNX INT8)"
+    assert [m.label for m in at.metric][-1] == "ModernBERT"
     assert at.metric[-1].value == "91.3% acc"
 
 
@@ -243,11 +249,11 @@ def test_a_csv_without_a_text_column_never_loses_or_guesses_a_column():
 
 
 def test_a_new_prediction_replaces_the_id_on_the_feedback_page(monkeypatch):
-    ids = iter(["first-id", "second-id"])
+    ids = iter(["1" * 32, "2" * 32])
     monkeypatch.setattr(httpx, "post", lambda url, **kw: reply(prediction(pid=next(ids))))
     monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0, "top_corrected_classes": []}))
     at = run("Inference")
-    for message, expected in (("one", "first-id"), ("two", "second-id")):
+    for message, expected in (("one", "1" * 32), ("two", "2" * 32)):
         at.sidebar.radio[0].set_value("Inference").run()
         at.text_area(key="message_box").input(message).run()
         next(b for b in at.button if b.label == "Predict").click().run()
@@ -279,8 +285,98 @@ def test_the_same_correction_is_not_recorded_twice(monkeypatch):
     monkeypatch.setattr(httpx, "post", post)
     monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 1, "top_corrected_classes": []}))
     at = run("Feedback")
-    at.text_input(key="feedback_id_box").input("abc123").run()
+    at.text_input(key="feedback_id_box").input(PID).run()
+    at.selectbox(key="correct_label_box").set_value(INTENT).run()
     for _ in range(2):
         next(b for b in at.button if b.label == "Submit Feedback").click().run()
     assert len(calls) == 1
     assert "already saved" in words(at.info)
+
+
+def click(at: AppTest, label: str) -> None:
+    next(b for b in at.button if b.label == label).click().run()
+
+
+def test_no_correction_is_sent_until_an_intent_is_chosen_and_the_id_looks_real(monkeypatch):
+    calls = []
+    monkeypatch.setattr(httpx, "post", lambda url, **kw: calls.append(kw) or reply({"feedback_id": "f"}))
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0}))
+    at = run("Feedback")
+    at.text_input(key="feedback_id_box").input(PID).run()
+    click(at, "Submit Feedback")
+    assert "Choose the correct intent" in words(at.warning)
+    at.text_input(key="feedback_id_box").input("half-an-id").run()
+    click(at, "Submit Feedback")
+    assert "not a prediction ID" in words(at.warning)
+    assert calls == []
+
+
+def test_the_chosen_intent_and_comment_survive_a_visit_to_another_page(monkeypatch):
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0}))
+    at = run("Feedback")
+    at.text_input(key="feedback_id_box").input(PID).run()
+    at.selectbox(key="correct_label_box").set_value(INTENT).run()
+    at.text_area(key="comment_box").input("should be this").run()
+    at.sidebar.radio[0].set_value("Overview").run()
+    at.sidebar.radio[0].set_value("Feedback").run()
+    assert at.selectbox(key="correct_label_box").value[0] == 11
+    assert at.text_area(key="comment_box").value == "should be this"
+
+
+def test_a_result_can_be_sent_straight_to_the_feedback_page(monkeypatch):
+    monkeypatch.setattr(httpx, "post", lambda url, **kw: reply(prediction()))
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0}))
+    at = run("Inference")
+    at.text_area(key="message_box").input("where is my card").run()
+    click(at, "Predict")
+    assert "where is my card" in words(at.text)
+    assert "card_arrival" in words(at.toast)
+    click(at, "Wrong intent? Correct it")
+    assert at.text_input(key="feedback_id_box").value == PID
+    assert "where is my card" in words(at.text)
+
+
+def test_a_csv_with_unquoted_commas_or_semicolons_is_refused_not_cut():
+    with pytest.raises(ValueError, match="comma outside quotes"):
+        app.messages_from_file("a.csv", b"text\nHi, my card is lost\nwhere is my refund\n")
+    with pytest.raises(ValueError, match="semicolons or tabs"):
+        app.messages_from_file("a.csv", b"id;text\n7;where is my card\n")
+
+
+@pytest.mark.parametrize("payload", [[1, 2], {"predictions": [prediction()]}, {"detail": "nothing here"}])
+def test_an_unexpected_reply_is_a_sentence_and_never_a_partial_result(monkeypatch, payload):
+    def post(url, **kw):
+        return httpx.Response(200, json=payload, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", post)
+    with pytest.raises(ValueError):
+        app.classify(["one", "two", "three"])
+    assert "something unexpected" in app.plain_error(ValueError())
+
+
+def test_reports_of_the_wrong_shape_are_named_and_never_crash(no_reports, monkeypatch):
+    folder = no_reports / "modernbert"
+    folder.mkdir()
+    for text in ('{"accuracy": null, "f1_macro": 0.9}', "[1, 2]", '{"test_accuracy": 0.9}'):
+        (folder / "test_metrics.json").write_text(text, encoding="utf-8")
+        assert "does not hold the expected scores" in words(run("Overview").error)
+
+
+def test_baseline_accuracy_comes_from_the_saved_report(no_reports):
+    folder = no_reports / "baseline"
+    folder.mkdir()
+    (folder / "TF-IDF_+_SVM_per_class.csv").write_text(
+        "class,precision,recall,f1-score,support\na,1,0.5,0.6,10\nb,1,1.0,0.8,30\n", encoding="utf-8"
+    )
+    at = run("Model Comparison")
+    assert at.metric[0].value == "87.5% acc"
+
+
+def test_each_page_change_is_counted_once_so_the_browser_step_runs_once(monkeypatch):
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0}))
+    at = run("Overview")
+    assert "page_turns" not in at.session_state
+    at.sidebar.radio[0].set_value("Feedback").run()
+    at.run()
+    assert at.session_state["page_turns"] == 1
+    assert at.session_state["turn_shown"] == 1

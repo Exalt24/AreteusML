@@ -6,6 +6,7 @@ import glob
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 
 import httpx
@@ -33,6 +34,8 @@ EXPLAINABILITY_DIR = PROJECT_ROOT / "ml" / "explainability" / "outputs"
 MAX_CHARS = 10_000
 MAX_MESSAGES = 100
 MAX_COMMENT = 1_000
+PREDICTION_ID = re.compile(r"[0-9a-f]{32}")  # the API makes every ID with uuid4().hex
+METRIC_KEYS = ("accuracy", "f1_macro", "f1_weighted", "precision_macro", "recall_macro")
 
 TRAIN = "uv run python -m ml.training.train"
 TRAIN_BASELINE = "uv run python -m ml.training.train_baseline"
@@ -50,6 +53,10 @@ PLOTLY_LAYOUT = dict(
     paper_bgcolor="#0D1117",
     plot_bgcolor="#1A1D23",
     font_color="#FAFAFA",
+    # A finger swipe on a phone scrolls the page instead of zooming the chart.
+    dragmode=False,
+    xaxis_fixedrange=True,
+    yaxis_fixedrange=True,
 )
 
 logger.add(
@@ -92,6 +99,27 @@ def load_csv(path: Path) -> pd.DataFrame | None:
         logger.error(f"Unreadable report file {path}: {exc}")
         st.error(f"{path.name} is damaged and could not be read. Delete it and run the step that made it again.")
         return None
+
+
+def load_metrics() -> dict | None:
+    """ModernBERT's saved test scores, or None with a plain message when the file holds something else."""
+    path = MODERNBERT_DIR / "test_metrics.json"
+    data = load_json(path)
+    if data is None:
+        return None
+    present = isinstance(data, dict) and "accuracy" in data and "f1_macro" in data
+    if present and all(isinstance(data.get(key, 0), int | float) for key in METRIC_KEYS):
+        return data
+    st.error(f"{path.name} does not hold the expected scores. Run the step that made it again.")
+    return None
+
+
+def notebook_state(what: str) -> None:
+    """For the two files only the training notebook writes."""
+    st.info(
+        f"No {what} yet. These come from notebooks/kaggle_train.py: run it as a Kaggle notebook, copy "
+        "test_metrics.json and training_history.csv into artifacts/modernbert, then reload the page."
+    )
 
 
 def empty_state(what: str, command: str) -> None:
@@ -147,12 +175,22 @@ def messages_from_file(name: str, data: bytes) -> list[str]:
         try:
             frame = pd.read_csv(StringIO(decoded))
         except (pd.errors.ParserError, pd.errors.EmptyDataError) as exc:
-            raise ValueError("That CSV could not be read. Start from the template and add it again.") from exc
+            raise ValueError(
+                "That CSV could not be read. Start from the template, put each message that has a comma in double "
+                "quotes, and add it again."
+            ) from exc
+        if not isinstance(frame.index, pd.RangeIndex):  # an unquoted comma shifted the columns
+            raise ValueError(
+                "Some lines in that CSV have a comma outside quotes. Put each message in double quotes, "
+                "or add it as a .txt file."
+            )
         named = {str(c).strip().lower(): c for c in frame.columns}
         if "text" in named:
             values = list(frame[named["text"]].dropna())
         elif len(frame.columns) == 1:
             heading = str(frame.columns[0]).strip()
+            if heading.lower() != "text" and "text" in [p.strip().lower() for p in re.split(r"[;\t]", heading)]:
+                raise ValueError("That file is split by semicolons or tabs. Save it as a comma separated CSV.")
             values = list(frame.iloc[:, 0].dropna())
             if heading.lower() not in ("message", "messages"):
                 values = [heading, *values]  # no heading row: the first line is a message too
@@ -188,9 +226,19 @@ def plain_error(exc: Exception) -> str:
         if code == 404:
             return "The API does not know that address. Check that API_URL points at the AreteusML backend."
         return "The API had a problem with that request. Try again, and check its log if it keeps happening."
+    if isinstance(exc, ValueError):
+        return "That address answered with something unexpected. Check that API_URL points at the AreteusML backend."
     if isinstance(exc, httpx.TimeoutException):
         return "The API took longer than a minute to answer. Try again with fewer messages."
     return "Could not reach the API. Start the backend (uv run uvicorn backend.app.main:app), then try again."
+
+
+def read_reply(resp: httpx.Response) -> dict:
+    """The reply's JSON object. ValueError for HTML, a list or anything else."""
+    body = resp.json()
+    if not isinstance(body, dict):
+        raise ValueError("the reply is not a JSON object")
+    return body
 
 
 def classify(messages: list[str]) -> list[dict]:
@@ -198,27 +246,33 @@ def classify(messages: list[str]) -> list[dict]:
     if len(messages) == 1:
         resp = httpx.post(f"{API_URL}/predict", json={"text": messages[0]}, timeout=60)
         resp.raise_for_status()
-        rows = [resp.json()]
+        rows = [read_reply(resp)]
     else:
         resp = httpx.post(f"{API_URL}/predict/batch", json={"texts": messages}, timeout=60)
         resp.raise_for_status()
-        rows = resp.json()["predictions"]
-    return [{**row, "text": message} for message, row in zip(messages, rows, strict=False)]
+        rows = read_reply(resp).get("predictions")
+    complete = isinstance(rows, list) and len(rows) == len(messages)
+    if not complete or not all(
+        isinstance(row, dict) and "label" in row and isinstance(row.get("confidence"), int | float) for row in rows
+    ):
+        raise ValueError("the reply does not hold one prediction per message")
+    return [{**row, "text": message} for message, row in zip(messages, rows, strict=True)]
 
 
 def results_table(rows: list[dict]) -> pd.DataFrame:
-    """Many predictions as a table, the ones that need a person first."""
-    ordered = sorted(rows, key=lambda r: r.get("confidence", 0.0))
+    """Many predictions as a table, the ones that need a person first; `row` is the place in what was sent."""
+    ordered = sorted(enumerate(rows, 1), key=lambda pair: pair[1].get("confidence", 0.0))
     return pd.DataFrame(
         [
             {
-                "message": r.get("text", ""),
-                "intent": r.get("label_name", str(r.get("label", ""))),
-                "confidence %": round(r.get("confidence", 0.0) * 100, 1),
                 "needs review": "yes" if r.get("low_confidence") else "no",
+                "confidence %": round(r.get("confidence", 0.0) * 100, 1),
+                "intent": r.get("label_name", str(r.get("label", ""))),
+                "message": r.get("text", ""),
+                "row": number,
                 "prediction ID": r.get("prediction_id", ""),
             }
-            for r in ordered
+            for number, r in ordered
         ]
     )
 
@@ -230,11 +284,11 @@ def results_table(rows: list[dict]) -> pd.DataFrame:
 
 def page_overview() -> None:
     """Overview page - ModernBERT test metrics, training curves, confusion matrix."""
-    st.header("Overview")
+    st.header("Overview", anchor=False)
     st.caption("How the fine-tuned ModernBERT model did on the Banking77 test set.")
 
     # --- Metric cards from test_metrics.json ---
-    metrics = load_json(MODERNBERT_DIR / "test_metrics.json")
+    metrics = load_metrics()
     if metrics:
         cols = st.columns(5)
         card_items = [
@@ -248,12 +302,12 @@ def page_overview() -> None:
             with cols[idx]:
                 st.metric(title, content)
     else:
-        empty_state("test scores", TRAIN)
+        notebook_state("test scores")
 
     st.divider()
 
     # --- Training curves from training_history.csv ---
-    st.subheader("Training Curves")
+    st.subheader("Training Curves", anchor=False)
     history = load_csv(MODERNBERT_DIR / "training_history.csv")
     if history is not None and "epoch" in history.columns:
         c1, c2 = st.columns(2)
@@ -295,12 +349,12 @@ def page_overview() -> None:
             else:
                 empty_state("accuracy per epoch", TRAIN)
     else:
-        empty_state("training curves", TRAIN)
+        notebook_state("training curves")
 
     st.divider()
 
     # --- Confusion matrix image ---
-    st.subheader("Confusion Matrix")
+    st.subheader("Confusion Matrix", anchor=False)
     cm_path = MODERNBERT_DIR / "test_confusion_matrix.png"
     if cm_path.exists():
         st.image(str(cm_path), caption="Confusion matrix: true intent down, predicted intent across", width="stretch")
@@ -310,7 +364,7 @@ def page_overview() -> None:
     st.divider()
 
     # --- Per-class metrics table ---
-    st.subheader("Per-Class Metrics")
+    st.subheader("Per-Class Metrics", anchor=False)
     per_class = load_csv(MODERNBERT_DIR / "test_per_class_report.csv")
     if per_class is not None:
         if per_class.columns[0] == "Unnamed: 0" or per_class.columns[0] == "":
@@ -321,7 +375,8 @@ def page_overview() -> None:
         needle = st.text_input("Find an intent", placeholder="for example card", key="per_class_filter")
         if needle.strip():
             names = per_class.iloc[:, 0].astype(str)
-            per_class = per_class[names.str.contains(needle.strip(), case=False, regex=False)]
+            wanted = needle.strip().replace(" ", "_")  # intent names use underscores
+            per_class = per_class[names.str.contains(wanted, case=False, regex=False)]
         if per_class.empty:
             st.info("No intent matches that search. Clear the box to see all of them.")
         else:
@@ -333,14 +388,14 @@ def page_overview() -> None:
 
 def page_model_comparison() -> None:
     """Model comparison page - baselines vs ModernBERT from artifacts."""
-    st.header("Model Comparison")
+    st.header("Model Comparison", anchor=False)
     st.caption(
         "Baseline models beside the fine-tuned ModernBERT. Saved report files are used when present, "
         "otherwise the figures recorded from the published run."
     )
 
     # --- Load ModernBERT metrics ---
-    mb_metrics = load_json(MODERNBERT_DIR / "test_metrics.json")
+    mb_metrics = load_metrics()
     mb_acc = mb_metrics.get("accuracy", 0.913) if mb_metrics else 0.913
     mb_f1 = mb_metrics.get("f1_macro", 0.914) if mb_metrics else 0.914
 
@@ -377,13 +432,15 @@ def page_model_comparison() -> None:
         df = load_csv(b["csv"])
         if df is not None and "f1-score" in df.columns:
             b["f1_macro"] = df["f1-score"].mean()
+            if {"recall", "support"} <= set(df.columns) and df["support"].sum():
+                b["accuracy"] = float((df["recall"] * df["support"]).sum() / df["support"].sum())
 
     all_models = [
         *[
             {"model": b["model"], "accuracy": b["accuracy"], "f1_macro": b["f1_macro"], "latency_ms": b["latency_ms"]}
             for b in baselines
         ],
-        {"model": "ModernBERT (ONNX INT8)", "accuracy": mb_acc, "f1_macro": mb_f1, "latency_ms": 10},
+        {"model": "ModernBERT", "accuracy": mb_acc, "f1_macro": mb_f1, "latency_ms": 10},
     ]
 
     # --- Metric cards ---
@@ -392,11 +449,12 @@ def page_model_comparison() -> None:
         with cols[idx]:
             st.metric(m["model"], f"{m['accuracy'] * 100:.1f}% acc")
             st.caption(f"F1: {m['f1_macro']:.3f} | {m['latency_ms']}ms")
+    st.caption("ModernBERT accuracy and F1 are the PyTorch model's. Its 10ms is the INT8 ONNX export the API serves.")
 
     st.divider()
 
     # --- Bar charts ---
-    st.subheader("Visual Comparison")
+    st.subheader("Visual Comparison", anchor=False)
     df = pd.DataFrame(all_models)
     colors = ["#4FC3F7", "#81C784", "#FFB74D", "#CE93D8"]
 
@@ -416,7 +474,7 @@ def page_model_comparison() -> None:
     st.divider()
 
     # --- Confusion matrices in tabs ---
-    st.subheader("Confusion Matrices")
+    st.subheader("Confusion Matrices", anchor=False)
     tab_names = [b["model"] for b in baselines] + ["ModernBERT"]
     tabs = st.tabs(tab_names)
 
@@ -440,14 +498,27 @@ def use_sample(message: str) -> None:
     st.session_state["message_box"] = message
 
 
+def clear_correction() -> None:
+    """A different prediction ID starts a fresh correction."""
+    st.session_state.pop("correct_label_box", None)
+    st.session_state.pop("comment_box", None)
+
+
+def go_correct(prediction_id: str) -> None:
+    """Open the Feedback page with this prediction filled in."""
+    st.session_state["feedback_id_box"] = prediction_id
+    clear_correction()
+    st.session_state["page"] = "Feedback"
+    remember_page()
+
+
 def page_inference() -> None:
     """Inference page - submit text to live API."""
-    st.header("Inference")
+    st.header("Inference", anchor=False)
     st.caption("Find out what a customer message is asking for.")
     st.markdown(
-        "1. Type or paste a message, or press an example.\n"
-        "2. Press **Predict**, or Ctrl+Enter in the box and then Predict.\n"
-        "3. Read the intent and how sure the model is. Messages it is unsure about are marked for review."
+        "Type or paste a message, or press an example, then press **Predict**. "
+        "Messages the model is unsure about are marked for review."
     )
 
     for column, (name, message) in zip(st.columns(len(SAMPLE_MESSAGES)), SAMPLE_MESSAGES.items(), strict=True):
@@ -458,20 +529,25 @@ def page_inference() -> None:
     text = st.text_area(
         "Message",
         height=160,
-        max_chars=MAX_CHARS * (MAX_MESSAGES if one_per_line else 1),
+        max_chars=MAX_CHARS * MAX_MESSAGES,  # never cut a paste; check_messages refuses a long message
         placeholder="Paste the message you want to classify...",
         key="message_box",
     )
     st.caption(f"Up to {MAX_CHARS:,} characters per message, up to {MAX_MESSAGES} messages at once.")
+    if not one_per_line and len(split_messages(text, one_per_line=True)) > 1:
+        st.caption("This will be read as one message. Tick the box above to classify each line.")
 
-    uploaded = st.file_uploader(
-        "Or add a file: .txt with one message per line, or .csv with a column named text", type=["txt", "csv"]
-    )
-    if uploaded is not None:
-        st.info(f"Predict will classify {uploaded.name}, not the box. Remove the file to use the box.")
-    st.download_button("Download the CSV template", TEMPLATE_CSV, "messages_template.csv", "text/csv")
+    actions = st.container()  # Predict sits right under the box; the file controls follow it
+    with st.expander("Or add a file"):
+        uploaded = st.file_uploader(
+            "A .txt with one message per line, or a .csv with a column named text", type=["txt", "csv"]
+        )
+        st.download_button("Download the CSV template", TEMPLATE_CSV, "messages_template.csv", "text/csv")
 
-    predict = st.button("Predict", type="primary")
+    with actions:
+        if uploaded is not None:
+            st.info(f"Predict will classify {uploaded.name}, not the box. Remove the file to use the box.")
+        predict = st.button("Predict", type="primary")
 
     if predict:
         try:
@@ -486,6 +562,8 @@ def page_inference() -> None:
 
         if problem:
             st.warning(problem)
+            if st.session_state.get("results"):
+                st.caption("The result below is from your last successful run.")
         else:
             noun = "message" if len(messages) == 1 else "messages"
             try:
@@ -495,7 +573,9 @@ def page_inference() -> None:
                 st.session_state["feedback_id_box"] = (
                     st.session_state["results"][0].get("prediction_id", "") if single else ""
                 )
-            except (httpx.HTTPError, KeyError, ValueError) as exc:
+                clear_correction()
+                announce(st.session_state["results"])
+            except (httpx.HTTPError, ValueError) as exc:
                 logger.error(f"Inference failed: {exc}")
                 st.error(plain_error(exc))
                 st.caption("Your text is still here. Press Predict to try again.")
@@ -505,16 +585,29 @@ def page_inference() -> None:
     show_results(st.session_state.get("results"))
 
 
+def announce(rows: list[dict]) -> None:
+    """Say the answer in a toast, since the result can be below the screen."""
+    if len(rows) == 1:
+        confidence = rows[0].get("confidence", 0.0)
+        name = rows[0].get("label_name", rows[0].get("label"))
+        st.toast(f"{name}: {confidence * 100:.0f}% sure ({confidence_word(confidence)})")
+    else:
+        review = sum(1 for row in rows if row.get("low_confidence"))
+        st.toast(f"{len(rows)} classified, {review} to review")
+
+
 def show_results(rows: list[dict] | None) -> None:
     """The last successful prediction, kept on screen across reruns."""
     if not rows:
         return
     st.divider()
-    st.subheader("Prediction")
+    st.subheader("Prediction", anchor=False)
     table = results_table(rows)
     if len(rows) == 1:
         result = rows[0]
         confidence = result.get("confidence", 0.0)
+        st.caption("Message")
+        st.text(result.get("text", ""))
         c1, c2, c3 = st.columns(3)
         with c1:
             st.metric("Intent", result.get("label_name", str(result.get("label", "N/A"))))
@@ -525,12 +618,19 @@ def show_results(rows: list[dict] | None) -> None:
         if result.get("low_confidence"):
             st.warning("Low confidence: a person should check this one.")
         st.markdown(confidence_bar_html(confidence), unsafe_allow_html=True)
-        st.caption("Prediction ID, for the Feedback page:")
+        st.caption("Prediction ID:")
         st.code(result.get("prediction_id", ""), language=None)
+        st.button("Wrong intent? Correct it", on_click=go_correct, args=(result.get("prediction_id", ""),))
     else:
         review = int((table["needs review"] == "yes").sum())
         st.write(f"{len(rows)} messages classified, {review} to review. The least sure are first.")
-        st.dataframe(table, width="stretch", hide_index=True)
+        st.caption("Tick a row to correct its intent.")
+        picked = st.dataframe(
+            table, width="stretch", hide_index=True, on_select="rerun", selection_mode="single-row", key="batch_table"
+        )
+        chosen = picked.selection.rows
+        if chosen:
+            st.button("Correct this one", on_click=go_correct, args=(table.iloc[chosen[0]]["prediction ID"],))
     download_table(table, "predictions.csv", "predictions")
 
 
@@ -547,11 +647,11 @@ def label_names() -> list[tuple[int, str]]:
 
 def page_explainability() -> None:
     """Explainability page - SHAP, per-class features, attention, drift."""
-    st.header("Explainability")
+    st.header("Explainability", anchor=False)
     st.caption("Why the model answers as it does, and whether incoming messages have changed.")
 
     # --- SHAP summary ---
-    st.subheader("SHAP Summary")
+    st.subheader("SHAP Summary", anchor=False)
     shap_path = EXPLAINABILITY_DIR / "shap_summary.png"
     if shap_path.exists():
         st.image(str(shap_path), caption="Words that move the predictions most", width="stretch")
@@ -561,9 +661,11 @@ def page_explainability() -> None:
     st.divider()
 
     # --- Per-class feature importance ---
-    st.subheader("Per-Class Feature Importance")
+    st.subheader("Per-Class Feature Importance", anchor=False)
     features = load_json(EXPLAINABILITY_DIR / "top_features_per_class.json")
-    if features:
+    if features and not isinstance(features, dict):
+        st.error("top_features_per_class.json does not hold one list per intent. Run the step that made it again.")
+    elif features:
         selected = st.selectbox("Pick an intent (type to search)", sorted(features.keys()))
         if selected and selected in features:
             feat_list = features[selected]
@@ -579,7 +681,7 @@ def page_explainability() -> None:
     st.divider()
 
     # --- Attention heatmaps ---
-    st.subheader("Attention Heatmaps")
+    st.subheader("Attention Heatmaps", anchor=False)
     attention_files = sorted(glob.glob(str(EXPLAINABILITY_DIR / "attention_sample_*.png")))
     if attention_files:
         cols_per_row = 3
@@ -595,7 +697,7 @@ def page_explainability() -> None:
     st.divider()
 
     # --- Evidently drift report ---
-    st.subheader("Evidently Drift Report")
+    st.subheader("Evidently Drift Report", anchor=False)
     report_path = DASHBOARD_DIR / "reports" / "evidently_report.html"
     if report_path.exists():
         st.download_button("Download the report", report_path.read_bytes(), "drift_report.html", "text/html")
@@ -609,34 +711,57 @@ def page_explainability() -> None:
 
 def page_feedback() -> None:
     """Feedback page - submit corrections for predictions."""
-    st.header("Feedback")
+    st.header("Feedback", anchor=False)
     st.caption("Tell the model which intent was right, and see what gets corrected most.")
 
     # --- Submit Feedback ---
-    st.subheader("Submit Correction")
+    st.subheader("Submit Correction", anchor=False)
 
     prediction_id = st.text_input(
-        "Prediction ID", placeholder="Copy it from the Inference page", key="feedback_id_box", max_chars=64
+        "Prediction ID",
+        placeholder="Copy it from the Inference page",
+        key="feedback_id_box",
+        max_chars=64,
+        on_change=clear_correction,
     )
+    if prediction_id.strip():
+        results = st.session_state.get("results") or []
+        match = next((r for r in results if r.get("prediction_id") == prediction_id.strip()), None)
+        if match:
+            st.caption(f"The model said {match.get('label_name', match.get('label'))} for this message:")
+            st.text(match.get("text", ""))
+        else:
+            st.caption("This ID is not from your last run, so its message cannot be shown.")
 
     label_options = label_names()
     if label_options:
         selected = st.selectbox(
             "Correct intent (type to search)",
             options=label_options,
+            index=None,
+            placeholder="Choose the right intent",
             format_func=lambda x: f"{x[0]}: {x[1]}",
+            key="correct_label_box",
         )
-        correct_label, correct_label_name = selected
+        correct_label, correct_label_name = selected or (None, None)
     else:
-        correct_label = st.number_input("Correct intent number", min_value=0, max_value=76, value=0)
+        correct_label = st.number_input(
+            "Correct intent number", min_value=0, max_value=76, value=None, key="correct_label_box"
+        )
         correct_label_name = st.text_input("Intent name (optional)", max_chars=100)
 
-    comment = st.text_area(f"Comment (optional, up to {MAX_COMMENT:,} characters)", height=80, max_chars=MAX_COMMENT)
+    comment = st.text_area(
+        f"Comment (optional, up to {MAX_COMMENT:,} characters)", height=80, max_chars=MAX_COMMENT, key="comment_box"
+    )
 
     submit = st.button("Submit Feedback", type="primary")
 
     correction = (prediction_id.strip(), correct_label, comment)
-    if submit and prediction_id.strip() and st.session_state.get("saved_correction") == correction:
+    if submit and prediction_id.strip() and not PREDICTION_ID.fullmatch(prediction_id.strip()):
+        st.warning("That is not a prediction ID. It is 32 letters and numbers; copy it from the Inference page.")
+    elif submit and prediction_id.strip() and correct_label is None:
+        st.warning("Choose the correct intent first.")
+    elif submit and prediction_id.strip() and st.session_state.get("saved_correction") == correction:
         st.info("That correction is already saved.")
     elif submit and prediction_id.strip():
         try:
@@ -652,7 +777,8 @@ def page_feedback() -> None:
                     timeout=30,
                 )
                 resp.raise_for_status()
-            st.success(f"Correction saved. Its ID is {resp.json().get('feedback_id', 'not given')}.")
+                saved = read_reply(resp)
+            st.success(f"Correction saved. Its ID is {saved.get('feedback_id', 'not given')}.")
             st.toast("Correction saved")
             st.session_state["saved_correction"] = correction
         except (httpx.HTTPError, ValueError) as exc:
@@ -665,13 +791,13 @@ def page_feedback() -> None:
     st.divider()
 
     # --- Feedback Stats ---
-    st.subheader("Feedback Statistics")
+    st.subheader("Feedback Statistics", anchor=False)
 
     try:
         with st.spinner("Reading the statistics...", show_time=True):
             resp = httpx.get(f"{API_URL}/feedback/stats", timeout=10)
             resp.raise_for_status()
-            stats = resp.json()
+            stats = read_reply(resp)
     except (httpx.HTTPError, ValueError) as exc:
         st.info(plain_error(exc))
         st.button("Try again", key="stats_retry")
@@ -681,7 +807,7 @@ def page_feedback() -> None:
 
     top_classes = stats.get("top_corrected_classes", [])
     if top_classes:
-        st.subheader("Most Corrected Intents")
+        st.subheader("Most Corrected Intents", anchor=False)
         frame = pd.DataFrame(top_classes)
         st.dataframe(frame, width="stretch", hide_index=True)
         download_table(frame, "most_corrected.csv", "corrected")
@@ -702,17 +828,36 @@ PAGES = {
 }
 
 # Widgets whose value should still be there after a visit to another page.
-KEPT = ("message_box", "one_per_line", "per_class_filter", "feedback_id_box")
+KEPT = ("message_box", "one_per_line", "per_class_filter", "feedback_id_box", "correct_label_box", "comment_box")
 
 
 def remember_page() -> None:
     """Keep the open page in the address, so a reload comes back to it."""
     st.query_params["page"] = st.session_state["page"]
+    st.session_state["page_turns"] = st.session_state.get("page_turns", 0) + 1
+
+
+# Run in the browser once per page change. The number makes each script new, so it runs again.
+ARRIVE = """<script>/* turn {turn} */
+const main = document.querySelector('[data-testid="stMain"]');
+if (main) main.scrollTo(0, 0);
+const close = document.querySelector('[data-testid="stSidebarCollapseButton"] button');
+if (close && window.innerWidth <= 640) close.click();
+</script>"""
+
+
+def arrive_on_new_page() -> None:
+    """Start the new page at its top, and on a phone put the menu away."""
+    turn = st.session_state.get("page_turns", 0)
+    if turn != st.session_state.get("turn_shown", 0):
+        st.session_state["turn_shown"] = turn
+        st.html(ARRIVE.format(turn=turn), unsafe_allow_javascript=True)
 
 
 def main() -> None:
+    current = st.session_state.get("page") or st.query_params.get("page", "")
     st.set_page_config(
-        page_title="AreteusML Dashboard",
+        page_title=f"{current} | AreteusML" if current in PAGES else "AreteusML Dashboard",
         page_icon="",
         layout="wide",
         initial_sidebar_state="auto",
@@ -730,7 +875,7 @@ def main() -> None:
         st.session_state["page"] = wanted if wanted in PAGES else names[0]
 
     with st.sidebar:
-        st.title("AreteusML")
+        st.title("AreteusML", anchor=False)
         st.caption("Banking77 intent classification pipeline")
         st.divider()
         page = st.radio("Navigation", names, key="page", on_change=remember_page, label_visibility="collapsed")
@@ -738,6 +883,8 @@ def main() -> None:
         st.caption(f"Live predictions come from `{API_URL}`. The other pages read saved reports.")
 
     PAGES[page]()
+    with st.sidebar:
+        arrive_on_new_page()
 
 
 if __name__ == "__main__":

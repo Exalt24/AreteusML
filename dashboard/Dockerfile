@@ -12,6 +12,8 @@ RUN pip install --no-cache-dir \
     loguru==0.8.0
 
 COPY dashboard/ ./dashboard/
+# The Feedback page lists the intent names from this one file.
+COPY ml/training/labels.py ./ml/training/labels.py
 
 RUN mkdir -p /app/dashboard/logs
 
