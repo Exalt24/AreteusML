@@ -189,6 +189,8 @@ docker compose up --build
 | Prometheus | http://localhost:9090 | Metrics collection |
 | Grafana | http://localhost:3000 | Monitoring dashboards (admin/admin) |
 
+To run the dashboard alone: `uv run streamlit run dashboard/app.py`. It classifies one message, up to 100 lines, or a `.txt` or `.csv` file (with the API running), shows the per-intent scores weakest first, takes corrections, and downloads its tables as CSV. Without the report files each page says which command makes them. Its tests are `uv run pytest dashboard/tests`.
+
 ## Training Details
 
 | Hyperparameter | Value |
@@ -248,7 +250,7 @@ The Banking77 task again, this time with a chat model that must answer with one 
 
 The vLLM row is the official `vllm/vllm-openai` image with the merged model mounted, which is how I ran vLLM on this Windows machine; it answers the same test rows about ten times faster than the Transformers server (32 client threads against 16, so a rough ratio), and its accuracy differs by a few rows from the Transformers run. It is not like for like with ModernBERT's 91.3% above, which trained on all the rows. I ran the 1.5B model only, not a 7B. Seventeen tests cover the label mask, the batcher, the endpoint, the preference pairs, the DPO loss, the synthetic data reader and the receipt scorer. The run, the repeat commands and the limits are in [`docs/llm/README.md`](docs/llm/README.md), and the later runs below are in [`docs/llm/more-runs.md`](docs/llm/more-runs.md).
 
-Direct preference optimisation (DPO): `llm/prefs.py` turns a model's wrong answers on training rows into preference pairs (chosen is the gold intent name, rejected is the model's own answer) and `llm/train_dpo.py` runs DPO in a plain PyTorch loop, which took the base model from 42.1% to 62.5% on the test rows once a likelihood term on the chosen answer was added, while plain DPO broke it (5.9% accuracy, 1,711 answers that were not an intent name) and on top of the tuned model it scored 67.6%, below the 70.2% it started from.
+Direct preference optimisation (DPO): `llm/prefs.py` turns a model's wrong answers on training rows into preference pairs (chosen is the gold intent name, rejected is the model's own answer) and `llm/train_dpo.py` runs DPO in a plain PyTorch loop, which took the base model from 42.1% to 62.5% on the test rows once a likelihood term on the chosen answer was added, while plain DPO broke it (5.9% accuracy, 1,711 answers that were not an intent name) and on top of the tuned model it scored 67.6%, below the 70.2% it started from. A control with the preference loss switched off (`--no-dpo`, same pairs and steps) scored 62.9% against 61.8% for DPO retrained and scored the same way, so the gain came from the right answers and not from DPO.
 
 Serving: the merged model also ran on SGLang and on the TensorRT-LLM 1.3 container (its PyTorch backend, not a prebuilt engine), both official Docker images on the RTX 5070 Ti, and SGLang with fp8 weights used 1.76 GB against 3.03 GB for bf16 at 0.1 points of accuracy; each throughput is the second of two runs on a warm server, so read the ratios between servers as rough.
 
