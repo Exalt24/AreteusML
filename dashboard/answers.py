@@ -11,6 +11,7 @@ from intake import spreadsheet_safe, with_file_columns
 from loguru import logger
 from options import API_URL, in_process
 from page_feedback import start_correction
+from page_scripts import SHOW_PICKED
 from shared import (
     confidence_bar_html,
     confidence_word,
@@ -271,5 +272,7 @@ def show_results(rows: list[dict] | None):
             )
             show_correction(row["prediction ID"])  # its own column is off a phone's screen
             st.button("Correct this one", on_click=go_correct, args=(table.iloc[chosen[0]]["prediction ID"],))
+            picked_row = f"{st.session_state.get('run_number', 0)}.{chosen[0]}"
+            st.html(SHOW_PICKED.format(row=picked_row), unsafe_allow_javascript=True)
     download_table(complete, "predictions.csv", "predictions")
     return words_slot

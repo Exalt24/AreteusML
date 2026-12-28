@@ -247,8 +247,10 @@ label[data-focus-visible] {
     .stApp {
         overflow-x: hidden;
     }
+}
 
-    /* A finger-sized target for each page name */
+/* A finger-sized target for each page name */
+@media (max-width: 640px), (pointer: coarse) {
     section[data-testid="stSidebar"] .stRadio label {
         min-height: 44px;
         align-items: center;
@@ -325,7 +327,7 @@ label[data-focus-visible] {
 }
 
 /* The added file's remove button is big enough to tap */
-@media (max-width: 640px) {
+@media (max-width: 640px), (pointer: coarse) {
     [data-testid="stFileUploader"] button[aria-label^="Remove"] {
         min-width: 44px;
         min-height: 44px;
@@ -417,7 +419,7 @@ button[data-testid="stBaseButton-primary"] kbd * {
     outline-offset: 2px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 640px), (pointer: coarse) {
     [data-testid="stFileUploader"] button {
         min-width: 44px;
         min-height: 44px;
