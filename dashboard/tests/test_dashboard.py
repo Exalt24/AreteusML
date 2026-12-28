@@ -1228,3 +1228,10 @@ def test_the_file_named_is_the_one_last_added_and_taking_it_out_forgets_it(monke
     state["upload_0"] = None
     page_inference.note_file("upload_0")
     assert state["file_name"] is None
+
+
+def test_arrow_keys_on_the_tabs_get_their_focus_back():
+    from page_scripts import KEEP_FOCUS
+
+    assert """[role="tab"][aria-selected="true"]""" in KEEP_FOCUS
+    assert "pointerdown" in KEEP_FOCUS

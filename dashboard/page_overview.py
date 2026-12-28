@@ -177,7 +177,7 @@ def page_overview() -> None:
             )
         orders = {label: rule for label, rule in SORT_ORDERS.items() if rule[0] is None or rule[0] in per_class}
         if "f1-score" in per_class.columns:
-            column, ascending = orders[st.selectbox("Sort by", list(orders), key="per_class_sort")]
+            column, ascending = orders[st.selectbox("Sort by", list(orders), key="per_class_sort", filter_mode=None)]
             column = column or per_class.columns[0]
             # Names sort as they read on screen: one label is capitalised, which would otherwise put it first.
             words = column == per_class.columns[0]
