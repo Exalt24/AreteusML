@@ -92,7 +92,8 @@ def extract_attention(model, tokenizer, text: str) -> tuple[np.ndarray, list[str
     # Normalize to [0, 1]
     cls_attn = (cls_attn - cls_attn.min()) / (cls_attn.max() - cls_attn.min() + 1e-8)
 
-    tokens = tokenizer.convert_ids_to_tokens(inputs["input_ids"][0])
+    # The tokenizer marks a leading space with U+0120; show each word piece without it
+    tokens = [t.lstrip("\u0120") for t in tokenizer.convert_ids_to_tokens(inputs["input_ids"][0])]
     pred_label = outputs.logits.argmax(dim=-1).item()
 
     return cls_attn, tokens, pred_label
