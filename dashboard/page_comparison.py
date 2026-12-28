@@ -5,8 +5,26 @@ from __future__ import annotations
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from options import PLOTLY_LAYOUT, PROJECT_ROOT, TRAIN, TRAIN_BASELINE, baseline_dir, in_process, modernbert_dir
-from shared import comparison_rows, download_table, empty_state, latency_text, load_json, served_score, show_image
+from options import (
+    PLOTLY_LAYOUT,
+    PROJECT_ROOT,
+    TRAIN,
+    TRAIN_BASELINE,
+    artifacts_dir,
+    baseline_dir,
+    in_process,
+    modernbert_dir,
+)
+from shared import (
+    comparison_rows,
+    download_table,
+    empty_state,
+    latency_text,
+    load_json,
+    load_metrics,
+    served_scores,
+    show_image,
+)
 
 
 def small_encoder() -> str:
@@ -17,7 +35,7 @@ def small_encoder() -> str:
     try:
         int8 = saved["cheap"]["bge-small"]["int8"]
         return (
-            "Not in the cards: a frozen bge-small encoder with a linear classifier on top scored "
+            "One more model was tested: a frozen bge-small encoder with a linear classifier on top scored "
             f"{int8['test']['accuracy']:.1%} at {int8['ms_per_message']:.1f} ms in the same kind of test "
             "([how it was compared](https://github.com/Exalt24/AreteusML#key-results))."
         )
@@ -28,10 +46,7 @@ def small_encoder() -> str:
 def page_model_comparison() -> None:
     """Model comparison page - baselines vs ModernBERT from artifacts."""
     st.header("Model Comparison", anchor=False)
-    st.caption(
-        "Baseline models beside the fine-tuned ModernBERT. Saved report files are used when present, "
-        "otherwise the figures recorded from the published run."
-    )
+    st.caption("Three classic baselines beside the fine-tuned ModernBERT, on the same test set.")
 
     baselines = ["TF-IDF + SVM", "TF-IDF + LogReg", "TF-IDF + RandomForest"]
     all_models = comparison_rows(baselines)
@@ -40,15 +55,23 @@ def page_model_comparison() -> None:
     if not all_models:
         empty_state("scores to compare", f"{TRAIN}\nuv run python -m ml.training.train_baseline")
         return
-    cols = st.columns(len(all_models))
-    for idx, m in enumerate(all_models):
-        with cols[idx]:
-            st.metric(m["model"], f"{m['accuracy'] * 100:.1f}%")
-            st.caption(f"Accuracy. F1: {m['f1_macro']:.3f}{latency_text(m['latency_ms'])}")
-    st.caption(
-        "ModernBERT accuracy and F1 are the PyTorch model's. Its time is for the INT8 ONNX export "
-        f"{'this demo runs' if in_process() else 'the API serves'}{served_score()}. Times are for one message on a Ryzen 7 9800X3D, so another machine will show others."
-    )
+    with st.container(key="comparison_cards"):
+        cols = st.columns(len(all_models))
+        for idx, m in enumerate(all_models):
+            with cols[idx]:
+                st.metric(m["model"], f"{m['accuracy'] * 100:.1f}%")
+                st.caption(f"Accuracy. Macro F1 {m['f1_macro']:.1%}{latency_text(m['latency_ms'])}")
+    notes = []
+    full = load_metrics()
+    if served_scores() and full:
+        notes.append(
+            f"The ModernBERT card is the INT8 copy {'this demo runs' if in_process() else 'the API serves'}. "
+            f"The full precision model scores {full['accuracy']:.1%} on the same messages."
+        )
+    if baseline_dir().parent != artifacts_dir():
+        notes.append("The three baselines are from your own run; ModernBERT is the published one.")
+    notes.append("Times were measured on a Ryzen 7 9800X3D, so another machine will show others.")
+    st.caption(" ".join(notes))
 
     small = small_encoder()
     if small:
@@ -82,14 +105,14 @@ def page_model_comparison() -> None:
             df,
             x="model",
             y="f1_macro",
-            title="F1 Macro",
+            title="Macro F1",
             color="model",
             color_discrete_sequence=colors,
-            labels={"model": "", "f1_macro": "F1 macro"},
+            labels={"model": "", "f1_macro": "Macro F1"},
         )
-        fig.update_layout(**PLOTLY_LAYOUT, showlegend=False, yaxis_tickformat=".3f")
+        fig.update_layout(**PLOTLY_LAYOUT, showlegend=False, yaxis_tickformat=".0%")
         st.plotly_chart(
-            fig, width="stretch", alt="Bar chart of F1 Macro for each model; the figures are in the cards above"
+            fig, width="stretch", alt="Bar chart of Macro F1 for each model; the figures are in the cards above"
         )
 
     download_table(df, "model_comparison.csv", "comparison")
@@ -98,6 +121,7 @@ def page_model_comparison() -> None:
 
     # --- Confusion matrices in tabs ---
     st.subheader("Confusion Matrices", anchor=False)
+    st.caption("77 intents make small labels: open the picture full screen with the arrows on it to read them.")
     tab_names = [*baselines, "ModernBERT"]
     tabs = st.tabs(tab_names)
 

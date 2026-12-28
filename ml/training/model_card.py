@@ -56,7 +56,9 @@ MODEL_CARD_TEMPLATE = dedent("""\
 
     ## Performance Metrics
 
-    ### ModernBERT (Fine-tuned)
+    {served_line}[Try it in the browser](https://areteusml.streamlit.app).
+
+    ### ModernBERT (Fine-tuned, full precision)
     {modernbert_metrics}
 
     ### Classical Baselines (TF-IDF)
@@ -216,6 +218,16 @@ def load_onnx_benchmarks() -> str:
     return "\n".join(lines)
 
 
+def served_line() -> str:
+    """The score of the model people actually get, ahead of the full precision table."""
+    served = _read_json(BENCHMARK_FILE).get("onnx_int8_test")
+    if not served:
+        return ""
+    return (
+        f"**The served INT8 model is right on {served['accuracy']:.1%} of the {served['test_rows']:,} test messages.** "
+    )
+
+
 def typing_limits() -> str:
     """What typos and capitals cost, from the file ml.training.robustness writes."""
     scores = _read_json(ROBUSTNESS_FILE).get("accuracy")
@@ -241,6 +253,7 @@ def main() -> None:
 
     card = MODEL_CARD_TEMPLATE.format(
         generated_date=datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
+        served_line=served_line(),
         modernbert_metrics=_format_metrics(modernbert_metrics),
         baseline_metrics=format_baselines(baseline_metrics),
         data_counts=data_counts(),

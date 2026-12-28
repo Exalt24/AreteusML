@@ -30,7 +30,8 @@ def page_overview() -> None:
         st.caption(
             "These are the figures of the published run, for the full precision model. "
             f"{'This demo runs' if in_process() else 'The API serves'} a smaller "
-            "INT8 copy that scores 92.8% on the same test set. Train your own and they are replaced."
+            "INT8 copy that scores 92.8% on the same test set."
+            + ("" if in_process() else " Train your own and these are replaced.")
         )
 
     # --- Metric cards from test_metrics.json ---
@@ -65,6 +66,9 @@ def page_overview() -> None:
             history = None
     if history is not None and "epoch" in history.columns:
         c1, c2 = st.columns(2)
+        # A 77 way guess costs ln(77), about 4.3, so a much higher start means two batches were summed per step
+        logged = history["loss"].dropna() if "loss" in history.columns else pd.Series(dtype=float)
+        summed = not logged.empty and logged.iloc[0] > 1.5 * math.log(77)
 
         with c1:
             fig = go.Figure()
@@ -73,9 +77,9 @@ def page_overview() -> None:
                 fig.add_trace(
                     go.Scatter(
                         x=train_loss["epoch"],
-                        y=train_loss["loss"],
+                        y=train_loss["loss"] / 2 if summed else train_loss["loss"],
                         mode="lines",
-                        name="Train Loss",
+                        name="Training",
                         line=dict(color="#4FC3F7"),
                     )
                 )
@@ -86,17 +90,17 @@ def page_overview() -> None:
                         x=eval_loss["epoch"],
                         y=eval_loss["eval_loss"],
                         mode="lines+markers",
-                        name="Eval Loss",
+                        name="Validation",
                         line=dict(color="#FFB74D", dash="dash"),
                     )
                 )
             fig.update_layout(**PLOTLY_LAYOUT, title="Loss", height=350, xaxis_title="Epoch")
-            st.plotly_chart(fig, width="stretch", alt="Line chart of training and evaluation loss by epoch")
-            # A 77 way guess costs ln(77), about 4.3, so a much higher start means two batches were summed per step
-            if "loss" in history.columns and not train_loss.empty and train_loss["loss"].iloc[0] > 1.5 * math.log(77):
+            fig.update_layout(legend=dict(orientation="h", yanchor="top", y=-0.25, x=0))
+            st.plotly_chart(fig, width="stretch", alt="Line chart of training and validation loss by epoch")
+            if summed:
                 st.caption(
                     "This run logged the training loss as the sum of two batches, "
-                    "so halve it to compare with the evaluation loss."
+                    "so it is drawn halved to compare with the validation loss."
                 )
 
         with c2:
@@ -111,7 +115,7 @@ def page_overview() -> None:
                 )
                 fig.update_layout(**PLOTLY_LAYOUT, height=350, yaxis_tickformat=".0%")
                 fig.update_traces(line_color="#81C784", mode="lines+markers")
-                st.plotly_chart(fig, width="stretch", alt="Line chart of evaluation accuracy by epoch")
+                st.plotly_chart(fig, width="stretch", alt="Line chart of validation accuracy by epoch")
             else:
                 notebook_state("accuracy per epoch")
         with st.expander("Numbers behind the curves"):
@@ -159,14 +163,21 @@ def page_overview() -> None:
             per_class = per_class.rename(columns={per_class.columns[0]: "class"})
         if "f1-score" in per_class.columns:
             per_class = per_class.sort_values("f1-score")
-            st.caption("The weakest intents are first. Press a column name to sort another way.")
+            st.caption(
+                "The weakest intents are first. Press a column name to sort another way. These are the full "
+                "precision model's scores, so they differ a little from the served INT8 copy's."
+            )
         needle = st.text_input("Find an intent", placeholder="for example card", key="per_class_filter")
         if needle.strip():
             names = per_class.iloc[:, 0].astype(str).str.replace("_", " ")
             sought = needle.strip().replace("_", " ")  # found however it is typed
             per_class = per_class[names.str.contains(sought, case=False, regex=False)]
         if per_class.empty:
-            st.info("No intent matches that search. Clear the box to see all of them.")
+            st.info(
+                "No intent matches that search. Clear the box to see all of them."
+                if needle.strip()
+                else "The per intent file holds no rows. Run the step that made it again."
+            )
         else:
             st.dataframe(
                 # Shown as words; the download keeps the model's own labels.
@@ -176,7 +187,13 @@ def page_overview() -> None:
                 height=400,
                 # A phone shows the first two columns: the name, wide enough to tell intents apart, and its score.
                 column_order=(per_class.columns[0], "f1-score", "precision", "recall", "support"),
-                column_config={per_class.columns[0]: st.column_config.TextColumn("intent", width=270)},
+                column_config={
+                    per_class.columns[0]: st.column_config.TextColumn("intent", width=270),
+                    "f1-score": st.column_config.NumberColumn("F1", format="percent"),
+                    "precision": st.column_config.NumberColumn(format="percent"),
+                    "recall": st.column_config.NumberColumn(format="percent"),
+                    "support": st.column_config.NumberColumn("messages", format="%d"),
+                },
             )
             download_table(per_class, "per_class_metrics.csv", "per_class")
     else:

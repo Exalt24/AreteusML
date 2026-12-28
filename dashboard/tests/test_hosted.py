@@ -69,7 +69,8 @@ def test_a_correction_is_kept_for_the_visit_only(hosted):
     press(at, "Submit Feedback")
 
     assert not at.exception
-    assert "does not store it" in at.success[0].value
+    assert at.success[0].value == "Correction noted."
+    assert "does not store them" in " ".join(i.value for i in at.info)
 
 
 def test_one_long_list_does_not_hold_the_model_between_messages(monkeypatch):

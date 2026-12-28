@@ -95,6 +95,7 @@ def fill_words(slot) -> None:
         if "found" not in job:
             message = st.session_state["results"][0].get("text", "")
             st.session_state["words_busy"] = False
+            st.session_state["words_failed"] = False
             # Saved before the next look at session state, which is where Streamlit stops an abandoned run
             job["found"] = words_behind(message)
     words, left_out = job["found"]
@@ -120,6 +121,7 @@ def words_behind(message: str) -> tuple[list[dict], int]:
             reply = local_model.explain(message)
         except (OSError, ValueError) as exc:  # the answer stands without its explanation
             logger.warning(f"Could not explain the prediction: {exc}")
+            st.session_state["words_failed"] = True
             return [], 0
         return sorted(reply["words"], key=lambda w: w["weight"], reverse=True), reply["words_left_out"]
     try:
@@ -131,6 +133,8 @@ def words_behind(message: str) -> tuple[list[dict], int]:
     except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
         if getattr(getattr(exc, "response", None), "status_code", None) == 429:
             st.session_state["words_busy"] = True  # said under the answer, so the gap has a reason
+        else:
+            st.session_state["words_failed"] = True
         logger.warning(f"No word explanation: {exc}")
         return [], 0
 
@@ -147,6 +151,8 @@ def show_words(words: list[dict] | None, left_out: int = 0) -> None:
     if not words:
         if st.session_state.get("words_busy"):
             st.caption("Too many word explanations this minute. Press Predict again shortly to see them.")
+        elif st.session_state.get("words_failed"):
+            st.caption("The words behind this answer could not be worked out. Press Predict again to retry.")
         return
     if left_out:
         st.caption(f"Only the first {len(words)} words were tried, so a later word cannot be listed here.")
@@ -188,11 +194,8 @@ def show_results(rows: list[dict] | None):
         st.metric("Intent", readable(result.get("label_name", result.get("label", "N/A"))))
         if fixed := st.session_state.get("corrected_to", {}).get(result.get("prediction_id")):
             st.caption(f"You corrected this to: {readable(fixed)}.")
-        c1, c2 = st.columns(2)
-        with c1:
-            st.metric("Confidence", percent(confidence))
-        with c2:
-            st.metric("Time taken", f"{result.get('latency_ms', 0.0):.1f}ms")
+        st.markdown(confidence_bar_html(confidence), unsafe_allow_html=True)
+        st.caption(f"Confidence, and {result.get('latency_ms', 0.0):.1f} ms taken.")
         if result.get("low_confidence"):
             st.warning("Not sure enough: a person should check this one.")
             if measured := robustness():
@@ -201,25 +204,26 @@ def show_results(rows: list[dict] | None):
                     "If this is about banking, check the spelling first: one typing mistake in each message lowers the test accuracy "
                     f"from {scores['as_written']:.1%} to {scores['one_typo']:.1%}."
                 )
-        st.markdown(confidence_bar_html(confidence), unsafe_allow_html=True)
         st.caption("Message")
         st.text(result.get("text", ""))
         show_runners_up(result.get("alternatives"))
         words_slot = st.empty()
         kept = st.session_state.get("words")
         # Nothing to say means no container: one would hold the last answer's words, faded, until this one's arrive
-        if kept or st.session_state.get("words_busy"):
+        if kept or st.session_state.get("words_busy") or st.session_state.get("words_failed"):
             with words_slot.container():
                 show_words(kept, st.session_state.get("words_left_out", 0))
-        st.caption("Prediction ID:")
-        st.code(result.get("prediction_id", ""), language=None)
         st.button("Wrong intent? Correct it", on_click=go_correct, args=(result.get("prediction_id", ""),))
+        with st.expander("Prediction ID"):
+            st.code(result.get("prediction_id", ""), language=None)
     else:
         review = int((table["needs review"] == "yes").sum())
         st.write(f"{len(rows)} messages classified, {review} to review. The least sure are first.")
-        st.caption(
-            "Tick a row to read it in full and correct its intent. On a keyboard: arrow to the row, then Shift+Space. End, Tab, Tab reaches the Correct button."
-        )
+        st.caption("Tick a row to read it in full and correct its intent.")
+        with st.container(key="keyboard_hint"):  # hidden where there is no keyboard
+            st.caption(
+                "On a keyboard: arrow to the row, press Shift+Space, then End and Tab twice to reach the button."
+            )
         picked = st.dataframe(
             # The table has its own CSV button, so it shows the file's columns and makes formulas safe too.
             complete.assign(
@@ -243,7 +247,7 @@ def show_results(rows: list[dict] | None):
                 *complete.columns[len(table.columns) :],
             ),
             column_config={
-                "intent": st.column_config.TextColumn(width=195),
+                "intent": st.column_config.TextColumn(width=255),
                 "message": st.column_config.TextColumn(width="medium"),
             },
         )

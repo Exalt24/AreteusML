@@ -128,7 +128,7 @@ def test_the_style_has_a_focus_ring_tokens_and_a_phone_layout():
 
 @pytest.mark.parametrize("page", ["Overview", "Model Comparison", "Explainability"])
 def test_report_pages_with_nothing_say_what_to_run(no_reports, monkeypatch, page):
-    monkeypatch.setattr(options, "explainability_dir", lambda: no_reports)
+    monkeypatch.setattr(options, "explainability_dir", lambda *_: no_reports)
     at = run(page)
     if page != "Explainability":
         assert "To add this, run these in the project folder" in words(at.info)
@@ -249,11 +249,11 @@ def test_statistics_offer_another_try_when_the_api_is_off(monkeypatch):
 def test_the_committed_reports_are_on_screen(monkeypatch):
     results = Path(__file__).resolve().parents[2] / "results"
     monkeypatch.setenv("ARTIFACTS_DIR", str(results))
-    modernbert = json.loads((results / "modernbert" / "test_metrics.json").read_text())
     baselines = json.loads((results / "baseline" / "baseline_metrics.json").read_text())
     at = run("Model Comparison")
     shown = {m.label: m.value for m in at.metric}
-    assert shown["ModernBERT"] == f"{modernbert['accuracy'] * 100:.1f}%"
+    served = json.loads((results / "benchmark_results.json").read_text())["onnx_int8_test"]
+    assert shown["ModernBERT INT8"] == f"{served['accuracy'] * 100:.1f}%"
     for name, saved in baselines.items():
         assert shown[name] == f"{saved['accuracy'] * 100:.1f}%"
 
@@ -431,7 +431,7 @@ def test_a_score_that_is_not_a_number_never_crashes_the_comparison(no_reports, f
     ],
 )
 def test_a_picture_that_is_not_one_is_named_and_never_crashes(no_reports, monkeypatch, page, picture):
-    monkeypatch.setattr(options, "explainability_dir", lambda: no_reports / "explainability")
+    monkeypatch.setattr(options, "explainability_dir", lambda *_: no_reports / "explainability")
     path = no_reports / picture
     path.parent.mkdir()
     path.write_bytes(b"not a picture")
@@ -493,7 +493,7 @@ def test_no_damaged_report_crashes_a_page(tmp_path, monkeypatch, name, form):
     shutil.copytree(RESULTS, tmp_path, dirs_exist_ok=True)
     (tmp_path / name).write_bytes(damaged(RESULTS / name)[form])
     monkeypatch.setenv("ARTIFACTS_DIR", str(tmp_path))
-    monkeypatch.setattr(options, "explainability_dir", lambda: tmp_path / "explainability")
+    monkeypatch.setattr(options, "explainability_dir", lambda *_: tmp_path / "explainability")
     monkeypatch.setattr(shared, "PUBLISHED", tmp_path)
     for page in PAGES_OF.get(name.split("/")[0], REPORT_PAGES):
         run(page)
@@ -507,7 +507,7 @@ def test_only_models_with_saved_scores_get_a_card(no_reports):
     )
     at = run("Model Comparison")
     assert [(m.label, m.value) for m in at.metric] == [("TF-IDF + SVM", "87.5%")]
-    assert "F1: 0.700 | 0.4ms" in words(at.caption)
+    assert "Macro F1 70.0%, 0.4 ms a message" in words(at.caption)
 
 
 def test_the_words_behind_an_answer_are_shown(monkeypatch):
@@ -830,7 +830,7 @@ def explainability_from(directory):
     import options
     import page_explainability
 
-    options.explainability_dir = lambda: Path(directory)
+    options.explainability_dir = lambda *_: Path(directory)
     page_explainability.page_explainability()
 
 
@@ -1013,3 +1013,36 @@ def test_only_the_two_process_dashboard_writes_the_page_into_the_address(
     monkeypatch.setenv("IN_PROCESS_MODEL", "1" if in_process else "0")
     shared.remember_page()
     assert page.query_params == address
+
+
+@pytest.mark.parametrize(
+    "text, count",
+    [("Message Text\nmy card is lost\n", 1), ("customer_message\nmy card is lost\n", 1), ("my card is lost\n", 1)],
+)
+def test_a_heading_is_never_classified(text, count):
+    assert len(intake.read_upload("a.csv", text.encode())[0]) == count
+
+
+@pytest.mark.parametrize(
+    "name, data, says",
+    [
+        ("a.csv", b"Ticket;Description;Status\n1;card lost;open\n2;pin forgot;open\n", "semicolons"),
+        ("a.csv", b"Ref;Notes\n1;card lost\n", "semicolons"),
+        ("a.csv", b"", "empty"),
+        ("a.xlsx", b"PK", "Excel"),
+        ("a.txt", b"x" * (2 * 1024 * 1024 + 1), "over 2 MB"),
+    ],
+)
+def test_a_file_that_cannot_be_used_says_why(name, data, says):
+    with pytest.raises(ValueError, match=says):
+        intake.read_upload(name, data)
+
+
+def test_clear_takes_the_answer_off_the_screen(monkeypatch):
+    monkeypatch.setattr(httpx, "post", lambda url, **kw: httpx.Response(500, request=httpx.Request("POST", url)))
+    at = run("Inference")
+    at.session_state["results"] = [{"label_name": "card_arrival", "confidence": 0.9, "prediction_id": PID, "text": "x"}]
+    at.run()
+    assert any(m.label == "Intent" for m in at.metric)
+    click(at, "Clear")
+    assert not any(m.label == "Intent" for m in at.metric)

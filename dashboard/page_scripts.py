@@ -98,6 +98,49 @@ if (!window.areteusMenuFocus) {
 </script>"""
 
 
+# Added once per visit, beside the menu script. Streamlit drops focus to the page when a picture goes full screen or
+# back, and when a file is added or removed, and its overlay menu ignores Escape.
+KEEP_FOCUS = """<script>
+if (!window.areteusKeepFocus) {
+  window.areteusKeepFocus = true;
+  const soon = (find, started) => {
+    const target = find();
+    if (target) target.focus();
+    if (document.activeElement !== target && Date.now() - started < 2000) setTimeout(soon, 100, find, started);
+  };
+  const backTo = (uploader) => setTimeout(() => {
+    if (document.activeElement === document.body) uploader.querySelector('button')?.focus();
+  }, 900);
+  let opener = null;
+  document.addEventListener('click', (event) => {
+    if (event.detail !== 0) return;  // a keyboard press
+    const button = event.target.closest?.('button');
+    if (!button) return;
+    const uploader = button.closest('[data-testid="stFileUploader"]');
+    if (uploader) return backTo(uploader);
+    const label = (button.getAttribute('aria-label') || '').toLowerCase();
+    if (label === 'close fullscreen') {
+      setTimeout(soon, 300, () => opener?.querySelector('button[aria-label="Fullscreen"]'), Date.now());
+    } else if (label === 'fullscreen') {
+      opener = button.closest('[data-testid="stElementContainer"]');
+      setTimeout(soon, 300, () => document.querySelector('button[aria-label="Close fullscreen"]'), Date.now());
+    }
+  }, true);
+  document.addEventListener('change', (event) => {
+    const uploader = event.target.closest?.('[data-testid="stFileUploader"]');
+    if (uploader) backTo(uploader);
+  }, true);
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || window.innerWidth > 768) return;
+    const menu = document.querySelector('[data-testid="stSidebar"]');
+    if (!menu || !menu.contains(document.activeElement)) return;
+    menu.querySelector('[data-testid="stSidebarCollapseButton"] button')?.click();
+    setTimeout(soon, 350, () => document.querySelector('[data-testid="stExpandSidebarButton"]'), Date.now());
+  });
+}
+</script>"""
+
+
 def arrive_on_new_page() -> None:
     """Start the new page at its top, and on a phone put the menu away."""
     turn = st.session_state.get("page_turns", 0)

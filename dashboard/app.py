@@ -19,7 +19,7 @@ from page_explainability import page_explainability
 from page_feedback import page_feedback
 from page_inference import page_inference
 from page_overview import page_overview
-from page_scripts import MENU_FOCUS, arrive_on_new_page
+from page_scripts import KEEP_FOCUS, MENU_FOCUS, arrive_on_new_page
 from shared import remember_page
 
 
@@ -91,7 +91,7 @@ def main() -> None:
     words_slot = PAGES[page]()
     with st.sidebar:
         arrive_on_new_page()
-        st.html(MENU_FOCUS, unsafe_allow_javascript=True)
+        st.html(MENU_FOCUS + KEEP_FOCUS, unsafe_allow_javascript=True)
     # Last, because it is slow: run any earlier, the scroll and focus above would come seconds late
     fill_words(words_slot)
 

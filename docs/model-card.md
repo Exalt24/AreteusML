@@ -27,7 +27,9 @@ and customer service workflows.
 
 ## Performance Metrics
 
-### ModernBERT (Fine-tuned)
+**The served INT8 model is right on 92.8% of the 3,080 test messages.** [Try it in the browser](https://areteusml.streamlit.app).
+
+### ModernBERT (Fine-tuned, full precision)
 | Metric | Value |
 |--------|-------|
 | Accuracy | 0.9325 |

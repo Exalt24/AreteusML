@@ -11,7 +11,8 @@ headless = true
 # This machine only. The container passes its own address on the command line.
 address = "127.0.0.1"
 port = 8501
-maxUploadSize = 2
+# The page itself says when a file is over its 2 MB limit, which the file box cannot do in words
+maxUploadSize = 10
 
 [client]
 toolbarMode = "minimal"
