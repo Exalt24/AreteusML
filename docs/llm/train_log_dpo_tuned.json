@@ -1,5 +1,5 @@
 {
- "base": "C:\\CreativeAI\\work\\areteus_llm_out\\merged",
+ "base": "out/merged",
  "pairs": 1000,
  "beta": 0.1,
  "lr": 5e-05,

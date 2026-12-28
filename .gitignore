@@ -90,3 +90,6 @@ CLAUDE_PROMPT.txt
 /artifacts
 
 runpod/.local_out/
+
+# The run logs the LLM write-ups link to
+!docs/llm/logs/*.log

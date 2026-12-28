@@ -1,0 +1,4 @@
+[2026-12-19 05:50:21] server_args={'model_path': '/model', 'tokenizer_path': '/model', 'tokenizer_mode': 'auto', 'tokenizer_backend': 'huggingface', 'tokenizer_worker_num': 1, 'detokenizer_worker_num': 1, 'skip_tokenizer
+[2026-12-19 05:50:49 PID87] Load weight end. elapsed=18.02 s, type=Qwen2ForCausalLM, avail mem=12.83 GB, mem usage=1.76 GB.
+[2026-12-19 05:50:51 PID87] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 261697, K size: 3.49 GB, V size: 3.49 GB
+[2026-12-19 05:51:23] The server is fired up and ready to roll!

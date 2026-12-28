@@ -1,0 +1,5 @@
+[2026-12-19 05:47:48] Attention backend not specified. Use flashinfer backend by default.
+[2026-12-19 05:47:53] Using default HuggingFace chat template with detected content format: string
+[2026-12-19 05:48:18 PID89] Load weight end. elapsed=14.65 s, type=Qwen2ForCausalLM, avail mem=11.57 GB, mem usage=3.03 GB.
+[2026-12-19 05:48:20 PID89] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 214374, K size: 2.86 GB, V size: 2.86 GB
+[2026-12-19 05:48:53] The server is fired up and ready to roll!

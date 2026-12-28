@@ -7,6 +7,8 @@
 
 ML pipeline for Banking77 intent classification, from data validation through ONNX-optimized serving. Fine-tunes ModernBERT-base on 77 banking intent classes (13,083 samples) with class-weighted loss, exports to ONNX INT8 for about 10 ms per request on CPU (10.11 ms mean over 100 samples; PyTorch 45.66 ms), and serves predictions through a FastAPI REST API.
 
+**The LLM work is in this repo too:** a QLoRA fine-tune of Qwen2.5 1.5B served with vLLM and Transformers, then DPO, SGLang, TensorRT-LLM and distillation runs. Code is in [`llm/`](llm/), results and training logs are in [`docs/llm/`](docs/llm/README.md), and [`docs/llm/more-runs.md`](docs/llm/more-runs.md) covers DPO and distillation.
+
 ![terminal: pytest on a fresh clone, 86 passed and 5 skipped](docs/demo.gif)
 
 *The test suite on a fresh clone: 86 passed, 5 skipped (the five are integration tests that need a running API). The clip replays the output of one real run. Full-quality clip: [`docs/demo.mp4`](docs/demo.mp4).*
@@ -227,14 +229,6 @@ The latencies are CPU wall-clock means over 100 test-split texts, one request at
 
 ONNX export of ModernBERT failed through `optimum` (LayerNorm), so the export calls `torch.onnx.export` directly with opset 18. INT8 quantization then failed on the exported graph until I cleared its `value_info` entries, because the stale shape information broke shape inference. Details are in `docs/PROJECT_WALKTHROUGH.md`.
 
-## GPU inference on RunPod
-
-A script creates a RunPod GPU pod, runs the inference benchmark on it and always terminates the pod. [`runpod/run_gpu_inference.py`](runpod/run_gpu_inference.py) picks the cheapest listed NVIDIA GPU through the RunPod API, starts a `runpod/pytorch` pod, ships [`runpod/pod_benchmark.py`](runpod/pod_benchmark.py) to it, reads the result back, then terminates the pod in a `finally` block and lists the account's pods to check none are left. The trained weights are not in the repo, so the benchmark loads ModernBERT-base with a fresh 77-class head and times the same tokenize, forward pass and softmax steps as the PyTorch path in the API on 3,080 Banking77 test queries; it measures speed only and reports no accuracy.
-
-On the RunPod run of 2026-12-10 (an RTX 3080 at $0.17 per hour, pod alive for 228 seconds, about one cent) a single request took 10.5 ms at p50 and 13.0 ms at p95 in fp32, and batches of 128 ran at 1,236 queries per second in fp32 and 2,328 in fp16. The full output is in [`runpod/results/2026-12-10-run.txt`](runpod/results/2026-12-10-run.txt). To repeat it, set `RUNPOD_API_KEY` and run `python runpod/run_gpu_inference.py`; the script stops before creating anything if the account balance is under 2 dollars. The numbers come from that one run; two reruns after a later lint cleanup of the script did not get a working GPU, and the script terminated those pods too (see the note at the top of the results file).
-
-The same benchmark also ran on a local RTX 5070 Ti (`python runpod/run_gpu_inference.py --local`, output in [`runpod/results/2026-12-10-local-run.txt`](runpod/results/2026-12-10-local-run.txt)): 12.1 ms at p50 for a single fp32 request, and batches of 128 at 1,483 queries per second in fp32 and 3,444 in fp16. [`runpod/Dockerfile`](runpod/Dockerfile) packages the benchmark as an image that serves its result on port 8000 and can be deployed to a RunPod pod as is; I have not built that image or run it on a pod, only the script path above.
-
 ## Fine-tuning a small LLM with QLoRA, serving it and testing it against its base model
 
 The Banking77 task again, this time with a chat model that must answer with one of the 77 intent names. `llm/train_qlora.py` trains a LoRA adapter on Qwen2.5-1.5B-Instruct loaded in 4-bit NF4 with bitsandbytes in a plain PyTorch loop, `llm/serve.py` merges the adapter and serves it with Hugging Face Transformers behind a FastAPI chat endpoint that batches requests, `llm/train_unsloth.py` repeats the training through Unsloth, `llm/merge.py` writes the merged model so vLLM can load it, and `llm/evaluate.py` scores every model on the same 1,963 test rows the ModernBERT run uses. On the local RTX 5070 Ti (2026-12-19), trained on 1,000 of the 9,158 training rows for one epoch in 396 seconds:
@@ -266,37 +260,10 @@ Multimodal document understanding: Qwen2-VL-2B, a vision language model, read 50
 
 Not run: multi-GPU inference and distributed training, because this machine has one GPU.
 
-## Experiment tracking, model registry and a Keras baseline
+## More runs
 
-`python -m ml.mlops.run` trains three TF-IDF candidates on the saved split, logs each to MLflow (params, metrics, a stamp, the model), registers each as a model version in a local SQLite store, and gives the `champion` alias only to a version that passes a gate. Code: [`ml/mlops/`](ml/mlops/) and [`ml/training/train_keras_baseline.py`](ml/training/train_keras_baseline.py).
-
-**The gate** ([`registry.py`](ml/mlops/registry.py)): with no champion, a candidate must clear a floor on validation macro F1 (0.50). After that it must beat the champion's validation macro F1 by more than 0.005, scored on the same validation rows, or the comparison is refused. Test metrics are logged and never used by the gate. Each decision is written to the version and the run as `gate.*` tags.
-
-**The stamp** ([`stamp.py`](ml/mlops/stamp.py)): each run records a SHA-256 of the train, validation and test rows (row order ignored), a SHA-256 of the config, row counts and the git commit, as params and tags.
-
-**The Keras baseline**: a `TextVectorization` layer in TF-IDF mode (10,000 uni and bigram features), a 256 unit dense layer, dropout and a 77 way softmax, with early stopping on validation loss. It takes raw strings. TensorFlow is an optional extra (`uv sync --extra tf`, `tensorflow-cpu`).
-
-Measured on 2026-12-15, CPU only, on the existing split (train 9,158, validation 1,962, test 1,963 rows; seed 42), one run of `python -m ml.mlops.run` ([`docs/mlops/results-2026-12-15.json`](docs/mlops/results-2026-12-15.json)):
-
-| Model | Registry version | Val F1 macro | Test accuracy | Test F1 macro | Train time | Gate |
-|-------|------------------|--------------|---------------|---------------|------------|------|
-| TF-IDF + LogReg | v1 | 0.8604 | 84.56% | 0.8477 | 2.2 s | promoted (first, over the floor) |
-| TF-IDF + LinearSVM | v2 | 0.8850 | 87.62% | 0.8774 | 0.5 s | promoted (0.8850 vs 0.8604) |
-| Keras TF-IDF + Dense | v3 | 0.8733 | 86.40% | 0.8654 | 8.1 s | refused (0.8733 vs 0.8850) |
-
-The Keras model came out 1.2 points of test accuracy behind the linear SVM, so the gate kept v2 as champion. ModernBERT is not in this table because its weights are not in the repo. A second run gave identical metrics and stamps.
-
-```bash
-uv sync --extra dev --extra tf
-python -m ml.data.load_data
-python -m ml.mlops.run --out docs/mlops/results.json
-mlflow ui --backend-store-uri sqlite:///mlops_store/mlflow.db
-pytest ml/tests/test_mlops_stamp.py ml/tests/test_mlops_registry.py ml/tests/test_keras_baseline.py
-```
-
-The 26 new tests run offline on small synthetic data and pass in 82 seconds on CPU: promote a better model, refuse a worse one, a gain under the margin and a better score on a different validation split, store the hashes, repeat a run exactly, and train Keras to at least 0.90 accuracy on a synthetic set (it reached 1.00). One `slow` test needs the downloaded split and trains Keras on 10 rows per class (54.5% test accuracy against a 45% floor). A gate that always passes turned two tests red.
-
-Limits: the registry is a local SQLite file, with no serving or rollout; promotion only moves an alias. The candidates are small TF-IDF models, so the table says nothing about a larger network. The 0.005 margin is a rule I picked on one validation split and one seed, not a significance test. The figures are from one run on one machine, and the MLflow store is not committed, so the JSON run ids point at a store you rebuild by running the command.
+- [GPU inference on RunPod](docs/runpod-inference.md)
+- [Experiment tracking, model registry and a Keras baseline](docs/experiment-tracking.md)
 
 ## Tech Stack
 
