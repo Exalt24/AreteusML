@@ -48,6 +48,12 @@ def classify(messages: list[str]) -> list[dict]:
     return [{**row, "text": message} for message, row in zip(messages, rows, strict=True)]
 
 
+def show_correction(prediction_id: str | None) -> None:
+    """What the person said the intent really was, when they did."""
+    if fixed := st.session_state.get("corrected_to", {}).get(prediction_id):
+        st.caption(f"You corrected this to: {readable(fixed)}.")
+
+
 def results_table(rows: list[dict], corrected: dict[str, str] | None = None) -> pd.DataFrame:
     """Many predictions as a table, the ones that need a person first; `row` is the place in what was sent."""
     ordered = sorted(enumerate(rows, 1), key=lambda pair: pair[1].get("confidence", 0.0))
@@ -201,8 +207,7 @@ def show_results(rows: list[dict] | None):
         result = rows[0]
         confidence = result.get("confidence", 0.0)
         st.metric("Intent", readable(result.get("label_name", result.get("label", "N/A"))))
-        if fixed := st.session_state.get("corrected_to", {}).get(result.get("prediction_id")):
-            st.caption(f"You corrected this to: {readable(fixed)}.")
+        show_correction(result.get("prediction_id"))
         st.markdown(confidence_bar_html(confidence), unsafe_allow_html=True)
         st.caption(f"Confidence, and {result.get('latency_ms', 0.0):.1f} ms taken.")
         if result.get("low_confidence"):
@@ -264,6 +269,7 @@ def show_results(rows: list[dict] | None):
             st.caption(
                 f"The model said {readable(row['intent'])}, {percent(rows[int(row['row']) - 1].get('confidence', 0.0))} sure."
             )
+            show_correction(row["prediction ID"])  # its own column is off a phone's screen
             st.button("Correct this one", on_click=go_correct, args=(table.iloc[chosen[0]]["prediction ID"],))
     download_table(complete, "predictions.csv", "predictions")
     return words_slot

@@ -1286,3 +1286,20 @@ def test_the_column_sorted_by_sits_beside_the_name(order, beside_the_name):
     per_intent = next(columns for columns in orders if "recall" in columns)
     assert per_intent[1] == beside_the_name
     assert sorted(per_intent[1:]) == ["f1-score", "precision", "recall", "support"]
+
+
+def test_a_rows_correction_is_said_and_only_when_there_is_one(monkeypatch):
+    said = []
+    monkeypatch.setattr(answers.st, "session_state", {"corrected_to": {PID: LABEL_NAMES[0]}})
+    monkeypatch.setattr(answers.st, "caption", said.append)
+    answers.show_correction(PID)
+    answers.show_correction("f" * 32)
+    assert said == [f"You corrected this to: {answers.readable(LABEL_NAMES[0])}."]
+
+
+def test_a_new_sort_sends_the_table_to_its_top_once():
+    at = run("Overview")
+    at.selectbox(key="per_class_sort").set_value("Lowest recall first").run()
+    assert not at.exception, at.exception
+    assert at.session_state["sorts"] == 1
+    assert "new_sort" not in at.session_state

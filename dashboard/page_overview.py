@@ -9,6 +9,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 from options import PLOTLY_LAYOUT, PUBLISHED, TRAIN, artifacts_dir, in_process, modernbert_dir
+from page_scripts import TABLE_TOP
 from shared import (
     download_table,
     empty_state,
@@ -20,6 +21,13 @@ from shared import (
     show_image,
     show_limits,
 )
+
+
+def new_sort() -> None:
+    """The table keeps where it was scrolled to, which after a new sort is the middle of another list."""
+    st.session_state["sorts"] = st.session_state.get("sorts", 0) + 1
+    st.session_state["new_sort"] = st.session_state["sorts"]
+
 
 # The column and direction behind each choice; no column means the intent names.
 SORT_ORDERS = {
@@ -178,7 +186,9 @@ def page_overview() -> None:
         orders = {label: rule for label, rule in SORT_ORDERS.items() if rule[0] is None or rule[0] in per_class}
         score = "f1-score"  # the number shown beside the name
         if "f1-score" in per_class.columns:
-            column, ascending = orders[st.selectbox("Sort by", list(orders), key="per_class_sort", filter_mode=None)]
+            column, ascending = orders[
+                st.selectbox("Sort by", list(orders), key="per_class_sort", filter_mode=None, on_change=new_sort)
+            ]
             column = column or per_class.columns[0]
             # Names sort as they read on screen: one label is capitalised, which would otherwise put it first.
             words = column == per_class.columns[0]
@@ -223,5 +233,7 @@ def page_overview() -> None:
                 },
             )
             download_table(per_class, "per_class_metrics.csv", "per_class")
+            if turn := st.session_state.pop("new_sort", 0):
+                st.html(TABLE_TOP.format(run=turn), unsafe_allow_javascript=True)
     else:
         empty_state("per-intent scores", TRAIN)
