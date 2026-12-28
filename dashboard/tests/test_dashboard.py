@@ -533,6 +533,31 @@ def test_any_order_of_predicting_leaving_and_stopping_keeps_words_with_their_ans
             assert f"{current} (50 points)" in words(at.text), (seed, step, move)
 
 
+def test_the_wait_takes_over_the_slot_so_the_last_answers_words_are_gone(monkeypatch):
+    """A new container keeps what the slot held until it is written over, so the spinner must replace it first."""
+    calls = []
+
+    class Slot:
+        def __enter__(self):
+            calls.append("slot")
+
+        def __exit__(self, *exc):
+            return False
+
+        def container(self):
+            calls.append("container")
+            return contextlib.nullcontext()
+
+    monkeypatch.setattr(app.st, "session_state", {"words": None, "results": [{"text": "my card"}]})
+    monkeypatch.setattr(app.st, "spinner", lambda *a, **kw: calls.append("spinner") or contextlib.nullcontext())
+    monkeypatch.setattr(app, "words_behind", lambda message: calls.append("asked") or ([], 0))
+    monkeypatch.setattr(app, "show_words", lambda words, left_out=0: calls.append("shown"))
+
+    app.fill_words(Slot())
+
+    assert calls == ["slot", "spinner", "asked", "container", "shown"]
+
+
 def test_a_loss_logged_as_two_batches_is_said_under_the_chart():
     at = run("Overview")
     assert "sum of two batches" in words(at.caption)

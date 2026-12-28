@@ -885,15 +885,16 @@ def fill_words(slot) -> None:
     if slot is None or st.session_state.get("words") is not None:
         return
     job = st.session_state.setdefault("words_job", {"lock": threading.Lock()})
+    # The spinner takes the slot itself: inside a new container the last answer's words would stay under it, faded
+    with slot, st.spinner("Finding the words that mattered...", show_time=True), job["lock"]:
+        if "found" not in job:
+            message = st.session_state["results"][0].get("text", "")
+            st.session_state["words_busy"] = False
+            # Saved before the next look at session state, which is where Streamlit stops an abandoned run
+            job["found"] = words_behind(message)
+    words, left_out = job["found"]
+    st.session_state["words"], st.session_state["words_left_out"] = words, left_out
     with slot.container():
-        with st.spinner("Finding the words that mattered...", show_time=True), job["lock"]:
-            if "found" not in job:
-                message = st.session_state["results"][0].get("text", "")
-                st.session_state["words_busy"] = False
-                # Saved before the next look at session state, which is where Streamlit stops an abandoned run
-                job["found"] = words_behind(message)
-        words, left_out = job["found"]
-        st.session_state["words"], st.session_state["words_left_out"] = words, left_out
         show_words(words, left_out)
 
 
@@ -1011,8 +1012,11 @@ def show_results(rows: list[dict] | None):
         st.text(result.get("text", ""))
         show_runners_up(result.get("alternatives"))
         words_slot = st.empty()
-        with words_slot.container():
-            show_words(st.session_state.get("words"), st.session_state.get("words_left_out", 0))
+        kept = st.session_state.get("words")
+        # Nothing to say means no container: one would hold the last answer's words, faded, until this one's arrive
+        if kept or st.session_state.get("words_busy"):
+            with words_slot.container():
+                show_words(kept, st.session_state.get("words_left_out", 0))
         st.caption("Prediction ID:")
         st.code(result.get("prediction_id", ""), language=None)
         st.button("Wrong intent? Correct it", on_click=go_correct, args=(result.get("prediction_id", ""),))
