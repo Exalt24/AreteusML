@@ -1,3 +1,4 @@
+# LIFESPAN: permanent
 """Fetch the published INT8 model so the API can answer without training anything.
 
 Run with:
