@@ -176,11 +176,13 @@ def page_overview() -> None:
                 "precision model's scores, so they differ a little from the served INT8 copy's."
             )
         orders = {label: rule for label, rule in SORT_ORDERS.items() if rule[0] is None or rule[0] in per_class}
+        score = "f1-score"  # the number shown beside the name
         if "f1-score" in per_class.columns:
             column, ascending = orders[st.selectbox("Sort by", list(orders), key="per_class_sort", filter_mode=None)]
             column = column or per_class.columns[0]
             # Names sort as they read on screen: one label is capitalised, which would otherwise put it first.
             words = column == per_class.columns[0]
+            score = score if words else column
             per_class = per_class.sort_values(
                 column,
                 ascending=ascending,
@@ -205,8 +207,13 @@ def page_overview() -> None:
                 width="stretch",
                 hide_index=True,
                 height=400,
-                # A phone shows the first two columns: the name, wide enough to tell intents apart, and its score.
-                column_order=(per_class.columns[0], "f1-score", "precision", "recall", "support"),
+                # A phone shows the first two columns: the name, wide enough to tell intents apart, and the score
+                # the table is sorted by.
+                column_order=(
+                    per_class.columns[0],
+                    score,
+                    *(c for c in ("f1-score", "precision", "recall", "support") if c != score),
+                ),
                 column_config={
                     per_class.columns[0]: st.column_config.TextColumn("intent", width=270),
                     "f1-score": st.column_config.NumberColumn("F1", format="percent"),

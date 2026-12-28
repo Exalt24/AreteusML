@@ -1257,3 +1257,17 @@ def test_picking_the_models_own_intent_takes_back_a_wrong_correction(monkeypatch
     assert at.session_state["corrected_to"] == {}
     assert "nothing to correct" not in words(at.warning)
     assert len(sent) == (0 if here else 2)
+
+
+@pytest.mark.parametrize(
+    ("order", "beside_the_name"),
+    [("Lowest precision first", "precision"), ("Lowest recall first", "recall"), ("Intent name, A to Z", "f1-score")],
+)
+def test_the_column_sorted_by_sits_beside_the_name(order, beside_the_name):
+    at = run("Overview")
+    at.selectbox(key="per_class_sort").set_value(order).run()
+    assert not at.exception, at.exception
+    orders = [list(table.proto.column_order) for table in at.dataframe]
+    per_intent = next(columns for columns in orders if "recall" in columns)
+    assert per_intent[1] == beside_the_name
+    assert sorted(per_intent[1:]) == ["f1-score", "precision", "recall", "support"]
