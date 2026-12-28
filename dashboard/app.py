@@ -262,7 +262,7 @@ def classify(messages: list[str]) -> list[dict]:
     return [{**row, "text": message} for message, row in zip(messages, rows, strict=True)]
 
 
-def results_table(rows: list[dict], corrected: frozenset[str] = frozenset()) -> pd.DataFrame:
+def results_table(rows: list[dict], corrected: dict[str, str] | None = None) -> pd.DataFrame:
     """Many predictions as a table, the ones that need a person first; `row` is the place in what was sent."""
     ordered = sorted(enumerate(rows, 1), key=lambda pair: pair[1].get("confidence", 0.0))
     return pd.DataFrame(
@@ -273,7 +273,7 @@ def results_table(rows: list[dict], corrected: frozenset[str] = frozenset()) -> 
                 "intent": r.get("label_name", str(r.get("label", ""))),
                 "message": r.get("text", ""),
                 "row": number,
-                "corrected": "yes" if r.get("prediction_id") in corrected else "",
+                "corrected to": (corrected or {}).get(r.get("prediction_id"), ""),
                 "prediction ID": r.get("prediction_id", ""),
             }
             for number, r in ordered
@@ -655,7 +655,7 @@ def show_results(rows: list[dict] | None) -> None:
         return
     st.divider()
     st.subheader("Prediction", anchor=False)
-    table = results_table(rows, frozenset(pid for pid, _, _ in st.session_state.get("saved", ())))
+    table = results_table(rows, st.session_state.get("corrected_to"))
     if len(rows) == 1:
         result = rows[0]
         confidence = result.get("confidence", 0.0)
@@ -685,7 +685,7 @@ def show_results(rows: list[dict] | None) -> None:
             on_select="rerun",
             selection_mode="single-row",
             key=f"batch_table_{st.session_state.get('run_number', 0)}",
-            column_order=("needs review", "message", "confidence %", "intent", "corrected", "row", "prediction ID"),
+            column_order=("needs review", "message", "confidence %", "intent", "corrected to", "row", "prediction ID"),
             column_config={"message": st.column_config.TextColumn(width="medium")},
         )
         chosen = picked.selection.rows
@@ -836,6 +836,7 @@ def page_feedback() -> None:
         st.info("That correction is already saved.")
     elif submit and prediction_id.strip():
         saved_keys = st.session_state.setdefault("saved", set())
+        chosen_intents = st.session_state.setdefault("corrected_to", {})
         try:
             with st.spinner("Saving your correction...", show_time=True):
                 resp = httpx.post(
@@ -852,6 +853,7 @@ def page_feedback() -> None:
                 saved = read_reply(resp)
                 # Recorded here because a second click stops this run as soon as the spinner closes.
                 saved_keys.add(correction)
+                chosen_intents[prediction_id.strip()] = correct_label_name or str(correct_label)
             st.success(f"Correction saved. Its ID is {saved.get('feedback_id', 'not given')}.")
             st.toast("Correction saved")
         except (httpx.HTTPError, ValueError) as exc:

@@ -479,3 +479,20 @@ def test_the_template_comes_back_through_the_upload():
         "My card has not arrived yet",
         "How do I change my PIN?",
     ]
+
+
+def test_the_results_show_which_intent_each_row_was_corrected_to(monkeypatch):
+    def post(url, **kw):
+        return reply({"feedback_id": "f1"} if url.endswith("/feedback") else prediction())
+
+    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0}))
+    at = run("Inference")
+    at.text_area(key="message_box").input("where is my card").run()
+    click(at, "Predict")
+    click(at, "Wrong intent? Correct it")
+    at.selectbox(key="correct_label_box").set_value((0, LABEL_NAMES[0])).run()
+    click(at, "Submit Feedback")
+    assert at.session_state["corrected_to"] == {PID: LABEL_NAMES[0]}
+    table = app.results_table([{"text": "where is my card", **prediction()}], {PID: LABEL_NAMES[0]})
+    assert table.iloc[0]["corrected to"] == LABEL_NAMES[0]
