@@ -552,10 +552,12 @@ def test_the_wait_takes_over_the_slot_so_the_last_answers_words_are_gone(monkeyp
     monkeypatch.setattr(app.st, "spinner", lambda *a, **kw: calls.append("spinner") or contextlib.nullcontext())
     monkeypatch.setattr(app, "words_behind", lambda message: calls.append("asked") or ([], 0))
     monkeypatch.setattr(app, "show_words", lambda words, left_out=0: calls.append("shown"))
+    monkeypatch.setattr(app.st, "empty", lambda: calls.append("blank"))
 
     app.fill_words(Slot())
 
-    assert calls == ["slot", "spinner", "asked", "container", "shown"]
+    # The blanks clear what another page left below, which Streamlit would otherwise keep until the run ends
+    assert calls == ["blank"] * app.LEFTOVER_SLOTS + ["slot", "spinner", "asked", "container", "shown"]
 
 
 def test_a_loss_logged_as_two_batches_is_said_under_the_chart():

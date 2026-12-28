@@ -876,6 +876,9 @@ def page_inference():
     return words_slot  # filled by main(), once the page is set up
 
 
+LEFTOVER_SLOTS = 40  # more elements than any page holds
+
+
 def fill_words(slot) -> None:
     """Work out the words last, so the answer is already on screen while they take their time.
 
@@ -885,6 +888,9 @@ def fill_words(slot) -> None:
     if slot is None or st.session_state.get("words") is not None:
         return
     job = st.session_state.setdefault("words_job", {"lock": threading.Lock()})
+    # Streamlit drops what another page left below this one only when the run ends, and this run is about to wait
+    for _ in range(LEFTOVER_SLOTS):
+        st.empty()
     # The spinner takes the slot itself: inside a new container the last answer's words would stay under it, faded
     with slot, st.spinner("Finding the words that mattered...", show_time=True), job["lock"]:
         if "found" not in job:
