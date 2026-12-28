@@ -352,3 +352,61 @@ button[data-testid="stBaseButton-primary"] kbd * {
     opacity: 1 !important;
     color: #A9B1BA;
 }
+
+/* The answer's confidence bar keeps clear of the text under it */
+.confidence-bar {
+    margin-bottom: 6px;
+}
+
+/* Saved charts are drawn on white, so they are framed as pictures on the dark page */
+[data-testid="stImage"] img {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px;
+}
+
+/* A model name on two lines must not push its card below the others */
+@media (min-width: 641px) {
+    .st-key-comparison_cards [data-testid="stMetricLabel"] {
+        min-height: 3.2em;
+        align-items: flex-end;
+    }
+}
+
+/* A finger has no hover, so a table's toolbar stays up and covers the field above it; the CSV button stays below */
+@media (pointer: coarse) {
+    [data-testid="stElementContainer"]:has([data-testid="stDataFrame"]) [data-testid="stElementToolbar"] {
+        display: none;
+    }
+
+    /* Keyboard shortcuts mean nothing on a phone */
+    button kbd,
+    .st-key-keyboard_hint {
+        display: none;
+    }
+}
+
+/* Room above a table for its toolbar, so it does not sit on the field or line above */
+@media (pointer: fine) {
+    [data-testid="stElementContainer"]:has([data-testid="stDataFrame"]) {
+        margin-top: 1.5rem;
+    }
+}
+
+[data-testid="stFileUploader"] button:focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+    [data-testid="stFileUploader"] button {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+/* The button that folds the menu away is there for a keyboard too, not only under the mouse */
+[data-testid="stSidebarCollapseButton"] {
+    visibility: visible !important;
+}

@@ -35,7 +35,7 @@ def page_feedback() -> None:
     """Feedback page - submit corrections for predictions."""
     st.header("Feedback", anchor=False)
     st.caption(
-        "Try recording which intent was right. This demo keeps it for your visit only."
+        "Record which intent was right."
         if in_process()
         else "Record which intent was right, for a person to review. The model does not retrain from corrections."
     )
@@ -67,7 +67,7 @@ def page_feedback() -> None:
             options=sorted(label_options, key=lambda x: readable(x[1]).lower()),
             index=None,
             placeholder="Choose the right intent",
-            format_func=lambda x: f"{readable(x[1])} ({x[0]})",
+            format_func=lambda x: readable(x[1]),
             key="correct_label_box",
         )
         correct_label, correct_label_name = selected or (None, None)
@@ -111,7 +111,7 @@ def page_feedback() -> None:
         st.session_state.setdefault("corrected_to", {})[prediction_id.strip()] = correct_label_name or str(
             correct_label
         )
-        say(st.success, "Correction noted for this visit. This demo does not store it.")
+        say(st.success, "Correction noted.")
     elif submit and prediction_id.strip():
         saved_keys = st.session_state.setdefault("saved", set())
         chosen_intents = st.session_state.setdefault("corrected_to", {})
@@ -152,7 +152,9 @@ def page_feedback() -> None:
     # --- Feedback Stats ---
     st.subheader("Feedback Statistics", anchor=False)
     if in_process():
-        st.info("This demo keeps corrections for your visit only. The full app stores them through its API.")
+        st.info(
+            "This demo keeps corrections for your visit only and does not store them. The full app does, through its API."
+        )
         st.metric("Your corrections", len(st.session_state.get("corrected_to", {})))
         return
 

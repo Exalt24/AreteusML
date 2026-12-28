@@ -186,7 +186,10 @@ def download_table(df: pd.DataFrame, file_name: str, key: str) -> None:
 def plain_error(exc: Exception) -> str:
     """A failed API call as one sentence a person can act on."""
     if in_process() and isinstance(exc, (OSError, ValueError)):  # the download or the model file
-        return "The model could not be loaded. Wait a minute, then press Predict again."
+        return (
+            "The model could not be loaded. Try again in a minute. Running it yourself? "
+            "Delete ml/models/onnx/model.onnx and it is downloaded again."
+        )
     if isinstance(exc, httpx.HTTPStatusError):
         code = exc.response.status_code
         if code == 429:
@@ -210,7 +213,7 @@ def plain_error(exc: Exception) -> str:
         except RuntimeError:  # a timeout raised without its request
             path = ""
         if "/predict" in path or not path:
-            return "The API took longer than a minute to answer. Try again with fewer messages."
+            return "The API took longer than a minute to answer. Try again; send a long list in parts."
         return "The API is slow and did not answer in time. Try again in a moment."
     return "Could not reach the API. Start the backend (uv run uvicorn backend.app.main:app), then try again."
 
@@ -247,27 +250,33 @@ def comparison_rows(baseline_names: list[str]) -> list[dict]:
         if holds_scores(saved[name])
     ]
     modernbert = load_metrics()
-    if modernbert:
+    # One model per card: the served copy's score goes with the served copy's time
+    served = served_scores()
+    if served:
+        rows.append({"model": "ModernBERT INT8", **served, "latency_ms": number(load_benchmarks().get("onnx_int8_ms"))})
+    elif modernbert:
         rows.append(
             {
                 "model": "ModernBERT",
                 "accuracy": modernbert["accuracy"],
                 "f1_macro": modernbert["f1_macro"],
-                "latency_ms": number(load_benchmarks().get("onnx_int8_ms")),
+                "latency_ms": None,
             }
         )
     return rows
 
 
 def latency_text(latency_ms: float | None) -> str:
-    return "" if latency_ms is None else f" | {latency_ms:.1f}ms"
+    return "" if latency_ms is None else f", {latency_ms:.1f} ms a message"
 
 
-def served_score() -> str:
+def served_scores() -> dict:
+    """Accuracy and macro F1 of the INT8 copy. Empty when the export step did not measure both."""
     served = load_benchmarks().get("onnx_int8_test")
-    if not isinstance(served, dict) or number(served.get("accuracy")) is None:
-        return ""
-    return f", which scores {served['accuracy'] * 100:.1f}% on the same messages"
+    if not isinstance(served, dict):
+        return {}
+    keys = ("accuracy", "f1_macro")
+    return {key: served[key] for key in keys} if all(number(served.get(key)) is not None for key in keys) else {}
 
 
 def readable(name: str) -> str:

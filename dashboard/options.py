@@ -16,7 +16,7 @@ CSS_FILE = DASHBOARD_DIR / "css" / "custom.css"
 
 
 # The address, not the name: on Windows `localhost` tries IPv6 first and loses two seconds a call.
-API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000").rstrip("/")
 
 
 REPO_URL = "https://github.com/Exalt24/AreteusML"
@@ -105,8 +105,13 @@ def modernbert_dir() -> Path:
 
 
 def baseline_dir() -> Path:
-    return artifacts_dir() / "baseline"
+    if "ARTIFACTS_DIR" in os.environ:
+        return artifacts_dir() / "baseline"
+    # Your own baselines count even before you have trained ModernBERT
+    return reports(PROJECT_ROOT / "artifacts" / "baseline", PUBLISHED / "baseline", "baseline_metrics.json")
 
 
-def explainability_dir() -> Path:
-    return reports(PROJECT_ROOT / "ml" / "explainability" / "outputs", PUBLISHED / "explainability", "shap_summary.png")
+def explainability_dir(marker: str = "shap_summary.png") -> Path:
+    """The folder to read one kind of picture or list from: yours when you have made it, else the published one."""
+    own = PROJECT_ROOT / "ml" / "explainability" / "outputs"
+    return own if any(own.glob(marker)) else PUBLISHED / "explainability"

@@ -25,7 +25,12 @@ def use_sample(message: str) -> None:
 
 
 def clear_box() -> None:
+    """Empty the box, drop an added file and take the last answer off the screen."""
     st.session_state["message_box"] = ""
+    st.session_state["uploads"] = st.session_state.get("uploads", 0) + 1  # a new key is an empty file box
+    for name in ("results", "words", "words_job", "file_columns"):
+        st.session_state.pop(name, None)
+    st.session_state["feedback_id_box"] = ""
 
 
 def page_inference():
@@ -79,8 +84,9 @@ def page_inference():
     with st.expander("Or add a file"):
         uploaded = st.file_uploader(
             "A .txt with one message per line, or a .csv with a column named text (its other columns come back "
-            "in the download)",
-            type=["txt", "csv"],
+            "in the download). Up to 2 MB.",
+            type=["txt", "csv", "xlsx", "xls"],  # Excel files are taken so the page can say what to do with them
+            key=f"upload_{st.session_state.get('uploads', 0)}",
         )
         # The mark at the start makes Excel open and save it as UTF-8, so accents and currency signs survive.
         st.download_button(
@@ -124,6 +130,7 @@ def page_inference():
                     st.session_state["words"] = None  # not worked out yet, so an old run's words never show
                     st.session_state["words_job"] = {"lock": threading.Lock()}
                     st.session_state["words_busy"] = False
+                    st.session_state["words_failed"] = False
                     if in_process():  # the only IDs a correction can be attached to
                         st.session_state.setdefault("issued", set()).update(r["prediction_id"] for r in rows)
                     st.session_state["results"] = rows

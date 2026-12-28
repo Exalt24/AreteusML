@@ -7,8 +7,53 @@ import re
 import pandas as pd
 from options import MAX_CHARS, MAX_MESSAGES
 
-# First lines of a one column CSV that are a heading and not a message.
-HEADINGS = ("message", "messages", "customer message", "query", "customer query", "question", "body", "utterance")
+# A first line of up to three of these words is a heading of a one column CSV and not a message.
+HEADING_WORDS = set(
+    [
+        "message",
+        "messages",
+        "msg",
+        "customer",
+        "client",
+        "query",
+        "queries",
+        "question",
+        "body",
+        "utterance",
+        "text",
+        "description",
+        "content",
+        "comment",
+        "comments",
+        "ticket",
+        "email",
+        "inquiry",
+        "enquiry",
+        "chat",
+        "feedback",
+        "complaint",
+        "request",
+    ]
+)
+MAX_UPLOAD_BYTES = 2 * 1024 * 1024
+
+
+def is_heading(line: str) -> bool:
+    words = re.split(r"[\s_\-]+", line.strip().lower())
+    return 0 < len(words) <= 3 and all(word in HEADING_WORDS for word in words)
+
+
+def split_like_a_table(heading: str, values: list[str]) -> bool:
+    """Semicolons or tabs that cut the first line into names, or every line into the same number of parts."""
+    for mark in (";", "\t"):
+        parts = heading.split(mark)
+        if len(parts) < 2:
+            continue
+        if any(is_heading(part) for part in parts):
+            return True
+        if values and all(value.count(mark) == len(parts) - 1 for value in values):
+            return True
+    return False
 
 
 SIGNED_NUMBER = re.compile(r"[+-](\d+( \d+)*|\d{1,3}(,\d{3})+)(\.\d+)?")  # phone numbers have spaces
@@ -41,6 +86,10 @@ def messages_from_file(name: str, data: bytes) -> list[str]:
 
 def read_upload(name: str, data: bytes) -> tuple[list[str], pd.DataFrame | None]:
     """The messages in a file, and a CSV's other columns for the same rows, so they can be given back."""
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise ValueError("That file is over 2 MB. Split it and add one part at a time.")
+    if name.lower().endswith((".xlsx", ".xls")):
+        raise ValueError("That is an Excel file. In Excel use Save As, pick CSV UTF-8, and add that file.")
     try:
         decoded = data.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
@@ -50,7 +99,11 @@ def read_upload(name: str, data: bytes) -> tuple[list[str], pd.DataFrame | None]
 
         try:
             frame = pd.read_csv(StringIO(decoded), dtype=str, keep_default_na=False)
-        except (pd.errors.ParserError, pd.errors.EmptyDataError) as exc:
+        except pd.errors.EmptyDataError as exc:
+            raise ValueError(
+                "That file is empty. Start from the template and put one message on each line under text."
+            ) from exc
+        except pd.errors.ParserError as exc:
             raise ValueError(
                 "That CSV could not be read. Start from the template, put each message that has a comma in double "
                 "quotes, and add it again."
@@ -69,11 +122,10 @@ def read_upload(name: str, data: bytes) -> tuple[list[str], pd.DataFrame | None]
             others = kept.drop(columns=[column]).reset_index(drop=True)
         elif len(frame.columns) == 1:
             heading = str(frame.columns[0]).strip()
-            parts = [p.strip().lower() for p in re.split(r"[;\t]", heading)]
-            if len(parts) > 1 and any(p == "text" or p in HEADINGS for p in parts):
-                raise ValueError("That file is split by semicolons or tabs. Save it as a comma separated CSV.")
             values = list(frame.iloc[:, 0].dropna())
-            if heading.lower() not in HEADINGS:
+            if split_like_a_table(heading, values):
+                raise ValueError("That file is split by semicolons or tabs. Save it as a comma separated CSV.")
+            if not is_heading(heading):
                 values = [heading, *values]  # no heading row: the first line is a message too
         else:
             raise ValueError("That CSV has several columns and none is named text. Rename the message column to text.")
@@ -107,5 +159,8 @@ def check_messages(messages: list[str]) -> str | None:
         )
     for number, message in enumerate(messages, 1):
         if len(message) > MAX_CHARS:
-            return f"Message {number} is over {MAX_CHARS:,} characters. Shorten it and press Predict again."
+            return (
+                f"Message {number} (blank lines are not counted) is over {MAX_CHARS:,} characters. "
+                "Shorten it and press Predict again."
+            )
     return None

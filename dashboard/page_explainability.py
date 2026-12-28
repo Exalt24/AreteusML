@@ -15,7 +15,7 @@ from shared import download_table, empty_state, label_names, load_json, readable
 
 def shap_alt() -> str:
     """The chart's words, for a screen reader: a picture alone says nothing."""
-    words = load_json(options.explainability_dir() / "shap_summary_words.json")
+    words = load_json(options.explainability_dir("shap_summary.png") / "shap_summary_words.json")
     if not isinstance(words, list) or not words:
         return "Bar chart of the words that move predictions most"
     return f"Bar chart of the words that move predictions most, strongest first: {', '.join(map(str, words))}"
@@ -23,10 +23,16 @@ def shap_alt() -> str:
 
 def attention_samples() -> dict:
     """The message and predicted intent behind each attention picture, when the step saved them."""
-    samples = load_json(options.explainability_dir() / "attention_samples.json")
+    samples = load_json(options.explainability_dir("attention_sample_*.png") / "attention_samples.json")
     if not isinstance(samples, list):
         return {}
-    return {s["file"]: s for s in samples if isinstance(s, dict) and {"file", "message", "intent"} <= s.keys()}
+    usable = {}
+    for s in samples:
+        if isinstance(s, dict) and all(isinstance(s.get(key), str) for key in ("file", "message", "intent")):
+            most = s.get("most")
+            words = [str(word) for word in most] if isinstance(most, list) else []
+            usable[s["file"]] = {**s, "most": words}
+    return usable
 
 
 def page_explainability() -> None:
@@ -37,23 +43,34 @@ def page_explainability() -> None:
         "see the words under its result on the Inference page."
     )
 
-    # --- SHAP summary ---
+    words, per_intent, attention, drift = st.tabs(["Top words", "Words per intent", "Attention", "Drift report"])
+    with words:
+        show_shap()
+    with per_intent:
+        show_features()
+    with attention:
+        show_attention()
+    with drift:
+        show_drift()
+
+
+def show_shap() -> None:
     st.subheader("SHAP Summary", anchor=False)
     st.caption("Computed on the TF-IDF baseline, not on ModernBERT: it shows which words separate the intents.")
-    shap_path = options.explainability_dir() / "shap_summary.png"
+    shap_path = options.explainability_dir("shap_summary.png") / "shap_summary.png"
     if shap_path.exists():
         show_image(shap_path, caption="Words that move the predictions most", width="stretch", alt=shap_alt())
     else:
         empty_state("word importance chart", SHAP)
 
-    st.divider()
 
-    # --- Per-class feature importance ---
+def show_features() -> None:
     st.subheader("Per-Class Feature Importance", anchor=False)
     st.caption(
         "The words that argue for the intent on its own test messages, strongest first, from the same TF-IDF baseline."
     )
-    features = load_json(options.explainability_dir() / "top_features_per_class.json")
+    name = "top_features_per_class.json"
+    features = load_json(options.explainability_dir(name) / name)
     if features and not isinstance(features, dict):
         st.error("top_features_per_class.json does not hold one list per intent. Run the step that made it again.")
     elif isinstance(features, dict) and features:
@@ -67,20 +84,21 @@ def page_explainability() -> None:
         )
         if selected and selected in features:
             feat_list = features[selected]
-            if isinstance(feat_list, list) and feat_list and isinstance(feat_list[0], dict):
+            if isinstance(feat_list, list) and feat_list and all(isinstance(item, dict) for item in feat_list):
                 frame = pd.DataFrame(feat_list)
             else:
-                frame = pd.DataFrame({"word": feat_list if isinstance(feat_list, list) else [feat_list]})
+                items = feat_list if isinstance(feat_list, list) else [feat_list]
+                frame = pd.DataFrame({"word": [str(item) for item in items]})
             st.dataframe(frame, width="stretch", hide_index=True, column_config={"feature": "word"})
             download_table(frame, "top_words.csv", "features")
     else:
         empty_state("top words per intent", SHAP)
 
-    st.divider()
 
-    # --- Attention heatmaps ---
+def show_attention() -> None:
     st.subheader("Attention Heatmaps", anchor=False)
-    attention_files = sorted(glob.glob(str(options.explainability_dir() / "attention_sample_*.png")))
+    folder = options.explainability_dir("attention_sample_*.png")
+    attention_files = sorted(glob.glob(str(folder / "attention_sample_*.png")))
     if attention_files:
         st.caption(
             "How much attention each word piece of a few test messages receives in ModernBERT's last layer, scaled so 1 is the highest in that message. "
@@ -100,9 +118,8 @@ def page_explainability() -> None:
     else:
         empty_state("attention pictures", ATTENTION)
 
-    st.divider()
 
-    # --- Evidently drift report ---
+def show_drift() -> None:
     st.subheader("Evidently Drift Report", anchor=False)
     report_path = PROJECT_ROOT / "artifacts" / "reports" / "evidently_report.html"
     if not report_path.exists():
@@ -120,12 +137,20 @@ def page_explainability() -> None:
                 f"{report_path.name} is damaged and could not be read. Delete it and run the step that made it again."
             )
             return
+        if "</html>" not in report[-5000:].lower():  # a cut or empty file would show as a blank box
+            st.error(
+                f"{report_path.name} is damaged and could not be shown. Delete it and run the step that made it again."
+            )
+            return
         st.download_button("Download the report", report_path.read_bytes(), "drift_report.html", "text/html")
-        # The table scrolls sideways so a phone reaches the drift column, and the counters stack on a narrow one.
+        # The table scrolls sideways so a phone reaches the drift column, its headings wrap, the counters stack on a
+        # narrow screen and whatever has the keyboard is ringed.
         report += (
             "<style>.MuiCardContent-root{overflow-x:auto}"
-            "@media (max-width:420px){.MuiCardContent-root .MuiGrid-container>.MuiGrid-item"
-            "{flex-basis:100%;max-width:100%}}</style>"
+            ".MuiCardContent-root .MuiTypography-root{white-space:normal;overflow-wrap:anywhere;position:sticky;left:0}"
+            "*:focus-visible{outline:2px solid #1565C0!important;outline-offset:-2px}"
+            "@media (max-width:420px){.MuiCardContent-root .MuiGrid-container>[class*='MuiGrid-grid-']"
+            "{flex-basis:100%!important;max-width:100%!important}}</style>"
         )
         st.iframe(report, height=800, alt="Evidently drift report")
     else:
