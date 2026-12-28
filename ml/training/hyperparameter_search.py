@@ -102,7 +102,7 @@ def objective(trial: optuna.Trial) -> float:
             gradient_accumulation_steps=grad_accum,
             learning_rate=lr,
             lr_scheduler_type="cosine",
-            warmup_ratio=warmup_ratio,
+            warmup_steps=warmup_ratio,
             weight_decay=weight_decay,
             fp16=fp16,
             eval_strategy="epoch",

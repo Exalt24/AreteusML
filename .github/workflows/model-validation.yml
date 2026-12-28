@@ -40,20 +40,16 @@ jobs:
             --min-accuracy 0.90 \
             --max-latency-ms 100
 
-      - name: Promote model to Production
+      - name: Promote model to champion
         if: success()
         env:
           MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
           MODEL_VERSION: ${{ github.event.inputs.model_version }}
         run: |
           uv run python -c "
+          import os
           import mlflow
-          client = mlflow.tracking.MlflowClient()
-          client.transition_model_version_stage(
-              name='areteusml',
-              version='$MODEL_VERSION',
-              stage='Production',
-              archive_existing_versions=True,
-          )
-          print(f'Model version $MODEL_VERSION promoted to Production')
+          version = os.environ['MODEL_VERSION']
+          mlflow.tracking.MlflowClient().set_registered_model_alias('areteusml', 'champion', version)
+          print(f'Model version {version} is now the champion')
           "

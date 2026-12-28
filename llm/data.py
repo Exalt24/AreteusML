@@ -1,7 +1,8 @@
-"""Banking77 as chat examples for the LLM runs, on the same stratified split the ModernBERT run uses.
+"""Banking77 as chat examples for the LLM runs.
 
-Same source files, same 70/15/15 split, same seed (42) as `ml/data/load_data.py`, so the LLM numbers sit
-next to the ModernBERT ones in the README on the same test rows. Pandas and scikit-learn only, no torch.
+These runs were scored on a stratified 70/15/15 split of the official train and test files pooled together
+(seed 42). `ml/data/load_data.py` keeps the official test file apart, so the LLM figures and the ModernBERT
+figures in the README are from different rows. Pandas and scikit-learn only, no torch.
 """
 
 from __future__ import annotations

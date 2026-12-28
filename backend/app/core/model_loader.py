@@ -1,6 +1,7 @@
 """Model loading with ONNX primary and PyTorch fallback. Singleton pattern."""
 
 from datetime import UTC, datetime
+from importlib.util import find_spec
 from pathlib import Path
 
 from loguru import logger
@@ -76,10 +77,13 @@ def get_model() -> dict:
     onnx_dir = root / settings.onnx_model_path
     pytorch_dir = root / settings.model_path
 
-    # Load tokenizer from whichever path exists
-    tokenizer_path = pytorch_dir if pytorch_dir.exists() else onnx_dir
-    if not tokenizer_path.exists():
-        raise FileNotFoundError(f"No model directory found at {pytorch_dir} or {onnx_dir}")
+    # A folder counts only when a model is in it: a stopped training run leaves an empty one behind.
+    # The API image has no PyTorch, so there only an exported ONNX model counts.
+    has_onnx = any(onnx_dir.glob("*.onnx"))
+    has_pytorch = (pytorch_dir / "config.json").is_file() and find_spec("torch") is not None
+    if not has_onnx and not has_pytorch:
+        raise FileNotFoundError(f"No model to serve at {onnx_dir} or {pytorch_dir}")
+    tokenizer_path = pytorch_dir if has_pytorch else onnx_dir
 
     logger.info(f"Loading tokenizer from {tokenizer_path}")
     tokenizer = AutoTokenizer.from_pretrained(str(tokenizer_path))
@@ -89,6 +93,8 @@ def get_model() -> dict:
         _model_instance = _load_onnx(onnx_dir, tokenizer)
         _backend = "onnx"
     except Exception as e:
+        if not has_pytorch:
+            raise
         logger.warning(f"ONNX load failed ({e}), falling back to PyTorch")
         _model_instance = _load_pytorch(pytorch_dir, tokenizer)
         _backend = "pytorch"

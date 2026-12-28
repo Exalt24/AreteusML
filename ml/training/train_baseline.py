@@ -6,7 +6,9 @@ Run with:
 
 from __future__ import annotations
 
+import json
 import pickle
+import time
 from pathlib import Path
 
 import mlflow
@@ -68,6 +70,14 @@ def load_splits() -> tuple[pd.DataFrame, pd.DataFrame]:
     return train_df, test_df
 
 
+def latency_ms(pipe: Pipeline, texts: list[str]) -> float:
+    """Mean wall-clock time to classify one message at a time, as the API would."""
+    start = time.perf_counter()
+    for text in texts:
+        pipe.predict([text])
+    return (time.perf_counter() - start) / len(texts) * 1000
+
+
 def train_and_evaluate(
     name: str,
     classifier: object,
@@ -93,6 +103,7 @@ def train_and_evaluate(
 
         metrics = compute_metrics(y_test, y_pred)
         log_metrics_to_mlflow(metrics)
+        metrics["latency_ms"] = latency_ms(pipe, X_test.tolist()[:100])
 
         # Log parameters
         mlflow.log_params(
@@ -186,6 +197,9 @@ def main() -> None:
     with open(pipeline_path, "wb") as f:
         pickle.dump(best["pipeline"], f)
     logger.info(f"Saved best pipeline to {pipeline_path}")
+
+    summary = {r["model"]: {k: r[k] for k in ("accuracy", "f1_macro", "latency_ms")} for r in results}
+    (ARTIFACTS_DIR / "baseline_metrics.json").write_text(json.dumps(summary, indent=2))
 
     print_comparison_table(results)
 

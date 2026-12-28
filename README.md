@@ -173,7 +173,7 @@ The latencies are CPU wall-clock means over 100 test-split texts, one request at
 
 ### What broke
 
-ONNX export of ModernBERT failed through `optimum` (LayerNorm), so the export calls `torch.onnx.export` directly with opset 18. INT8 quantization then failed on the exported graph until I cleared its `value_info` entries, because the stale shape information broke shape inference. Details are in `docs/PROJECT_WALKTHROUGH.md`.
+ONNX export of ModernBERT failed through `optimum` (LayerNorm), so the export calls `torch.onnx.export` directly with opset 18. INT8 quantization then failed on the exported graph until I cleared its `value_info` entries, because the stale shape information broke shape inference.
 
 ## Fine-tuning a small LLM with QLoRA, serving it and testing it against its base model
 

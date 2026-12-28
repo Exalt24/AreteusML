@@ -57,7 +57,7 @@ class AlertManager:
         confidence_threshold: float = 0.7,
         latency_p95_threshold: float = 100.0,
         error_rate_threshold: float = 0.05,
-        alert_log_path: str | Path = "monitoring/reports/alerts.jsonl",
+        alert_log_path: str | Path = "data/alerts.jsonl",
     ):
         self.confidence_threshold = confidence_threshold
         self.latency_p95_threshold = latency_p95_threshold

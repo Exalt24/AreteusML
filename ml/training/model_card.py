@@ -11,13 +11,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from textwrap import dedent
 
-import mlflow
+import pandas as pd
 from loguru import logger
 from rich.console import Console
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = PROJECT_ROOT / "artifacts"
-MODEL_DIR = PROJECT_ROOT / "ml" / "models" / "production"
+DATA_DIR = PROJECT_ROOT / "ml" / "data" / "processed"
+BENCHMARK_FILE = PROJECT_ROOT / "ml" / "models" / "onnx" / "benchmark_results.json"
 
 console = Console()
 
@@ -38,7 +39,7 @@ MODEL_CARD_TEMPLATE = dedent("""\
 
     - **Architecture:** ModernBERT-base (encoder-only transformer)
     - **Task:** Multi-class text classification (77 classes)
-    - **Training data:** Banking77 (13,083 training samples)
+    - **Data:** Banking77, {data_counts}
     - **Language:** English
     - **Fine-tuning:** Class-weighted cross-entropy loss with early stopping
 
@@ -57,7 +58,7 @@ MODEL_CARD_TEMPLATE = dedent("""\
     ### ModernBERT (Fine-tuned)
     {modernbert_metrics}
 
-    ### Best Classical Baseline (TF-IDF + LogReg)
+    ### Classical Baselines (TF-IDF)
     {baseline_metrics}
 
     ### ONNX Export Benchmarks
@@ -65,13 +66,14 @@ MODEL_CARD_TEMPLATE = dedent("""\
 
     ## Training Details
 
-    - **Optimizer:** AdamW
-    - **Learning rate:** Tuned via Optuna hyperparameter search
-    - **Epochs:** Up to 10 with early stopping (patience=2)
+    - **Optimizer:** AdamW with batches of 16 on cards with 12 GB or more; Adafactor with batches of 2
+      below that. Both use 32 messages per weight update.
+    - **Learning rate:** 2e-5, cosine schedule, 10% warm-up, weight decay 0.01
+    - **Epochs:** Up to 10 with early stopping on validation macro F1 (patience 3)
     - **Class weighting:** Inverse frequency weights to handle class imbalance
-    - **Evaluation:** Stratified train/test split
+    - **Evaluation:** The official Banking77 test file, scored once after training
     - **Experiment tracking:** MLflow
-    - **Seed:** 42 (full reproducibility across runs)
+    - **Seed:** 42
 
     ## Limitations
 
@@ -81,7 +83,7 @@ MODEL_CARD_TEMPLATE = dedent("""\
     - **Class granularity:** Some Banking77 classes are semantically overlapping
       (e.g., "card_arrival" vs "card_delivery_estimate"), which creates an
       inherent ceiling on achievable accuracy.
-    - **Input length:** Truncated to 128 tokens; longer queries may lose context.
+    - **Input length:** Trained on messages cut at 64 tokens; long messages are outside what it saw.
     - **Temporal drift:** Training data is static; real-world banking language
       evolves and may degrade performance over time.
 
@@ -120,8 +122,8 @@ MODEL_CARD_TEMPLATE = dedent("""\
       consequential decisions based on model predictions.
     - **Documentation:** This model card serves as part of the technical
       documentation requirement.
-    - **Data governance:** Training data (Banking77) is publicly available and
-      does not contain personal data.
+    - **Data governance:** Training data (Banking77, CC BY 4.0, PolyAI) is publicly
+      available.
 
     ## How to Use
 
@@ -161,34 +163,31 @@ def _format_metrics(metrics: dict, prefix: str = "") -> str:
     return "\n".join(lines)
 
 
-def load_mlflow_metrics(experiment_name: str, run_name: str | None = None) -> dict:
-    """Load metrics from the best MLflow run in an experiment."""
-    try:
-        client = mlflow.tracking.MlflowClient()
-        experiment = client.get_experiment_by_name(experiment_name)
-        if experiment is None:
-            logger.warning(f"MLflow experiment '{experiment_name}' not found")
-            return {}
+def _read_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
-        filter_str = f"tags.mlflow.runName = '{run_name}'" if run_name else ""
-        runs = client.search_runs(
-            experiment_ids=[experiment.experiment_id],
-            filter_string=filter_str,
-            order_by=["metrics.f1_macro DESC"],
-            max_results=1,
-        )
-        if not runs:
-            return {}
 
-        return runs[0].data.metrics
-    except Exception as e:
-        logger.warning(f"Could not load MLflow metrics: {e}")
-        return {}
+def data_counts() -> str:
+    """Row counts from the splits on disk, so the card cannot drift from the data."""
+    paths = [DATA_DIR / f"{name}.parquet" for name in ("train", "val", "test")]
+    if not all(p.exists() for p in paths):
+        return "splits not built yet (run `python -m ml.data.load_data`)"
+    train, val, test = (len(pd.read_parquet(p)) for p in paths)
+    return f"{train:,} training, {val:,} validation and {test:,} official test messages"
+
+
+def format_baselines(results: dict) -> str:
+    if not results:
+        return "_No metrics available._"
+    lines = ["| Model | Accuracy | F1 macro |", "|-------|---------:|---------:|"]
+    for name, m in sorted(results.items(), key=lambda item: item[1]["f1_macro"], reverse=True):
+        lines.append(f"| {name} | {m['accuracy']:.4f} | {m['f1_macro']:.4f} |")
+    return "\n".join(lines)
 
 
 def load_onnx_benchmarks() -> str:
     """Load ONNX benchmark results if available."""
-    benchmark_path = PROJECT_ROOT / "ml" / "models" / "onnx" / "benchmark_results.json"
+    benchmark_path = BENCHMARK_FILE
     if not benchmark_path.exists():
         return "_ONNX benchmarks not yet generated. Run `python -m ml.training.export_onnx`._"
 
@@ -202,6 +201,13 @@ def load_onnx_benchmarks() -> str:
         f"| ONNX FP32 | {results['onnx_fp32_ms']:.2f} | {results['speedup_onnx_fp32']:.2f}x |",
         f"| ONNX INT8 | {results['onnx_int8_ms']:.2f} | {results['speedup_onnx_int8']:.2f}x |",
     ]
+    served = results.get("onnx_int8_test")
+    if served:
+        lines += [
+            "",
+            f"The INT8 model the API serves scores {served['accuracy']:.4f} accuracy and "
+            f"{served['f1_macro']:.4f} macro F1 on the {served['test_rows']:,} test messages.",
+        ]
     return "\n".join(lines)
 
 
@@ -209,14 +215,15 @@ def main() -> None:
     """Generate the model card markdown file."""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    modernbert_metrics = load_mlflow_metrics("Banking77-ModernBERT")
-    baseline_metrics = load_mlflow_metrics("Banking77-Baselines", "TF-IDF + LogReg")
+    modernbert_metrics = _read_json(OUTPUT_DIR / "modernbert" / "test_metrics.json")
+    baseline_metrics = _read_json(OUTPUT_DIR / "baseline" / "baseline_metrics.json")
     onnx_benchmarks = load_onnx_benchmarks()
 
     card = MODEL_CARD_TEMPLATE.format(
         generated_date=datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
         modernbert_metrics=_format_metrics(modernbert_metrics),
-        baseline_metrics=_format_metrics(baseline_metrics),
+        baseline_metrics=format_baselines(baseline_metrics),
+        data_counts=data_counts(),
         onnx_benchmarks=onnx_benchmarks,
     )
 

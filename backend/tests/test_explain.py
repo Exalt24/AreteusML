@@ -1,0 +1,47 @@
+"""The runner-up intents and the words an answer leans on, with a stand-in model."""
+
+import numpy as np
+
+from backend.app.services import inference
+
+
+def fake_probabilities(model_data, text):
+    """Three intents. The word "card" carries intent 1."""
+    return np.array([0.1, 0.8, 0.1]) if "card" in text.split() else np.array([0.6, 0.2, 0.2])
+
+
+def use_stand_in(monkeypatch):
+    model = {"label_map": {"0": "other", "1": "card_arrival", "2": "change_pin"}}
+    monkeypatch.setattr(inference, "get_model", lambda: model)
+    monkeypatch.setattr(inference, "_probabilities", fake_probabilities)
+
+
+def test_the_word_that_carries_the_answer_weighs_most(monkeypatch):
+    use_stand_in(monkeypatch)
+    result = inference.explain("where is card")
+    assert result["label_name"] == "card_arrival"
+    weights = {w["word"]: w["weight"] for w in result["words"]}
+    assert weights == {"where": 0.0, "is": 0.0, "card": 0.6}
+
+
+def test_a_long_message_says_how_many_words_were_skipped(monkeypatch):
+    use_stand_in(monkeypatch)
+    result = inference.explain("card " * (inference.MAX_EXPLAINED_WORDS + 5))
+    assert len(result["words"]) == inference.MAX_EXPLAINED_WORDS
+    assert result["words_left_out"] == 5
+
+
+def test_alternatives_come_best_first(monkeypatch):
+    use_stand_in(monkeypatch)
+    result = inference._classify(inference.get_model(), "my card")
+    assert result.alternatives[0]["label_name"] == "card_arrival"
+    assert [a["confidence"] for a in result.alternatives] == [0.8, 0.1, 0.1]
+
+
+def test_explain_without_a_model_is_503(test_client, monkeypatch):
+    def missing(*args, **kwargs):
+        raise FileNotFoundError("no model")
+
+    monkeypatch.setattr(inference, "get_model", missing)
+    response = test_client.post("/predict/explain", json={"text": "where is my card"})
+    assert response.status_code == 503

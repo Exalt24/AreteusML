@@ -7,6 +7,7 @@ Run with:
 from __future__ import annotations
 
 import gc
+import json
 import time
 from pathlib import Path
 
@@ -92,6 +93,25 @@ class WeightedTrainer(Trainer):
 # (imported above) for backward compatibility.
 
 
+LARGE_CARD_BYTES = 12 * 1024**3
+
+
+def memory_settings(total_vram: int | None) -> dict:
+    """Batch and optimizer for the card. Both give 32 messages per weight update.
+
+    Small cards (and CPUs) need batches of 2, gradient checkpointing and Adafactor to fit.
+    """
+    large = total_vram is not None and total_vram >= LARGE_CARD_BYTES
+    batch = 16 if large else 2
+    return {
+        "per_device_train_batch_size": batch,
+        "per_device_eval_batch_size": batch,
+        "gradient_accumulation_steps": 32 // batch,
+        "gradient_checkpointing": not large,
+        "optim": "adamw_torch" if large else "adafactor",
+    }
+
+
 def load_splits() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Load train, val, and test parquet splits."""
     splits = {}
@@ -148,7 +168,7 @@ def train_modernbert(train_df: pd.DataFrame, output_dir: str) -> str:
         gradient_accumulation_steps=16,
         learning_rate=2e-5,
         lr_scheduler_type="cosine",
-        warmup_ratio=0.1,
+        warmup_steps=0.1,
         weight_decay=0.01,
         fp16=fp16,
         gradient_checkpointing=True,
@@ -244,21 +264,20 @@ def main() -> None:
 
     # Training arguments
     fp16 = torch.cuda.is_available()
+    vram = torch.cuda.get_device_properties(0).total_memory if fp16 else None
+    settings = memory_settings(vram)
+    logger.info(f"Memory settings: {settings}")
     output_dir = str(ARTIFACTS_DIR / "checkpoints")
 
     training_args = TrainingArguments(
         output_dir=output_dir,
         num_train_epochs=10,
-        per_device_train_batch_size=2,
-        per_device_eval_batch_size=2,
-        gradient_accumulation_steps=16,
+        **settings,
         learning_rate=2e-5,
         lr_scheduler_type="cosine",
-        warmup_ratio=0.1,
+        warmup_steps=0.1,
         weight_decay=0.01,
         fp16=fp16,
-        gradient_checkpointing=True,
-        optim="adafactor",  # ~1.5GB optimizer states vs ~3GB for AdamW
         eval_strategy="epoch",
         save_strategy="epoch",
         logging_steps=50,
@@ -278,7 +297,8 @@ def main() -> None:
         torch.cuda.empty_cache()
 
     # Trainer
-    model.gradient_checkpointing_enable()
+    if settings["gradient_checkpointing"]:
+        model.gradient_checkpointing_enable()
     trainer = WeightedTrainer(
         class_weights=class_weights_tensor,
         model=model,
@@ -300,9 +320,9 @@ def main() -> None:
                 "model": MODEL_NAME,
                 "num_labels": num_labels,
                 "epochs": 10,
-                "batch_size": 2,
-                "gradient_accumulation_steps": 16,
-                "optim": "adafactor",
+                "batch_size": settings["per_device_train_batch_size"],
+                "gradient_accumulation_steps": settings["gradient_accumulation_steps"],
+                "optim": settings["optim"],
                 "effective_batch_size": 32,
                 "learning_rate": 2e-5,
                 "lr_scheduler": "cosine",
@@ -348,6 +368,11 @@ def main() -> None:
         y_prob = torch.softmax(torch.tensor(test_preds.predictions), dim=-1).numpy()
 
         test_metrics = compute_metrics(y_true, y_pred, y_prob)
+
+        # The dashboard's Overview page reads these two files
+        with open(ARTIFACTS_DIR / "test_metrics.json", "w") as f:
+            json.dump({**test_metrics, "test_rows": len(y_true)}, f, indent=2)
+        pd.DataFrame(trainer.state.log_history).to_csv(ARTIFACTS_DIR / "training_history.csv", index=False)
 
         # Prefix test metrics and log
         test_metrics_prefixed = {f"test_{k}": v for k, v in test_metrics.items()}

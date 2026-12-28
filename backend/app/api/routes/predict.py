@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from backend.app.core.cache import cache_prediction, get_cached_prediction
 from backend.app.middleware.rate_limit import limiter
 from backend.app.services.audit import log_prediction
-from backend.app.services.inference import predict_batch, predict_single
+from backend.app.services.inference import explain, predict_batch, predict_single
 from monitoring.alerts import AlertManager
 from monitoring.performance_tracker import PerformanceTracker
 
@@ -39,6 +39,14 @@ class PredictionResponse(BaseModel):
     latency_ms: float
     low_confidence: bool = False
     message: str | None = None
+    alternatives: list[dict] = Field(default_factory=list, description="The likeliest intents, best first")
+
+
+class ExplainResponse(BaseModel):
+    label_name: str
+    confidence: float
+    words: list[dict]
+    words_left_out: int = 0
 
 
 class BatchPredictionResponse(BaseModel):
@@ -87,6 +95,7 @@ async def predict(request: Request, body: PredictRequest, background_tasks: Back
         latency_ms=round(latency_ms, 2),
         low_confidence=result.confidence < CONFIDENCE_THRESHOLD,
         message="Low confidence - consider human review" if result.confidence < CONFIDENCE_THRESHOLD else None,
+        alternatives=result.alternatives,
     )
 
     await cache_prediction(cache_key, response.model_dump())
@@ -103,6 +112,16 @@ async def predict(request: Request, body: PredictRequest, background_tasks: Back
     )
 
     return response
+
+
+@router.post("/explain", response_model=ExplainResponse)
+@limiter.limit("30/minute")
+def explain_prediction(request: Request, body: PredictRequest):
+    """Which words the answer leans on. A plain function, so the model calls run off the event loop."""
+    try:
+        return explain(body.text)
+    except OSError as e:
+        raise _no_model(e) from e
 
 
 @router.post("/batch", response_model=BatchPredictionResponse)
@@ -126,6 +145,7 @@ async def predict_batch_endpoint(request: Request, body: PredictBatchRequest, ba
             latency_ms=round(result.latency_ms, 2),
             low_confidence=result.confidence < CONFIDENCE_THRESHOLD,
             message="Low confidence - consider human review" if result.confidence < CONFIDENCE_THRESHOLD else None,
+            alternatives=result.alternatives,
         )
         predictions.append(pred)
         cache_key = _text_hash(text)

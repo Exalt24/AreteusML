@@ -40,6 +40,18 @@ curl http://localhost:8000/model/info
 curl http://localhost:8000/model/health
 ```
 
+Answers 200 when the model can classify and 503 when it cannot, so a monitor can tell them apart. `/health` only says the API is up.
+
+## Which words mattered
+
+```bash
+curl -X POST http://localhost:8000/predict/explain \
+  -H "Content-Type: application/json" \
+  -d '{"text": "where is my card"}'
+```
+
+Drops one word at a time (the first 40) and reports how much confidence the predicted intent loses without it.
+
 ## Submit Feedback
 
 ```bash

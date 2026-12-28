@@ -115,8 +115,7 @@ test_url = "https://huggingface.co/datasets/PolyAI/banking77/resolve/refs%2Fconv
 
 hf_train = pd.read_parquet(train_url)
 hf_test = pd.read_parquet(test_url)
-full_df = pd.concat([hf_train, hf_test], ignore_index=True)
-print(f"Total samples: {len(full_df)}")
+print(f"Official train: {len(hf_train)} | official test: {len(hf_test)}")
 
 # Get label names from the data
 label_names = [
@@ -201,13 +200,13 @@ label_names = [
 num_labels = len(label_names)
 print(f"Classes: {num_labels}")
 
-# Stratified train/val/test split (70/15/15)
+# 15% of the official training file for validation; the official test file is only scored once, at the end
 from sklearn.model_selection import train_test_split as sklearn_split
 
-train_df, temp_df = sklearn_split(full_df, test_size=0.30, random_state=SEED, stratify=full_df["label"])
-val_df, test_df = sklearn_split(temp_df, test_size=0.50, random_state=SEED, stratify=temp_df["label"])
+train_df, val_df = sklearn_split(hf_train, test_size=0.15, random_state=SEED, stratify=hf_train["label"])
+test_df = hf_test
 
-del full_df, temp_df, hf_train, hf_test
+del hf_train, hf_test
 gc.collect()
 
 print(f"Train: {len(train_df)} | Val: {len(val_df)} | Test: {len(test_df)}")
@@ -263,7 +262,7 @@ training_args = TrainingArguments(
     gradient_accumulation_steps=2,
     learning_rate=2e-5,
     lr_scheduler_type="cosine",
-    warmup_ratio=0.1,
+    warmup_steps=0.1,
     weight_decay=0.01,
     fp16=torch.cuda.is_available(),
     eval_strategy="epoch",

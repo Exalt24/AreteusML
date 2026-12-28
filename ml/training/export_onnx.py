@@ -20,6 +20,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MODEL_DIR = PROJECT_ROOT / "ml" / "models" / "production"
 ONNX_DIR = PROJECT_ROOT / "ml" / "models" / "onnx"
 DATA_DIR = PROJECT_ROOT / "ml" / "data" / "processed"
+REPORTS_DIR = PROJECT_ROOT / "artifacts"
 
 N_BENCHMARK_SAMPLES = 100
 console = Console()
@@ -150,6 +151,33 @@ def benchmark_onnx(model_dir: Path, tokenizer, texts: list[str]) -> float:
     return (total / len(texts)) * 1000
 
 
+def evaluate_onnx(model_dir: Path, tokenizer) -> dict:
+    """Accuracy and macro F1 of an exported model on the whole test split, one message at a time."""
+    import numpy as np
+    import onnxruntime as ort
+    import pandas as pd
+    from sklearn.metrics import accuracy_score, f1_score
+
+    df = pd.read_parquet(DATA_DIR / "test.parquet")
+    session = ort.InferenceSession(str(model_dir / "model.onnx"), providers=["CPUExecutionProvider"])
+    predictions = []
+    for text in df["text"]:
+        inputs = tokenizer(text, return_tensors="np", truncation=True, max_length=64)
+        logits = session.run(
+            None,
+            {
+                "input_ids": inputs["input_ids"].astype(np.int64),
+                "attention_mask": inputs["attention_mask"].astype(np.int64),
+            },
+        )[0]
+        predictions.append(int(logits.argmax()))
+    return {
+        "accuracy": float(accuracy_score(df["label"], predictions)),
+        "f1_macro": float(f1_score(df["label"], predictions, average="macro", zero_division=0)),
+        "test_rows": len(df),
+    }
+
+
 def run_benchmark(model, tokenizer, onnx_fp32_dir: Path, onnx_int8_dir: Path) -> dict:
     """Run latency benchmarks across all model variants."""
     texts = _get_sample_texts()
@@ -204,10 +232,19 @@ def main() -> None:
     results = run_benchmark(model, tokenizer, onnx_fp32_dir, onnx_int8_dir)
     display_results(results)
 
+    if (DATA_DIR / "test.parquet").exists():
+        for name, model_dir in (("onnx_fp32", onnx_fp32_dir), ("onnx_int8", onnx_int8_dir)):
+            results[f"{name}_test"] = evaluate_onnx(model_dir, tokenizer)
+            logger.info(f"{name} on the test split: {results[f'{name}_test']}")
+
     benchmark_path = ONNX_DIR / "benchmark_results.json"
     with open(benchmark_path, "w") as f:
         json.dump(results, f, indent=2)
     logger.success(f"Benchmark results saved to {benchmark_path}")
+
+    # The dashboard reads its copy beside the other reports
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    (REPORTS_DIR / "benchmark_results.json").write_text(benchmark_path.read_text())
 
 
 if __name__ == "__main__":

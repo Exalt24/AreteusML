@@ -10,6 +10,11 @@ updates:
       # evidently cannot import pandas 3 yet (monitoring/drift_detection.py)
       - dependency-name: "pandas"
         update-types: ["version-update:semver-major"]
+      # transformers caps tokenizers below 1.0, and evidently caps plotly below 6
+      - dependency-name: "tokenizers"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "plotly"
+        update-types: ["version-update:semver-major"]
     groups:
       python-dependencies:
         update-types: [minor, patch]
@@ -26,6 +31,17 @@ updates:
       default-days: 7
     groups:
       docker-images:
+        update-types: [minor, patch]
+        patterns:
+          - "*"
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      compose-images:
         update-types: [minor, patch]
         patterns:
           - "*"

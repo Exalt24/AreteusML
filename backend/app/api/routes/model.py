@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from loguru import logger
 from pydantic import BaseModel
 
@@ -39,8 +39,8 @@ async def model_info():
     )
 
 
-@router.get("/health", response_model=ModelHealth)
-async def model_health():
+@router.get("/health", response_model=ModelHealth, responses={503: {"model": ModelHealth}})
+async def model_health(response: Response):
     """Run a dummy prediction to verify model health."""
     try:
         model = get_model()
@@ -62,7 +62,8 @@ async def model_health():
         return ModelHealth(healthy=True, inference_ok=True, message="Model is operational")
     except Exception as e:
         logger.error(f"Model health check failed: {e}")
-        return ModelHealth(healthy=False, inference_ok=False, message=str(e))
+        response.status_code = 503
+        return ModelHealth(healthy=False, inference_ok=False, message="The model is not available.")
 
 
 @router.post("/reload")
