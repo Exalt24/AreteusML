@@ -66,13 +66,30 @@ def export_to_onnx(model, tokenizer) -> Path:
     return onnx_fp32_dir
 
 
-def quantize_int8(onnx_fp32_dir: Path) -> Path:
+def feed_forward_output_layers(model, intermediate_size: int, hidden_size: int) -> list[str]:
+    """The MatMul nodes that close each encoder block's feed forward part.
+
+    Their inputs come out of a gated product with large outliers, which 8-bit dynamic quantization cannot
+    hold. Quantizing them cost about nine points of accuracy, so they stay in full precision.
+    """
+    shapes = {init.name: tuple(init.dims) for init in model.graph.initializer}
+    return [
+        node.name
+        for node in model.graph.node
+        if node.op_type == "MatMul" and shapes.get(node.input[1]) == (intermediate_size, hidden_size)
+    ]
+
+
+def quantize_int8(onnx_fp32_dir: Path, config) -> Path:
     """Apply INT8 dynamic quantization to the ONNX model."""
+    import shutil
+
     import onnx
     from onnxruntime.quantization import QuantType, quantize_dynamic
 
     onnx_int8_dir = ONNX_DIR / "int8"
-    onnx_int8_dir.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(onnx_int8_dir, ignore_errors=True)
+    onnx_int8_dir.mkdir(parents=True)
 
     src_model = onnx_fp32_dir / "model.onnx"
     dst_model = onnx_int8_dir / "model.onnx"
@@ -81,23 +98,26 @@ def quantize_int8(onnx_fp32_dir: Path) -> Path:
     model = onnx.load(str(src_model))
     while len(model.graph.value_info) > 0:
         model.graph.value_info.pop()
+    keep_full = feed_forward_output_layers(model, config.intermediate_size, config.hidden_size)
+    if len(keep_full) != config.num_hidden_layers:
+        raise ValueError(f"Expected {config.num_hidden_layers} feed forward layers, found {len(keep_full)}.")
     preprocessed = onnx_fp32_dir / "model_preprocessed.onnx"
     onnx.save(model, str(preprocessed))
     del model
 
-    logger.info("Applying INT8 dynamic quantization...")
+    logger.info(f"Applying INT8 dynamic quantization, {len(keep_full)} layers stay in full precision...")
     quantize_dynamic(
         model_input=str(preprocessed),
         model_output=str(dst_model),
         weight_type=QuantType.QInt8,
+        per_channel=True,
+        nodes_to_exclude=keep_full,
     )
     preprocessed.unlink()  # Clean up
 
-    # Copy tokenizer files so the INT8 dir is self-contained
-    import shutil
-
+    # Copy the tokenizer files so the INT8 folder is self-contained; the FP32 weights stay behind
     for f in onnx_fp32_dir.iterdir():
-        if f.name != "model.onnx":
+        if not f.name.startswith("model"):
             shutil.copy2(f, onnx_int8_dir / f.name)
 
     logger.success(f"ONNX INT8 model saved to {onnx_int8_dir}")
@@ -227,7 +247,7 @@ def main() -> None:
 
     model, tokenizer = load_pytorch_model()
     onnx_fp32_dir = export_to_onnx(model, tokenizer)
-    onnx_int8_dir = quantize_int8(onnx_fp32_dir)
+    onnx_int8_dir = quantize_int8(onnx_fp32_dir, model.config)
 
     results = run_benchmark(model, tokenizer, onnx_fp32_dir, onnx_int8_dir)
     display_results(results)
