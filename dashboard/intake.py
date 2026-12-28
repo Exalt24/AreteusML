@@ -84,16 +84,27 @@ def messages_from_file(name: str, data: bytes) -> list[str]:
     return read_upload(name, data)[0]
 
 
+def _decode(data: bytes) -> str:
+    """UTF-8, or the Windows encoding that Excel's plain "CSV" option writes."""
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        # Control bytes mean a binary or UTF-16 file, which the Windows encoding would turn into nonsense.
+        if not any(byte < 32 and byte not in (9, 10, 13) for byte in data):
+            try:
+                return data.decode("cp1252")
+            except UnicodeDecodeError:
+                pass
+        raise ValueError("That file is not plain text. Save it as UTF-8 text or CSV and add it again.") from exc
+
+
 def read_upload(name: str, data: bytes) -> tuple[list[str], pd.DataFrame | None]:
     """The messages in a file, and a CSV's other columns for the same rows, so they can be given back."""
     if len(data) > MAX_UPLOAD_BYTES:
         raise ValueError("That file is over 2 MB. Split it and add one part at a time.")
     if name.lower().endswith((".xlsx", ".xls")):
         raise ValueError("That is an Excel file. In Excel use Save As, pick CSV UTF-8, and add that file.")
-    try:
-        decoded = data.decode("utf-8-sig")
-    except UnicodeDecodeError as exc:
-        raise ValueError("That file is not plain text. Save it as UTF-8 text or CSV and add it again.") from exc
+    decoded = _decode(data)
     if name.lower().endswith(".csv"):
         from io import StringIO
 
