@@ -11,7 +11,7 @@ from intake import check_messages, read_upload, split_messages
 from loguru import logger
 from options import MAX_CHARS, MAX_MESSAGES, MODEL_CARD, SAMPLE_MESSAGES, TEMPLATE_CSV, in_process
 from page_feedback import start_correction
-from page_scripts import SHOW_ANSWER
+from page_scripts import SHOW_ANSWER, SHOW_PREDICT
 from shared import label_names, plain_error, readable, robustness
 
 
@@ -22,6 +22,8 @@ def use_sample(message: str) -> None:
         st.session_state["sample_blocked"] = True
         return
     st.session_state["message_box"] = message
+    st.session_state["example_presses"] = st.session_state.get("example_presses", 0) + 1
+    st.session_state["show_predict"] = True
 
 
 def clear_box() -> None:
@@ -31,6 +33,7 @@ def clear_box() -> None:
     for name in ("results", "words", "words_job", "file_columns"):
         st.session_state.pop(name, None)
     st.session_state["feedback_id_box"] = ""
+    st.session_state.pop("file_name", None)
 
 
 def page_inference():
@@ -114,6 +117,10 @@ def page_inference():
             problem = check_messages(messages)
             if uploaded is not None and not messages:
                 problem = f"{code_name(uploaded.name)} holds no messages. Add some, or remove the file."
+            elif uploaded is None and not messages and st.session_state.get("file_name"):
+                # The file box cannot be filled again after a visit to another page.
+                name = code_name(st.session_state["file_name"])
+                problem = f"{name} is no longer in the file box. Add it again, or type a message."
         except ValueError as exc:
             messages, problem = [], str(exc)
 
@@ -137,6 +144,7 @@ def page_inference():
                     # Everything about this run is kept before the slow word explanation, so a click
                     # during it cannot leave the last run's file columns beside the new answer.
                     st.session_state["file_columns"] = others
+                    st.session_state["file_name"] = uploaded.name if uploaded is not None else None
                     st.session_state["run_number"] = st.session_state.get("run_number", 0) + 1
                     single = len(messages) == 1
                     st.session_state["feedback_id_box"] = (
@@ -156,4 +164,6 @@ def page_inference():
     words_slot = show_results(st.session_state.get("results"))
     if answered:
         st.html(SHOW_ANSWER.format(run=st.session_state["run_number"]), unsafe_allow_javascript=True)
+    elif st.session_state.pop("show_predict", False):
+        st.html(SHOW_PREDICT.format(run=st.session_state["example_presses"]), unsafe_allow_javascript=True)
     return words_slot  # filled by main(), once the page is set up

@@ -43,7 +43,9 @@ def page_explainability() -> None:
         "see the words under its result on the Inference page."
     )
 
-    words, per_intent, attention, drift = st.tabs(["Top words", "Words per intent", "Attention", "Drift report"])
+    words, per_intent, attention, drift = st.tabs(
+        ["Top words", "Words per intent", "Attention", "Drift report"], key="explain_tab", on_change="rerun"
+    )
     with words:
         show_shap()
     with per_intent:
@@ -51,7 +53,8 @@ def page_explainability() -> None:
     with attention:
         show_attention()
     with drift:
-        show_drift()
+        if drift.open:  # several megabytes, sent only once somebody asks for it
+            show_drift()
 
 
 def show_shap() -> None:

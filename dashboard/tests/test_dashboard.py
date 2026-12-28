@@ -1144,3 +1144,35 @@ def test_neither_config_shows_a_visitor_paths_from_the_server():
     root = Path(__file__).resolve().parents[2]
     for config in ("dashboard/.streamlit/config.toml", "hosted/.streamlit/config.toml"):
         assert 'showErrorDetails = "type"' in (root / config).read_text(encoding="utf-8"), config
+
+
+def test_a_pressed_example_brings_predict_into_view_once():
+    at = run("Inference")
+    assert "show_predict" not in at.session_state
+    at.button(key="sample_Exchange rate").click().run()
+    assert at.session_state["example_presses"] == 1
+    assert "show_predict" not in at.session_state  # used up by this run, so typing does not scroll again
+    assert "scrollIntoView" in page_scripts.SHOW_PREDICT.format(run=1)
+
+
+def test_a_file_that_is_no_longer_in_the_box_is_named_not_answered_with_type_a_message():
+    at = run("Inference")
+    at.session_state["file_name"] = "batch.csv"
+    next(b for b in at.button if b.label == "Predict").click().run()
+    assert "batch.csv" in words(at.warning)
+    assert "no longer in the file box" in words(at.warning)
+    next(b for b in at.button if b.label == "Clear").click().run()
+    next(b for b in at.button if b.label == "Predict").click().run()
+    assert "Please type or paste a message first" in words(at.warning)
+
+
+def test_the_drift_report_is_sent_only_when_its_tab_is_open():
+    source = (Path(__file__).resolve().parents[1] / "page_explainability.py").read_text(encoding="utf-8")
+    assert "if drift.open:" in source
+    assert not any(e.proto.url or e.proto.srcdoc for e in run("Explainability").get("iframe"))
+    at = AppTest.from_file(APP, default_timeout=60)
+    at.query_params["page"] = "Explainability"
+    at.session_state["explain_tab"] = "Drift report"
+    at.run()
+    assert not at.exception
+    assert "Download the report" in [b.proto.label for b in at.get("download_button")]
