@@ -134,3 +134,26 @@ def test_an_id_is_known_from_this_process_or_from_the_log(tmp_path, monkeypatch)
     assert known("c" * 32)  # before its log is written
     assert not known("b" * 32)
     assert not known("%")  # a wildcard is only a character
+
+
+def test_only_the_standing_correction_is_counted(tmp_path, monkeypatch):
+    monkeypatch.setattr(audit.settings, "postgres_host", "")
+    monkeypatch.setattr(audit, "_sqlite_path", lambda: tmp_path / "audit.db")
+    monkeypatch.setattr(audit, "_engine", None)
+    for pid in ("changed", "withdrawn", "once"):
+        audit.log_prediction("where is my card", {"prediction_id": pid, "label": 11})
+
+    def correct(pid: str, label: int) -> None:
+        asyncio.run(audit.log_feedback(pid, label, f"intent_{label}"))
+
+    correct("changed", 3)
+    correct("changed", 41)
+    correct("withdrawn", 41)
+    correct("withdrawn", 11)
+    correct("once", 3)
+    stats = asyncio.run(audit.get_feedback_stats())
+    assert stats["total_corrections"] == 2
+    assert {row["label"]: row["count"] for row in stats["top_corrected_classes"]} == {41: 1, 3: 1}
+    correct("withdrawn", 5)  # corrected again after all
+    assert asyncio.run(audit.get_feedback_stats())["total_corrections"] == 3
+    audit._engine.dispose()

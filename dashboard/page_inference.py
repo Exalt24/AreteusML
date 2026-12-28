@@ -150,6 +150,9 @@ def page_inference():
                     st.session_state["words_failed"] = False
                     if in_process():  # the only IDs a correction can be attached to
                         st.session_state.setdefault("issued", set()).update(r["prediction_id"] for r in rows)
+                        st.session_state.setdefault("model_said", {}).update(
+                            (r["prediction_id"], r.get("label_name")) for r in rows
+                        )
                     st.session_state["results"] = rows
                     # Everything about this run is kept before the slow word explanation, so a click
                     # during it cannot leave the last run's file columns beside the new answer.

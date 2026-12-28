@@ -85,7 +85,9 @@ def page_feedback() -> None:
 
     correction = (prediction_id.strip(), correct_label, comment)
     # The model's own intent is nothing to correct, unless an earlier correction stands: then it takes that back.
-    as_answered = bool(match) and correct_label is not None and correct_label_name == match.get("label_name")
+    # An older run's answer is no longer on screen, so what the model said is kept for every ID handed out.
+    said = match.get("label_name") if match else st.session_state.get("model_said", {}).get(prediction_id.strip())
+    as_answered = correct_label is not None and said is not None and correct_label_name == said
     standing = st.session_state.get("corrected_to", {}).get(prediction_id.strip())
     if submit and prediction_id.strip() and not PREDICTION_ID.fullmatch(prediction_id.strip()):
         say(st.warning, "That is not a prediction ID. It is 32 letters and numbers; copy it from the Inference page.")
@@ -95,7 +97,6 @@ def page_feedback() -> None:
         say(st.warning, "That is what the model already said, so there is nothing to correct.")
     elif submit and prediction_id.strip() and as_answered and in_process():
         st.session_state["corrected_to"].pop(prediction_id.strip())
-        st.session_state["saved"] = {s for s in st.session_state["saved"] if s[0] != prediction_id.strip()}
         say(st.success, "Correction removed, so the model's answer stands.")
     elif (
         submit

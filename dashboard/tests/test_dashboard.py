@@ -1256,7 +1256,22 @@ def test_picking_the_models_own_intent_takes_back_a_wrong_correction(monkeypatch
     assert not at.exception, at.exception
     assert at.session_state["corrected_to"] == {}
     assert "nothing to correct" not in words(at.warning)
+    assert "Back to results" in [b.label for b in at.button]
     assert len(sent) == (0 if here else 2)
+
+
+def test_an_older_answers_correction_can_be_taken_back(monkeypatch):
+    monkeypatch.setenv("IN_PROCESS_MODEL", "1")
+    at = run("Feedback")
+    at.session_state["issued"] = {PID}
+    at.session_state["model_said"] = {PID: LABEL_NAMES[0]}  # asked for earlier, no longer among the results
+    at.text_input(key="feedback_id_box").input(PID).run()
+    at.selectbox(key="correct_label_box").set_value((1, LABEL_NAMES[1])).run()
+    click(at, "Submit Feedback")
+    at.selectbox(key="correct_label_box").set_value((0, LABEL_NAMES[0])).run()
+    click(at, "Submit Feedback")
+    assert not at.exception, at.exception
+    assert at.session_state["corrected_to"] == {}
 
 
 @pytest.mark.parametrize(

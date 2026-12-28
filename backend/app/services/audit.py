@@ -9,7 +9,7 @@ from pathlib import Path
 
 from fastapi.concurrency import run_in_threadpool
 from loguru import logger
-from sqlalchemy import Column, DateTime, Integer, String, Text, create_engine, text
+from sqlalchemy import Column, DateTime, Integer, String, Text, create_engine, func, text
 from sqlalchemy.orm import DeclarativeBase, Session
 
 from backend.app.core.config import settings
@@ -155,15 +155,43 @@ async def log_feedback(
     return await run_in_threadpool(work)
 
 
+def _model_label(session: Session, prediction_id: str) -> int | None:
+    """The intent the model gave for this prediction, from the audit log."""
+    needle = f'"prediction_id": {json.dumps(prediction_id)}'
+    row = (
+        session.query(AuditLog.details)
+        .filter(AuditLog.action == "prediction", AuditLog.details.contains(needle, autoescape=True))
+        .first()
+    )
+    return json.loads(row[0])["prediction"].get("label") if row else None
+
+
+def _standing(session: Session) -> list:
+    """The corrections that still hold: the latest one for each prediction. One that only repeats the
+    model's own intent, sent after another, has withdrawn that other and is not a correction itself."""
+    latest = session.query(func.max(FeedbackLog.id)).group_by(FeedbackLog.prediction_id)
+    changed = (
+        session.query(func.max(FeedbackLog.id), FeedbackLog.prediction_id)
+        .group_by(FeedbackLog.prediction_id)
+        .having(func.count(FeedbackLog.id) > 1)
+        .all()
+    )
+    withdrawn = [
+        row_id
+        for row_id, prediction_id in changed
+        if session.get(FeedbackLog, row_id).correct_label == _model_label(session, prediction_id)
+    ]
+    return [FeedbackLog.id.in_(latest), FeedbackLog.id.not_in(withdrawn)]
+
+
 async def get_feedback_stats() -> dict:
     """Get feedback statistics. Raises when they cannot be read."""
 
     def work():
         engine = _get_engine()
         with Session(engine) as session:
-            from sqlalchemy import func
-
-            total = session.query(func.count(FeedbackLog.id)).scalar() or 0
+            standing = _standing(session)
+            total = session.query(func.count(FeedbackLog.id)).filter(*standing).scalar() or 0
 
             top_classes = (
                 session.query(
@@ -171,6 +199,7 @@ async def get_feedback_stats() -> dict:
                     FeedbackLog.correct_label_name,
                     func.count(FeedbackLog.id).label("count"),
                 )
+                .filter(*standing)
                 .group_by(FeedbackLog.correct_label, FeedbackLog.correct_label_name)
                 .order_by(func.count(FeedbackLog.id).desc())
                 .limit(10)
