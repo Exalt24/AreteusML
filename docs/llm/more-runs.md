@@ -9,6 +9,7 @@ Seven more runs on top of the QLoRA fine-tune in [README.md](README.md), all on 
 | DPO, plain | Base plus DPO adapter | 5.9% | 6.5% | 1,711 | 16.9 |
 | DPO with a likelihood term | Base plus adapter | 62.5% | 60.3% | 27 | 29.4 |
 | DPO with a likelihood term | Tuned model plus adapter | 67.6% | 66.2% | 3 | 28.4 |
+| Control: likelihood term only, no DPO (2026-12-28) | Base plus adapter | 62.9% | 61.5% | 46 | not measured |
 | SGLang, bf16 | Merged model, second run | 71.1% | 71.0% | 9 | 206.7 |
 | SGLang, fp8 weights | Merged model, second run | 71.0% | 70.9% | 9 | 197.6 |
 | TensorRT-LLM, PyTorch backend | Merged model, second run | 70.9% | 70.7% | 8 | 286.8 |
@@ -29,6 +30,7 @@ The Transformers rows use 16 client threads, the SGLang, TensorRT-LLM and vLLM r
 
 - Plain DPO broke the model: 5.9% accuracy, and 1,711 of 1,963 answers were not an intent name ([`results-dpo-base-plain.json`](results-dpo-base-plain.json)). The model names a label and then keeps writing more labels. DPO lowers the probability of the rejected sequence, and the end token after a wrong label is part of that sequence, so the model stopped stopping. Training had reported a clean loss (0.14 at step 120) and 97.5% of pairs preferred over the reference, which is why the held-out score is the number to read ([`train_log_dpo_plain.json`](train_log_dpo_plain.json)).
 - Adding the length-normalised log likelihood of the chosen answer to the loss (`--sft-alpha 1.0`, the RPO loss) fixed that: the base model went from 42.1% to 62.5% with 27 invalid answers.
+- The control answers whether DPO itself did anything. The same loop with the preference loss switched off (`--no-dpo`) trains only on the right answers, with the same pairs, steps and settings. It scored 62.9%, level with the 62.5% of DPO plus the term, so on this task the gain came from the right answers and not from the preference loss ([`results-dpo-control-supervised-only.json`](results-dpo-control-supervised-only.json), [`train_log_dpo_control_supervised-only.json`](train_log_dpo_control_supervised-only.json)). The control was scored with the server's generator called directly in batches of 16, not over HTTP.
 - On top of the already tuned model the same recipe gave 67.6%, below the 70.2% it started from, though invalid answers fell from 70 to 3. I did not tune beta, the learning rate or the pair count, so I read this as "preference pairs from the model's own mistakes did not beat more supervised data here" and nothing wider.
 
 ```

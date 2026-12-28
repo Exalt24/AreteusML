@@ -1,0 +1,126 @@
+{
+ "base": "Qwen/Qwen2.5-1.5B-Instruct",
+ "pairs": 1000,
+ "beta": 0.1,
+ "lr": 5e-05,
+ "steps": 125,
+ "log": [
+  {
+   "step": 10,
+   "of": 125,
+   "loss": 1.1334,
+   "pairs_preferred": 0.7,
+   "margin": 0.103,
+   "seconds": 32,
+   "gpu_gb": 4.1
+  },
+  {
+   "step": 20,
+   "of": 125,
+   "loss": 0.6544,
+   "pairs_preferred": 0.912,
+   "margin": 0.442,
+   "seconds": 50,
+   "gpu_gb": 4.1
+  },
+  {
+   "step": 30,
+   "of": 125,
+   "loss": 0.5676,
+   "pairs_preferred": 0.95,
+   "margin": 0.609,
+   "seconds": 69,
+   "gpu_gb": 4.1
+  },
+  {
+   "step": 40,
+   "of": 125,
+   "loss": 0.5428,
+   "pairs_preferred": 0.938,
+   "margin": 0.63,
+   "seconds": 87,
+   "gpu_gb": 4.1
+  },
+  {
+   "step": 50,
+   "of": 125,
+   "loss": 0.4397,
+   "pairs_preferred": 0.963,
+   "margin": 0.773,
+   "seconds": 105,
+   "gpu_gb": 4.1
+  },
+  {
+   "step": 60,
+   "of": 125,
+   "loss": 0.5203,
+   "pairs_preferred": 0.975,
+   "margin": 0.708,
+   "seconds": 124,
+   "gpu_gb": 4.1
+  },
+  {
+   "step": 70,
+   "of": 125,
+   "loss": 0.4462,
+   "pairs_preferred": 1.0,
+   "margin": 0.708,
+   "seconds": 142,
+   "gpu_gb": 4.1
+  },
+  {
+   "step": 80,
+   "of": 125,
+   "loss": 0.3719,
+   "pairs_preferred": 1.0,
+   "margin": 0.774,
+   "seconds": 160,
+   "gpu_gb": 4.2
+  },
+  {
+   "step": 90,
+   "of": 125,
+   "loss": 0.359,
+   "pairs_preferred": 0.95,
+   "margin": 0.755,
+   "seconds": 179,
+   "gpu_gb": 4.2
+  },
+  {
+   "step": 100,
+   "of": 125,
+   "loss": 0.3256,
+   "pairs_preferred": 0.963,
+   "margin": 0.772,
+   "seconds": 197,
+   "gpu_gb": 4.2
+  },
+  {
+   "step": 110,
+   "of": 125,
+   "loss": 0.3635,
+   "pairs_preferred": 1.0,
+   "margin": 0.762,
+   "seconds": 215,
+   "gpu_gb": 4.2
+  },
+  {
+   "step": 120,
+   "of": 125,
+   "loss": 0.2947,
+   "pairs_preferred": 0.988,
+   "margin": 0.77,
+   "seconds": 234,
+   "gpu_gb": 4.2
+  },
+  {
+   "step": 125,
+   "of": 125,
+   "loss": 0.5438,
+   "pairs_preferred": 1.0,
+   "margin": 0.89,
+   "seconds": 243,
+   "gpu_gb": 4.2
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "model": "dpo-control-supervised-only",
+ "rows": 1963,
+ "accuracy": 0.6286,
+ "f1_macro": 0.615,
+ "not_an_intent_name": 46,
+ "wall_seconds": 59.7,
+ "batch_size": 16
+}

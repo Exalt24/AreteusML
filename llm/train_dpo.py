@@ -82,6 +82,11 @@ def main() -> None:
         default=1.0,
         help="weight of the log likelihood term on the chosen answer; 0 is plain DPO",
     )
+    ap.add_argument(
+        "--no-dpo",
+        action="store_true",
+        help="the control run: drop the preference loss and keep only the log likelihood of the chosen answer",
+    )
     a = ap.parse_args()
 
     random.seed(42)
@@ -129,6 +134,8 @@ def main() -> None:
                 pol = answer_logprob(model, ids, att, mask)
             n = len(chunk)
             loss, pref_acc, margin = dpo_loss(pol[:n], pol[n:], ref[:n], ref[n:], a.beta)
+            if a.no_dpo:
+                loss = loss * 0  # the control: supervised only, on the same right answers, steps and settings
             if a.sft_alpha:
                 # DPO alone pushes down the end token after the rejected answer too, and the model stops stopping; the
                 # length-normalised log likelihood of the chosen answer keeps it anchored (the RPO loss).
