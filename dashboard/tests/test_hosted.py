@@ -148,3 +148,18 @@ def test_a_correction_can_go_back_to_an_earlier_choice(hosted):
 
     press(at, "Submit Feedback")
     assert "already saved" in at.info[0].value
+
+
+def test_new_code_replaces_the_modules_the_host_had_already_imported(hosted):
+    import sys
+
+    entry = str(Path(APP).parents[1] / "hosted" / "streamlit_app.py")
+    at = AppTest.from_file(entry, default_timeout=30).run()
+    first = sys.modules["app"]
+    at.run()
+    assert sys.modules["app"] is first  # nothing changed, so nothing is imported again
+
+    sys.areteus_stamp = 0.0  # as if a push had landed since the last run
+    at.run()
+    assert not at.exception
+    assert sys.modules["app"] is not first
