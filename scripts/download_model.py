@@ -16,8 +16,8 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-URL = "https://github.com/Exalt24/AreteusML/releases/download/model-v1/areteusml-int8.zip"
-SHA256 = "a004fe75f3a4caf173d32c6380945a4b80c474fa8585bcb39ad71ae32613cc31"
+URL = "https://github.com/Exalt24/AreteusML/releases/download/model-v2/areteusml-int8.zip"
+SHA256 = "ea1e5354ddd5a4a2ea95389452365c7aa1261ee3b2c54f548a2c0bf4c3a12a17"
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "ml" / "models" / "onnx" / "int8"
 # The dashboard container mounts these. Docker on Linux would create a missing one as root, and training

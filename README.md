@@ -24,7 +24,7 @@ The trained model is published with the repo: no GPU or training needed. With Do
 ```bash
 git clone https://github.com/Exalt24/AreteusML
 cd AreteusML
-python3 scripts/download_model.py   # `python` on Windows. The INT8 model from the model-v1 release, 180 MB
+python3 scripts/download_model.py   # `python` on Windows. The INT8 model from the model-v2 release, 180 MB
 docker compose up --build
 ```
 
@@ -41,7 +41,7 @@ Then open the dashboard at `http://localhost:8501` and type a message such as "w
 | TF-IDF + Logistic Regression | 86.6% | 86.6% | 0.2 ms |
 | TF-IDF + Random Forest | 85.3% | 85.3% | 27 ms |
 
-All scored on the official Banking77 test set (3,080 messages, 40 per intent). Times are means over 100 test messages, one at a time, on a Ryzen 7 9800X3D. The figures come from the files in [`results/`](results/), and the served model is the one in the [model-v1 release](https://github.com/Exalt24/AreteusML/releases/tag/model-v1). The [model card](docs/model-card.md) covers intended use and limits.
+All scored on the official Banking77 test set (3,080 messages, 40 per intent). Times are means over 100 test messages, one at a time, on a Ryzen 7 9800X3D. The figures come from the files in [`results/`](results/), and the served model is the one in the [model-v2 release](https://github.com/Exalt24/AreteusML/releases/tag/model-v2). The [model card](docs/model-card.md) covers intended use and limits.
 
 The served model finds these intents hardest: `balance_not_updated_after_bank_transfer` (F1 0.72), `topping_up_by_card` (0.77) and `pending_transfer` (0.78).
 
@@ -196,14 +196,14 @@ The trained PyTorch model is exported to ONNX and quantized to INT8 using dynami
 |--------|-----------|------------------|---------|---------------|
 | PyTorch FP32 | 571 MB | 20.2 ms | 1.0x | 93.2% |
 | ONNX FP32 | 574 MB | 10.8 ms | 1.9x | 93.2% |
-| **ONNX INT8** | **202 MB** | **6.6 ms** | **3.1x** | **92.8%** |
+| **ONNX INT8** | **199 MB** | **6.6 ms** | **3.1x** | **92.8%** |
 
 `python -m ml.training.export_onnx` re-runs the export, the timing and the test scoring and writes `ml/models/onnx/benchmark_results.json`. It needs the fine-tuned model in `ml/models/production/`, which `python -m ml.training.train` produces. The training outputs are also tracked with DVC, but the DVC remote is a local folder on my own machine, so `dvc pull` only works there; use the release and `results/` instead.
 
 ### What broke
 
 - ONNX export of ModernBERT failed through `optimum` (LayerNorm), so the export calls `torch.onnx.export` directly with opset 18. INT8 quantization then failed on the exported graph until I cleared its `value_info` entries, because the stale shape information broke shape inference.
-- The first INT8 model scored 83.1% on the test set, about 10 points under full precision. [Trying settings on the validation split](evidence/int8-layer-sweep.md) traced it to the 22 layers that close each feed forward block, whose inputs have large outliers. They now stay in full precision, which costs 59 MB and keeps INT8 within half a point.
+- The first INT8 model scored 83.1% on the test set, about 10 points under full precision. [Trying settings on the validation split](evidence/int8-layer-sweep.md) traced it to the 22 layers that close each feed forward block, whose inputs have large outliers. They now stay in full precision, which costs 55 MB and keeps INT8 within half a point.
 - An earlier split pooled the official train and test files before splitting, so its test rows included training-file messages and its score could not be compared with published Banking77 results. The test set is now the official file.
 
 ## Limits
