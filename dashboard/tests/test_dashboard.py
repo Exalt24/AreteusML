@@ -1105,5 +1105,5 @@ def test_the_hosting_page_is_not_told_about_a_back_press(tmp_path):
         "console.log(sent.join(','));\n",
         encoding="utf-8",
     )
-    run = subprocess.run([node, str(script)], capture_output=True, text=True, check=True, timeout=60)  # noqa: S603
+    run = subprocess.run([node, str(script)], capture_output=True, encoding="utf-8", check=True, timeout=60)  # noqa: S603
     assert run.stdout.strip() == "SET_PAGE_TITLE,SET_QUERY_PARAM,SET_QUERY_PARAM"
