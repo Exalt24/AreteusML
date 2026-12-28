@@ -496,3 +496,21 @@ def test_the_results_show_which_intent_each_row_was_corrected_to(monkeypatch):
     assert at.session_state["corrected_to"] == {PID: LABEL_NAMES[0]}
     table = app.results_table([{"text": "where is my card", **prediction()}], {PID: LABEL_NAMES[0]})
     assert table.iloc[0]["corrected to"] == LABEL_NAMES[0]
+
+
+def explainability_from(directory):
+    from pathlib import Path
+
+    from dashboard import app
+
+    app.EXPLAINABILITY_DIR = Path(directory)
+    app.page_explainability()
+
+
+def test_intents_keyed_by_number_are_listed_by_name(tmp_path, monkeypatch):
+    monkeypatch.setattr(app, "EXPLAINABILITY_DIR", app.EXPLAINABILITY_DIR)  # put back after the test
+    (tmp_path / "top_features_per_class.json").write_text('{"11": [{"feature": "card", "importance": 0.5}]}')
+    at = AppTest.from_function(explainability_from, args=(str(tmp_path),), default_timeout=60).run()
+    assert not at.exception, at.exception
+    name = LABEL_NAMES[11]
+    assert at.selectbox[0].options == [f"{name.replace('_', ' ')} ({name})"]

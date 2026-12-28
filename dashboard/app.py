@@ -729,6 +729,9 @@ def page_explainability() -> None:
     if features and not isinstance(features, dict):
         st.error("top_features_per_class.json does not hold one list per intent. Run the step that made it again.")
     elif features:
+        # The SHAP step keys intents by number when the data it read had no names.
+        names = {str(i): name for i, name in label_names()}
+        features = {names.get(key, key): value for key, value in features.items()}
         selected = st.selectbox(
             "Pick an intent (type to search)",
             sorted(features.keys()),
