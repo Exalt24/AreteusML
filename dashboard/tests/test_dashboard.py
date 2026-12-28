@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import time
 import uuid
 from pathlib import Path
 from types import SimpleNamespace
@@ -1107,3 +1108,100 @@ def test_the_hosting_page_is_not_told_about_a_back_press(tmp_path):
     )
     run = subprocess.run([node, str(script)], capture_output=True, encoding="utf-8", check=True, timeout=60)  # noqa: S603
     assert run.stdout.strip() == "SET_PAGE_TITLE,SET_QUERY_PARAM,SET_QUERY_PARAM"
+
+
+def test_a_csv_with_far_too_many_columns_is_refused_before_it_is_parsed():
+    wide = b"text" + b"," * 100_000 + b"\nhi" + b"," * 100_000 + b"\n"
+    began = time.monotonic()
+    with pytest.raises(ValueError, match="over 200 columns"):
+        intake.read_upload("a.csv", wide)
+    with pytest.raises(ValueError, match="over 200 columns"):
+        intake.read_upload("a.csv", b"text\nhi" + b"," * 100_000 + b"\n")
+    assert time.monotonic() - began < 2
+    assert intake.messages_from_file("a.csv", b"text" + b",c" * 199 + b"\nhi" + b"," * 199 + b"\n") == ["hi"]
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"id;message\n1;card lost\n2;Hi, where is my PIN\n",
+        b"id;message\n1;Hi, where is my PIN\n",
+        b"nr;tekst\n1;card lost\n2;Hi, where is my PIN\n",
+        b"nr\ttekst\n1\tHi, where is my PIN\n",
+    ],
+)
+def test_a_semicolon_or_tab_file_with_commas_in_its_messages_is_named_as_that(data):
+    with pytest.raises(ValueError, match="split by semicolons or tabs"):
+        intake.read_upload("a.csv", data)
+
+
+def test_the_model_advice_names_the_file_the_model_is_loaded_from(monkeypatch):
+    monkeypatch.setattr(shared, "in_process", lambda: True)
+    assert "ml/models/onnx/int8/model.onnx" in shared.plain_error(OSError("damaged"))
+
+
+def test_neither_config_shows_a_visitor_paths_from_the_server():
+    root = Path(__file__).resolve().parents[2]
+    for config in ("dashboard/.streamlit/config.toml", "hosted/.streamlit/config.toml"):
+        assert 'showErrorDetails = "type"' in (root / config).read_text(encoding="utf-8"), config
+
+
+def test_a_pressed_example_brings_predict_into_view_once():
+    at = run("Inference")
+    assert "show_predict" not in at.session_state
+    at.button(key="sample_Exchange rate").click().run()
+    assert at.session_state["example_presses"] == 1
+    assert "show_predict" not in at.session_state  # used up by this run, so typing does not scroll again
+    assert "scrollIntoView" in page_scripts.SHOW_PREDICT.format(run=1)
+
+
+def test_a_file_that_is_no_longer_in_the_box_is_named_not_answered_with_type_a_message():
+    at = run("Inference")
+    at.session_state["file_name"] = "batch.csv"
+    next(b for b in at.button if b.label == "Predict").click().run()
+    assert "batch.csv" in words(at.warning)
+    assert "no longer in the file box" in words(at.warning)
+    next(b for b in at.button if b.label == "Clear").click().run()
+    next(b for b in at.button if b.label == "Predict").click().run()
+    assert "Please type or paste a message first" in words(at.warning)
+
+
+def test_the_drift_report_is_sent_only_when_its_tab_is_open():
+    source = (Path(__file__).resolve().parents[1] / "page_explainability.py").read_text(encoding="utf-8")
+    assert "if drift.open:" in source
+    assert not any(e.proto.url or e.proto.srcdoc for e in run("Explainability").get("iframe"))
+    at = AppTest.from_file(APP, default_timeout=60)
+    at.query_params["page"] = "Explainability"
+    at.session_state["explain_tab"] = "Drift report"
+    at.run()
+    assert not at.exception
+    assert "Download the report" in [b.proto.label for b in at.get("download_button")]
+
+
+def test_the_per_intent_table_can_be_sorted_without_pressing_a_column():
+    at = run("Overview")
+    box = at.selectbox(key="per_class_sort")
+    assert box.value == "Lowest F1 first"
+    assert at.dataframe[-1].value["f1-score"].is_monotonic_increasing
+    box.select("Highest F1 first").run()
+    assert at.dataframe[-1].value["f1-score"].is_monotonic_decreasing
+    at.selectbox(key="per_class_sort").select("Intent name, A to Z").run()
+    assert at.dataframe[-1].value.iloc[:, 0].str.lower().is_monotonic_increasing
+    assert not at.exception
+
+
+def test_every_picture_can_be_downloaded_to_zoom():
+    for page in ("Overview", "Model Comparison", "Explainability"):
+        at = run(page)
+        labels = [b.proto.label for b in at.get("download_button")]
+        assert "Download the picture" in labels, page
+
+
+def test_the_phone_fixes_are_in_the_page():
+    dashboard = Path(__file__).resolve().parents[1]
+    css = (dashboard / "css" / "custom.css").read_text(encoding="utf-8")
+    assert "display: none !important;" in css.split("button kbd,")[1].split("}")[0]
+    assert ".modebar-btn path" in css
+    assert "input:checked" in page_scripts.KEEP_FOCUS  # a tap on the open page puts the menu away
+    report = (dashboard / "page_explainability.py").read_text(encoding="utf-8")
+    assert ".draglayer *" in report and "max-width:calc(100vw - 82px)" in report

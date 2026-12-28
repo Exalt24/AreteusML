@@ -23,6 +23,20 @@ setTimeout(show, 300, Date.now());
 </script>"""
 
 
+# After an example is pressed on a short screen, Predict can be below the fold. The number makes each script new.
+SHOW_PREDICT = """<script>/* example {run} */
+{{
+const show = (started) => {{
+  const predict = [...document.querySelectorAll('[data-testid="stMain"] button')]
+    .find((button) => button.innerText.trim().startsWith('Predict'));
+  if (!predict) {{ if (Date.now() - started < 3000) setTimeout(show, 100, started); return; }}
+  if (predict.getBoundingClientRect().bottom > window.innerHeight - 10) predict.scrollIntoView({{block: 'center'}});
+}};
+setTimeout(show, 300, Date.now());
+}}
+</script>"""
+
+
 # Run in the browser once per page change. The number makes each script new, so it runs again.
 ARRIVE = """<script>/* turn {turn} */
 // A block of its own: the page keeps every script, so a bare const would clash on the second run.
@@ -163,6 +177,13 @@ if (!window.areteusKeepFocus) {
   document.addEventListener('change', (event) => {
     const uploader = event.target.closest?.('[data-testid="stFileUploader"]');
     if (uploader) backTo(uploader);
+  }, true);
+  document.addEventListener('click', (event) => {
+    // A tap on the page already open changes nothing, so nothing else would put the phone's menu away.
+    if (window.innerWidth > 768 || event.target.tagName === 'INPUT') return;
+    const choice = event.target.closest('[data-testid="stSidebar"] [data-testid="stRadio"] label');
+    if (!choice?.querySelector('input:checked')) return;
+    document.querySelector('[data-testid="stSidebarCollapseButton"] button')?.click();
   }, true);
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || window.innerWidth > 768) return;

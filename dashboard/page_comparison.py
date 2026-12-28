@@ -121,7 +121,9 @@ def page_model_comparison() -> None:
 
     # --- Confusion matrices in tabs ---
     st.subheader("Confusion Matrices", anchor=False)
-    st.caption("77 intents make small labels: open the picture full screen with the arrows on it to read them.")
+    st.caption(
+        "77 intents make small labels: download the picture and zoom in, or open it full screen on a wide screen."
+    )
     tab_names = [*baselines, "ModernBERT"]
     tabs = st.tabs(tab_names)
 

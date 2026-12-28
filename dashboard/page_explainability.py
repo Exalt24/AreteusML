@@ -43,7 +43,9 @@ def page_explainability() -> None:
         "see the words under its result on the Inference page."
     )
 
-    words, per_intent, attention, drift = st.tabs(["Top words", "Words per intent", "Attention", "Drift report"])
+    words, per_intent, attention, drift = st.tabs(
+        ["Top words", "Words per intent", "Attention", "Drift report"], key="explain_tab", on_change="rerun"
+    )
     with words:
         show_shap()
     with per_intent:
@@ -51,7 +53,8 @@ def page_explainability() -> None:
     with attention:
         show_attention()
     with drift:
-        show_drift()
+        if drift.open:  # several megabytes, sent only once somebody asks for it
+            show_drift()
 
 
 def show_shap() -> None:
@@ -149,6 +152,11 @@ def show_drift() -> None:
             "<style>.MuiCardContent-root{overflow-x:auto}"
             ".MuiCardContent-root .MuiTypography-root{white-space:normal;overflow-wrap:anywhere;position:sticky;left:0}"
             "*:focus-visible{outline:2px solid #1565C0!important;outline-offset:-2px}"
+            # A heading wraps inside its card, whatever the width of the table under it.
+            ".MuiCardContent-root .MuiTypography-h5,.MuiCardContent-root .MuiTypography-h6{max-width:calc(100vw - 82px)}"
+            # A finger swipe on a chart scrolls the report instead of zooming the chart.
+            "@media (pointer:coarse){.js-plotly-plot .draglayer,.js-plotly-plot .draglayer *"
+            "{pointer-events:none!important}}"
             "@media (max-width:420px){.MuiCardContent-root .MuiGrid-container>[class*='MuiGrid-grid-']"
             "{flex-basis:100%!important;max-width:100%!important}}</style>"
         )
