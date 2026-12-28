@@ -72,6 +72,8 @@ jobs:
           curl -fsS -X POST http://localhost:8000/predict \
             -H 'Content-Type: application/json' -d '{"text": "where is my card"}' | tee reply.json
           grep -q '"label_name":"card_arrival"' reply.json
+          # Some runners lack VNNI: there the answer came back flagged until the exact kernels were turned on
+          grep -q '"low_confidence":false' reply.json
 
       - name: Check the dashboard answers
         run: curl -fsS --retry 20 --retry-delay 3 --retry-all-errors http://localhost:8501/_stcore/health

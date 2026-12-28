@@ -17,7 +17,8 @@ def drop_stale_modules() -> None:
     The host pulls new code into a running process and only watches this folder, so without this an old module
     can end up calling a new one.
     """
-    sources = [*ROOT.glob("dashboard/*.py"), *ROOT.glob("backend/**/*.py"), *ROOT.glob("scripts/*.py")]
+    folders = ("dashboard/*.py", "backend/**/*.py", "ml/**/*.py", "scripts/*.py")
+    sources = [path for folder in folders for path in ROOT.glob(folder)]
     stamp = max(path.stat().st_mtime for path in sources)
     # Kept on sys because this file runs afresh for every visitor, and two can arrive just after a change.
     with sys.__dict__.setdefault("areteus_lock", threading.Lock()):
@@ -40,3 +41,12 @@ import app  # noqa: E402 - after the old copy is dropped and the folder is on th
 
 app.setup_logging()
 app.main()
+
+# Loaded once the page is up, so the first Predict does not wait for the download and the load
+if os.getenv("WARM_MODEL", "1") == "1":
+    import local_model
+
+    try:
+        local_model.model()
+    except (OSError, ValueError) as exc:  # the next Predict tries again and says what went wrong
+        app.logger.warning(f"The model was not loaded ahead: {exc}")

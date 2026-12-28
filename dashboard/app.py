@@ -30,6 +30,7 @@ CSS_FILE = DASHBOARD_DIR / "css" / "custom.css"
 API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
 IN_PROCESS = os.getenv("IN_PROCESS_MODEL") == "1"  # no API: the model runs in this process
 REPO_URL = "https://github.com/Exalt24/AreteusML"
+MODEL_CARD = f"{REPO_URL}/blob/main/docs/model-card.md"
 
 # The reports of the published run are committed here, so a fresh checkout has something to show.
 PUBLISHED = PROJECT_ROOT / "results"
@@ -739,6 +740,10 @@ def use_sample(message: str) -> None:
     st.session_state["message_box"] = message
 
 
+def clear_box() -> None:
+    st.session_state["message_box"] = ""
+
+
 def start_correction(prediction_id: str) -> None:
     """Keep a half written correction unless it was written for a different prediction."""
     pid = prediction_id.strip()
@@ -772,15 +777,20 @@ def page_inference():
     """Inference page - submit text to live API. Returns the place kept for the words behind the answer."""
     st.header("Inference", anchor=False)
     st.caption("Find out what a customer message is asking for.")
-    line = robustness().get("review_line")
+    measured = robustness()
+    line = measured.get("review_line")
     unsure = f"under {line['threshold']:.0%} sure" if line else "the model is unsure about"
     st.markdown(
         f"Type or paste a message, or press an example, then press **Predict**. Answers {unsure} are marked for review."
     )
     names = label_names()
     if names:
+        score = ""
+        if measured:  # one caption, so Predict stays on a phone's first screen
+            score = f"ModernBERT, right on {measured['accuracy']['as_written']:.1%} of its test messages "
+            score += f"([model card]({MODEL_CARD})). "
         st.caption(
-            f"It knows {len(names)} intents from banking support, in English. "
+            f"{score}It knows {len(names)} intents from banking support, in English. "
             "A message about anything else is still given one of them."
         )
         with st.expander(f"The {len(names)} intents"):
@@ -791,7 +801,7 @@ def page_inference():
             st.button(name, on_click=use_sample, args=(message,), key=f"sample_{name}", width="stretch")
 
     if st.session_state.pop("sample_blocked", False):
-        st.info("Your own text is still in the box. Clear it first to use an example.")
+        st.info("Your own text is still in the box. Press Clear to use an example.")
 
     one_per_line = st.checkbox(f"Each line is its own message (up to {MAX_MESSAGES})", key="one_per_line")
     text = st.text_area(
@@ -819,7 +829,12 @@ def page_inference():
     with actions:
         if uploaded is not None:
             st.info(f"Predict will classify {code_name(uploaded.name)}, not the box. Remove the file to use the box.")
-        predict = st.button("Predict", type="primary", shortcut="Ctrl+Enter")
+        with st.container(horizontal=True):
+            predict = st.button("Predict", type="primary", shortcut="Ctrl+Enter")
+            st.button("Clear", on_click=clear_box)
+        if IN_PROCESS:  # the menu that says this is closed on a phone, so the CSS shows this line only there
+            with st.container(key="phone_privacy"):
+                st.caption("Messages are not stored, so do not type real account details.")
 
     answered = False
     if predict:
@@ -1160,7 +1175,10 @@ def page_explainability() -> None:
             sample = samples.get(Path(fpath).name)
             if sample:
                 said = f'"{sample["message"]}", predicted {readable(sample["intent"])}'
-                st.image(fpath, width="stretch", caption=said, alt=f"Attention heatmap for the message {said}")
+                alt = f"Attention heatmap for the message {said}"
+                if sample.get("most"):
+                    alt += f". Most attention on: {', '.join(sample['most'])}"
+                st.image(fpath, width="stretch", caption=said, alt=alt)
             else:
                 st.image(fpath, width="stretch", alt=f"Attention heatmap for test message {number}")
     else:
@@ -1482,7 +1500,7 @@ def main() -> None:
             st.caption("The model runs inside this demo. Messages are not stored, so do not type real account details.")
         else:
             st.caption(f"Live predictions come from {source}. The other pages read saved reports.")
-        links = [f"[Source code]({REPO_URL})", f"[Model card]({REPO_URL}/blob/main/docs/model-card.md)"]
+        links = [f"[Source code]({REPO_URL})", f"[Model card]({MODEL_CARD})"]
         if local and not IN_PROCESS:
             links.append(f"[API docs]({API_URL}/docs)")
         st.caption(" · ".join(links))

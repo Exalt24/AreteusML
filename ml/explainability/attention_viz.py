@@ -108,6 +108,12 @@ def extract_attention(model, tokenizer, text: str) -> tuple[np.ndarray, list[str
     return scaled, tokens, pred_label
 
 
+def most_attended(tokens: list[str], attention: np.ndarray, count: int = 3) -> list[str]:
+    """The word pieces a picture colours darkest, for someone who cannot see it. Punctuation is left out."""
+    order = np.argsort(attention)[::-1]
+    return [tokens[i] for i in order if any(c.isalnum() for c in tokens[i])][:count]
+
+
 def plot_attention_heatmap(
     tokens: list[str],
     attention: np.ndarray,
@@ -164,7 +170,8 @@ def main() -> None:
         save_path = OUTPUT_DIR / f"attention_sample_{i}.png"
         plot_attention_heatmap(tokens, attention, pred_label, label_map, save_path)
         intent = label_map.get(pred_label, str(pred_label)) if label_map else str(pred_label)
-        samples.append({"file": save_path.name, "message": text, "intent": intent})
+        most = most_attended(tokens, attention)
+        samples.append({"file": save_path.name, "message": text, "intent": intent, "most": most})
         logger.info(
             f"Sample {i}: '{text[:50]}...' -> {label_map.get(pred_label, pred_label) if label_map else pred_label}"
         )

@@ -657,7 +657,16 @@ def test_an_example_never_replaces_typed_text():
     at.text_area(key="message_box").input("my own words").run()
     click(at, "Card not arrived")
     assert at.text_area(key="message_box").value == "my own words"
-    assert "Clear it first" in words(at.info)
+    assert "Press Clear" in words(at.info)
+
+
+def test_clear_empties_the_box_so_an_example_goes_in():
+    at = run("Inference")
+    at.text_area(key="message_box").input("my own words").run()
+    click(at, "Clear")
+    assert at.text_area(key="message_box").value == ""
+    click(at, "Card not arrived")
+    assert at.text_area(key="message_box").value == app.SAMPLE_MESSAGES["Card not arrived"]
 
 
 def test_a_correction_is_recorded_before_a_second_click_can_stop_the_run(monkeypatch):

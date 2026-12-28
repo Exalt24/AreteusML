@@ -4,9 +4,10 @@ from types import SimpleNamespace
 
 import pytest
 
+np = pytest.importorskip("numpy")
 torch = pytest.importorskip("torch")
 
-from ml.explainability.attention_viz import extract_attention  # noqa: E402 - only where torch is installed
+from ml.explainability.attention_viz import extract_attention, most_attended  # noqa: E402 - only where torch is installed
 
 
 class Words:
@@ -33,3 +34,9 @@ def test_a_word_is_coloured_by_every_token_that_looks_at_it_not_only_the_first()
     assert tokens == ["card", "lost"]
     assert scaled.tolist() == pytest.approx([0.0, 1.0])
     assert label == 1
+
+
+def test_the_darkest_words_are_named_and_punctuation_is_not():
+    tokens = ["where", "card", "?", "lost"]
+
+    assert most_attended(tokens, np.array([0.2, 0.9, 1.0, 0.5])) == ["card", "lost", "where"]

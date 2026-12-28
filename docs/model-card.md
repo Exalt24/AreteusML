@@ -58,6 +58,10 @@ and customer service workflows.
 
 The INT8 model the API serves scores 0.9279 accuracy and 0.9278 macro F1 on the 3,080 test messages.
 
+On an x86 processor without VNNI, ONNX Runtime's fast 8 bit multiply overflows: emulated as such a processor, the
+same file scored 0.9185 and marked 390 answers for review instead of 240. The loader tests for this and turns on
+the exact kernels there (`ml/int8.py`), which brought the emulated run back to 0.9299 with 240 marked.
+
 ## Training Details
 
 - **Optimizer:** AdamW with batches of 16 on cards with 12 GB or more; Adafactor with batches of 2

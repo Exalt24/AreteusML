@@ -26,6 +26,7 @@ def hosted(monkeypatch):
     import local_model
 
     monkeypatch.setenv("IN_PROCESS_MODEL", "1")
+    monkeypatch.setenv("WARM_MODEL", "0")  # a fresh import of the entry would otherwise fetch the real model
     monkeypatch.setattr(local_model, "classify", lambda messages: [{**ROW, "text": m} for m in messages])
     monkeypatch.setattr(local_model, "explain", lambda message: {"words": [], "words_left_out": 0})
     return local_model
@@ -153,13 +154,47 @@ def test_a_correction_can_go_back_to_an_earlier_choice(hosted):
 ENTRY = Path(APP).parents[1] / "hosted" / "streamlit_app.py"
 
 
-def test_new_code_replaces_the_modules_the_host_had_already_imported(hosted, monkeypatch):
+def test_the_hosted_page_loads_the_model_once_it_is_up(hosted, monkeypatch):
+    loaded = []
+    monkeypatch.setenv("WARM_MODEL", "1")
+    monkeypatch.setattr(hosted, "model", lambda: loaded.append(True))
+    at = AppTest.from_file(str(ENTRY), default_timeout=30).run()
+
+    assert not at.exception
+    assert loaded == [True]
+
+
+def test_a_model_that_cannot_be_loaded_ahead_leaves_the_page_whole(hosted, monkeypatch):
+    def broken():
+        raise OSError("no network")
+
+    monkeypatch.setenv("WARM_MODEL", "1")
+    monkeypatch.setattr(hosted, "model", broken)
+    at = AppTest.from_file(str(ENTRY), default_timeout=30).run()
+
+    assert not at.exception
+    assert any(b.label == "Predict" for b in at.button)
+
+
+@pytest.fixture
+def modules_put_back():
+    """Dropping the backend and importing it again registers its metrics twice for whatever test runs next."""
+    import sys
+
+    saved = dict(sys.modules)
+    yield
+    sys.modules.update(saved)
+
+
+def test_new_code_replaces_the_modules_the_host_had_already_imported(hosted, monkeypatch, modules_put_back):
     import sys
 
     cleared = []
     monkeypatch.setattr(hosted.model, "clear", lambda: cleared.append(True))
     at = AppTest.from_file(str(ENTRY), default_timeout=30).run()
     first = sys.modules["app"]
+
+    model_code = sys.modules["ml.int8"]
     at.run()
     assert sys.modules["app"] is first  # nothing changed, so nothing is imported again
     assert not cleared
@@ -168,6 +203,7 @@ def test_new_code_replaces_the_modules_the_host_had_already_imported(hosted, mon
     at.run()
     assert not at.exception
     assert sys.modules["app"] is not first
+    assert sys.modules.get("ml.int8") is not model_code  # the model's own code is pulled by the host too
     assert cleared == [True]  # or the old model would stay in memory beside the new one
 
 

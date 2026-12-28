@@ -23,7 +23,7 @@ COPY --from=builder /build/.venv /app/.venv
 
 # Copy application source. PYTHONPATH=/app makes ml.* and backend.* importable.
 COPY backend/ ./backend/
-COPY ml/__init__.py ./ml/__init__.py
+COPY ml/__init__.py ml/int8.py ml/int8_probe.onnx ./ml/
 COPY ml/training/ ./ml/training/
 COPY ml/utils/ ./ml/utils/
 COPY monitoring/ ./monitoring/

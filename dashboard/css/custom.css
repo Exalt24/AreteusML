@@ -283,3 +283,38 @@ label[data-focus-visible] {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
+
+/* Two examples to a row on a phone, so Predict is on the first screen */
+@media (max-width: 640px) {
+    [data-testid="stHorizontalBlock"]:has([class*="st-key-sample_"]) [data-testid="stColumn"] {
+        min-width: calc(50% - 0.5rem) !important;
+        flex: 1 1 calc(50% - 0.5rem) !important;
+    }
+}
+
+/* Said in the menu, which a phone keeps closed */
+.st-key-phone_privacy {
+    display: none;
+}
+@media (max-width: 640px) {
+    .st-key-phone_privacy {
+        display: block;
+    }
+}
+
+/* Text contrast of at least 4.5:1 */
+section[data-testid="stSidebar"] a {
+    color: var(--accent) !important;
+}
+section[data-testid="stSidebar"] code {
+    color: #7EE787 !important;
+}
+button[data-testid="stBaseButton-primary"] kbd,
+button[data-testid="stBaseButton-primary"] kbd * {
+    color: #0D1117 !important;
+    opacity: 1 !important;
+}
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+    opacity: 1 !important;
+    color: #A9B1BA;
+}

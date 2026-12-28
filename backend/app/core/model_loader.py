@@ -10,6 +10,7 @@ from loguru import logger
 from transformers import AutoTokenizer
 
 from backend.app.core.config import settings
+from ml.int8 import session_options
 from ml.training.labels import LABEL_NAMES
 
 _model_instance: dict | None = None
@@ -37,7 +38,7 @@ def _load_onnx(onnx_dir: Path, tokenizer):
 
     model_path = onnx_files[0]
     logger.info(f"Loading ONNX model from {model_path}")
-    options = ort.SessionOptions()
+    options = session_options()
     options.intra_op_num_threads = int(os.getenv("ORT_THREADS", "0"))  # 0 lets ONNX Runtime choose
     session = ort.InferenceSession(str(model_path), options, providers=["CPUExecutionProvider"])
 

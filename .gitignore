@@ -31,6 +31,7 @@ ml/models/
 ml/explainability/outputs/
 artifacts/
 *.onnx
+!ml/int8_probe.onnx
 *.pt
 *.pth
 *.bin

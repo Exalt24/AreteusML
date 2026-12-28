@@ -13,7 +13,7 @@ The pipeline runs from data validation through class-weighted training on 8,502 
 
 *A typed message and its answer ([full quality](docs/demo.mp4)).*
 
-**[Try it live](https://areteusml.streamlit.app)** (free host: the first visit after a quiet spell takes a minute to wake; 89 of 100 test messages right there, 90 here).
+**[Try it live](https://areteusml.streamlit.app)** (free host: on the first visit after a quiet spell, press its button and give it a minute to wake up).
 
 **The LLM work is in this repo too:** a QLoRA fine-tune of Qwen2.5 1.5B served with vLLM and Transformers, then DPO, SGLang, TensorRT-LLM, distillation and two-GPU runs. Code: [`llm/`](llm/). Results and logs: [`docs/llm/`](docs/llm/README.md).
 

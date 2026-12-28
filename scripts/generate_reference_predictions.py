@@ -11,6 +11,7 @@ from transformers import AutoTokenizer
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from ml.int8 import session_options
 from ml.training.labels import LABEL_NAMES
 
 
@@ -34,7 +35,7 @@ def main():
     tokenizer = AutoTokenizer.from_pretrained(str(tokenizer_path))
 
     print(f"Loading ONNX model from {model_path}")
-    session = ort.InferenceSession(str(model_path))
+    session = ort.InferenceSession(str(model_path), session_options())
     input_names = [inp.name for inp in session.get_inputs()]
     print(f"  Input names: {input_names}")
 

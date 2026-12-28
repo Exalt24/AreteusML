@@ -156,8 +156,10 @@ def benchmark_onnx(model_dir: Path, tokenizer, texts: list[str]) -> float:
     import numpy as np
     import onnxruntime as ort
 
+    from ml.int8 import session_options
+
     onnx_path = model_dir / "model.onnx"
-    session = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+    session = ort.InferenceSession(str(onnx_path), session_options(), providers=["CPUExecutionProvider"])
     total = 0.0
     for text in texts:
         inputs = tokenizer(text, return_tensors="np", truncation=True, max_length=64)
@@ -178,8 +180,10 @@ def evaluate_onnx(model_dir: Path, tokenizer) -> dict:
     import pandas as pd
     from sklearn.metrics import accuracy_score, f1_score
 
+    from ml.int8 import session_options
+
     df = pd.read_parquet(DATA_DIR / "test.parquet")
-    session = ort.InferenceSession(str(model_dir / "model.onnx"), providers=["CPUExecutionProvider"])
+    session = ort.InferenceSession(str(model_dir / "model.onnx"), session_options(), providers=["CPUExecutionProvider"])
     predictions = []
     for text in df["text"]:
         inputs = tokenizer(text, return_tensors="np", truncation=True, max_length=64)
