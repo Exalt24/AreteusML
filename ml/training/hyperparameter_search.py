@@ -33,6 +33,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT_ROOT / "ml" / "data" / "processed"
 ARTIFACTS_DIR = PROJECT_ROOT / "artifacts" / "hpsearch"
 MODEL_NAME = "answerdotai/ModernBERT-base"
+MODEL_REVISION = "8949b909ec900327062f0ebf497f51aef5e6f0c8"  # the published run's base
 N_TRIALS = 20
 
 
@@ -86,6 +87,7 @@ def objective(trial: optuna.Trial) -> float:
 
         model = AutoModelForSequenceClassification.from_pretrained(
             MODEL_NAME,
+            revision=MODEL_REVISION,
             num_labels=NUM_LABELS,
             id2label=ID2LABEL,
             label2id=LABEL2ID,
@@ -180,7 +182,7 @@ def main() -> None:
     CLASS_WEIGHTS_TENSOR = torch.tensor(class_weights, dtype=torch.float32)
 
     # Tokenize once
-    TOKENIZER = AutoTokenizer.from_pretrained(MODEL_NAME)
+    TOKENIZER = AutoTokenizer.from_pretrained(MODEL_NAME, revision=MODEL_REVISION)
 
     train_enc = TOKENIZER(train_df["text"].tolist(), truncation=True, padding=True, max_length=128)
     val_enc = TOKENIZER(val_df["text"].tolist(), truncation=True, padding=True, max_length=128)

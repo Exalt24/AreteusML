@@ -296,14 +296,15 @@ label[data-focus-visible] {
 .st-key-phone_privacy {
     display: none;
 }
-@media (max-width: 640px) {
+@media (max-width: 768px) {  /* the menu is closed up to here */
     .st-key-phone_privacy {
         display: block;
     }
 }
 
 /* Text contrast of at least 4.5:1 */
-section[data-testid="stSidebar"] a {
+section[data-testid="stSidebar"] a,
+[data-testid="stCaptionContainer"] a {
     color: var(--accent) !important;
 }
 section[data-testid="stSidebar"] code {
@@ -314,7 +315,7 @@ button[data-testid="stBaseButton-primary"] kbd * {
     color: #0D1117 !important;
     opacity: 1 !important;
 }
-section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+[data-testid="stCaptionContainer"] {
     opacity: 1 !important;
     color: #A9B1BA;
 }

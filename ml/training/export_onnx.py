@@ -80,6 +80,12 @@ def feed_forward_output_layers(model, intermediate_size: int, hidden_size: int) 
     ]
 
 
+def drop_file_paths(model) -> None:
+    """The exporter writes a stack trace with this machine's file paths on every node; nothing needs it to run."""
+    for node in model.graph.node:
+        del node.metadata_props[:]
+
+
 def quantize_int8(onnx_fp32_dir: Path, config) -> Path:
     """Apply INT8 dynamic quantization to the ONNX model."""
     import shutil
@@ -101,6 +107,7 @@ def quantize_int8(onnx_fp32_dir: Path, config) -> Path:
     keep_full = feed_forward_output_layers(model, config.intermediate_size, config.hidden_size)
     if len(keep_full) != config.num_hidden_layers:
         raise ValueError(f"Expected {config.num_hidden_layers} feed forward layers, found {len(keep_full)}.")
+    drop_file_paths(model)
     preprocessed = onnx_fp32_dir / "model_preprocessed.onnx"
     onnx.save(model, str(preprocessed))
     del model

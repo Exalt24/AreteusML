@@ -1,0 +1,17 @@
+{
+  "variants": {
+    "full_precision": {"accuracy": 0.9201, "mib": 574, "ms": 12.4},
+    "default": {"accuracy": 0.8228, "mib": 143, "ms": 6.0},
+    "per_channel": {"accuracy": 0.8368, "mib": 144, "ms": 6.1},
+    "matmul_only": {"accuracy": 0.8334, "mib": 254, "ms": 5.8},
+    "matmul_per_channel": {"accuracy": 0.8321, "mib": 254, "ms": 6.9},
+    "uint8_per_channel": {"accuracy": 0.8288, "mib": 144, "ms": 8.2},
+    "embeddings_only": {"accuracy": 0.9167, "mib": 460, "ms": 12.7},
+    "matmul_weights_only": {"accuracy": 0.8368, "mib": 144, "ms": 6.1},
+    "released": {"accuracy": 0.9147, "mib": 199, "ms": 7.4},
+    "opening_layers_full": {"accuracy": 0.8381, "mib": 366, "ms": 10.2},
+    "eight_bit_weights": {"accuracy": 0.9161, "mib": 148, "ms": 75.8}
+  },
+  "split": "validation",
+  "rows": 1501
+}

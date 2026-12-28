@@ -820,3 +820,23 @@ def test_a_refused_explanation_says_why(monkeypatch):
 
     assert app.words_behind("twice") == ([], 0)
     assert state["words_busy"] is True
+
+
+def place_of_clear(at) -> int:
+    def holds(node) -> bool:
+        if getattr(node, "type", "") == "button" and node.label == "Clear":
+            return True
+        return any(holds(child) for child in getattr(node, "children", {}).values())
+
+    return next(i for i, node in sorted(at.main.children.items()) if holds(node))
+
+
+def test_a_note_never_moves_the_clear_button_from_under_the_focus():
+    at = run("Inference")
+    place = place_of_clear(at)
+
+    at.text_area(key="message_box").set_value("first line\nsecond line").run()
+    assert "read as one message" in words(at.caption) and place_of_clear(at) == place
+
+    at.button(key="sample_Exchange rate").click().run()
+    assert "Press Clear" in words(at.info) and place_of_clear(at) == place

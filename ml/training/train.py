@@ -43,6 +43,7 @@ DATA_DIR = PROJECT_ROOT / "ml" / "data" / "processed"
 MODEL_DIR = PROJECT_ROOT / "ml" / "models" / "production"
 ARTIFACTS_DIR = PROJECT_ROOT / "artifacts" / "modernbert"
 MODEL_NAME = "answerdotai/ModernBERT-base"
+MODEL_REVISION = "8949b909ec900327062f0ebf497f51aef5e6f0c8"  # the published run's base
 MAX_LENGTH = 64  # Banking77 queries avg ~12 words; 64 tokens is plenty
 
 
@@ -95,7 +96,8 @@ class WeightedTrainer(Trainer):
 # (imported above) for backward compatibility.
 
 
-LARGE_CARD_BYTES = 12 * 1024**3
+# A card reports a little less than the size on its box (a 12 GB card shows 12,287 MB), so the line sits below 12
+LARGE_CARD_BYTES = 11 * 1024**3
 
 
 def memory_settings(total_vram: int | None) -> dict:
@@ -150,7 +152,7 @@ def train_modernbert(train_df: pd.DataFrame, output_dir: str) -> str:
     class_weights = compute_class_weight("balanced", classes=np.arange(num_labels), y=train_df["label"].values)
     class_weights_tensor = torch.tensor(class_weights, dtype=torch.float32)
 
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME, revision=MODEL_REVISION)
     train_enc = tokenizer(train_df["text"].tolist(), truncation=True, padding=True, max_length=MAX_LENGTH)
     train_dataset = Banking77Dataset(train_enc, train_df["label"].tolist())
 
@@ -158,7 +160,7 @@ def train_modernbert(train_df: pd.DataFrame, output_dir: str) -> str:
     label2id = {name: i for i, name in enumerate(label_names)}
 
     model = AutoModelForSequenceClassification.from_pretrained(
-        MODEL_NAME, num_labels=num_labels, id2label=id2label, label2id=label2id
+        MODEL_NAME, revision=MODEL_REVISION, num_labels=num_labels, id2label=id2label, label2id=label2id
     )
 
     fp16 = torch.cuda.is_available()
@@ -245,7 +247,7 @@ def main() -> None:
     logger.info(f"Class weight range: [{class_weights.min():.3f}, {class_weights.max():.3f}]")
 
     # Tokenize (defer test set until after training to save RAM)
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME, revision=MODEL_REVISION)
 
     train_enc = tokenizer(train_df["text"].tolist(), truncation=True, padding=True, max_length=MAX_LENGTH)
     val_enc = tokenizer(val_df["text"].tolist(), truncation=True, padding=True, max_length=MAX_LENGTH)
@@ -263,6 +265,7 @@ def main() -> None:
 
     model = AutoModelForSequenceClassification.from_pretrained(
         MODEL_NAME,
+        revision=MODEL_REVISION,
         num_labels=num_labels,
         id2label=id2label,
         label2id=label2id,

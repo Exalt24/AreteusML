@@ -9,10 +9,9 @@ from sklearn.model_selection import train_test_split
 from ml.utils.reproducibility import SEED, set_seed
 from ml.validation.data_validator import validate_split
 
-TRAIN_URL = (
-    "https://huggingface.co/datasets/PolyAI/banking77/resolve/refs%2Fconvert%2Fparquet/default/train/0000.parquet"
-)
-TEST_URL = "https://huggingface.co/datasets/PolyAI/banking77/resolve/refs%2Fconvert%2Fparquet/default/test/0000.parquet"
+# A fixed commit of the Hub's parquet copy, so a later re-upload cannot change the split
+TRAIN_URL = "https://huggingface.co/datasets/PolyAI/banking77/resolve/5724874eb34f7571b611868e14cba91202b9b2a9/default/train/0000.parquet"
+TEST_URL = "https://huggingface.co/datasets/PolyAI/banking77/resolve/5724874eb34f7571b611868e14cba91202b9b2a9/default/test/0000.parquet"
 
 PROCESSED_DIR = Path(__file__).resolve().parent / "processed"
 

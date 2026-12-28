@@ -800,8 +800,10 @@ def page_inference():
         with column:
             st.button(name, on_click=use_sample, args=(message,), key=f"sample_{name}", width="stretch")
 
+    # Each note has its own place, so the buttons below never move and keep the keyboard focus
+    blocked = st.empty()
     if st.session_state.pop("sample_blocked", False):
-        st.info("Your own text is still in the box. Press Clear to use an example.")
+        blocked.info("Your own text is still in the box. Press Clear to use an example.")
 
     one_per_line = st.checkbox(f"Each line is its own message (up to {MAX_MESSAGES})", key="one_per_line")
     text = st.text_area(
@@ -811,8 +813,9 @@ def page_inference():
         key="message_box",
     )
     st.caption(f"Up to {MAX_CHARS:,} characters per message, up to {MAX_MESSAGES} messages at once.")
+    as_one = st.empty()
     if not one_per_line and len(split_messages(text, one_per_line=True)) > 1:
-        st.caption("This will be read as one message. Tick the box above to classify each line.")
+        as_one.caption("This will be read as one message. Tick the box above to classify each line.")
 
     actions = st.container()  # Predict sits right under the box; the file controls follow it
     with st.expander("Or add a file"):
