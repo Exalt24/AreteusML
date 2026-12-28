@@ -1205,3 +1205,26 @@ def test_the_phone_fixes_are_in_the_page():
     assert "input:checked" in page_scripts.KEEP_FOCUS  # a tap on the open page puts the menu away
     report = (dashboard / "page_explainability.py").read_text(encoding="utf-8")
     assert ".draglayer *" in report and "max-width:calc(100vw - 82px)" in report
+
+
+def test_a_dropped_file_is_said_once_before_the_text_left_in_the_box_is_used():
+    at = run("Inference")
+    at.text_area(key="message_box").input("draft in box").run()
+    at.session_state["file_name"] = "list.csv"
+    next(b for b in at.button if b.label == "Predict").click().run()
+    assert "list.csv" in words(at.warning)
+    assert "press Predict again to classify the message box" in words(at.warning)
+    next(b for b in at.button if b.label == "Predict").click().run()
+    assert "list.csv" not in words(at.warning)
+
+
+def test_the_file_named_is_the_one_last_added_and_taking_it_out_forgets_it(monkeypatch):
+    import page_inference
+
+    state = {"upload_0": SimpleNamespace(name="february.csv")}
+    monkeypatch.setattr(page_inference.st, "session_state", state)
+    page_inference.note_file("upload_0")
+    assert state["file_name"] == "february.csv"
+    state["upload_0"] = None
+    page_inference.note_file("upload_0")
+    assert state["file_name"] is None
