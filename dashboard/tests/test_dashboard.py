@@ -1064,3 +1064,17 @@ def test_a_csv_saved_by_excel_in_the_windows_encoding_is_read():
     for junk in (b"text\n\x01\x02\xa3", "text\ncaf\u00e9\n".encode("utf-16")):
         with pytest.raises(ValueError, match="Save it as UTF-8"):
             intake.messages_from_file("a.csv", junk)
+
+
+@pytest.mark.parametrize("one_process", [True, False])
+def test_only_the_one_process_demo_records_its_own_page_entries(monkeypatch, one_process):
+    from dashboard import page_scripts
+
+    written = []
+    monkeypatch.setattr(page_scripts, "in_process", lambda: one_process)
+    monkeypatch.setattr(page_scripts.st, "session_state", {"page": "Monitoring", "page_turns": 2})
+    monkeypatch.setattr(page_scripts.st, "html", lambda body, **kw: written.append(body))
+    page_scripts.arrive_on_new_page()
+    own = [body for body in written if "areteusPage" in body]
+    assert len(own) == (1 if one_process else 0)
+    assert not own or 'history.pushState({areteusPage: "Monitoring"}' in own[0]

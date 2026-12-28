@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import json
+
 import streamlit as st
+from options import in_process
 
 # Run after a successful Predict. The number makes each script new, so it runs again.
 SHOW_ANSWER = """<script>/* run {run} */
@@ -76,6 +79,11 @@ if (!window.areteusMenuFocus) {
     };
     setTimeout(focus, 350, Date.now());
   }, true);
+  // The page the visit starts on, so Back can come back to it.
+  const first = document.querySelector('[data-testid="stSidebar"] input[type="radio"]:checked');
+  if (first) {
+    history.replaceState({...history.state, areteusPage: first.closest('label').textContent.trim()}, '');
+  }
   // Streamlit redraws nothing on Back, so the menu item the address names is picked again. The address is
   // already right then, and with several quick presses Streamlit writes pages from earlier ones late, so
   // nothing is added to history until the visitor does something. The pick made here is not the visitor.
@@ -90,7 +98,7 @@ if (!window.areteusMenuFocus) {
   window.addEventListener('popstate', () => {
     returned = true;
     const pages = [...document.querySelectorAll('[data-testid="stSidebar"] label:has(input[type="radio"])')];
-    const want = new URLSearchParams(location.search).get('page');
+    const want = history.state?.areteusPage || new URLSearchParams(location.search).get('page');
     const item = pages.find((page) => page.textContent.trim() === want) || pages[0];
     if (item && !item.querySelector('input').checked) item.click();
   });
@@ -147,6 +155,13 @@ if (!window.areteusKeepFocus) {
 </script>"""
 
 
+# The one process demo never writes the page into the address (its host would add two entries a page), so each
+# page gets one entry of our own, which the host does not see. After Back the script above swallows it.
+OWN_ENTRY = """<script>/* turn {turn} */
+if (history.state?.areteusPage !== {page}) history.pushState({{areteusPage: {page}}}, '');
+</script>"""
+
+
 def arrive_on_new_page() -> None:
     """Start the new page at its top, and on a phone put the menu away."""
     turn = st.session_state.get("page_turns", 0)
@@ -154,3 +169,6 @@ def arrive_on_new_page() -> None:
         st.session_state["turn_shown"] = turn
         to_results = "true" if st.session_state.pop("to_results", False) else "false"
         st.html(ARRIVE.format(turn=turn, to_results=to_results), unsafe_allow_javascript=True)
+        if in_process():
+            page = json.dumps(st.session_state["page"])
+            st.html(OWN_ENTRY.format(turn=turn, page=page), unsafe_allow_javascript=True)
