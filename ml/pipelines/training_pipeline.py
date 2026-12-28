@@ -164,7 +164,11 @@ def trained_model(
     mlflow_resource: MLflowResource,
     model_paths: ModelPathResource,
 ) -> str:
-    """Fine-tune ModernBERT on the augmented training data."""
+    """Fine-tune ModernBERT on the augmented training data.
+
+    Ten epochs on batches of 2 with no early stopping, so it needs a GPU and takes a while.
+    The published model came from `python -m ml.training.train`.
+    """
     from ml.training.train import train_modernbert  # local import to avoid top-level heavy deps
 
     _open_store(mlflow_resource)
