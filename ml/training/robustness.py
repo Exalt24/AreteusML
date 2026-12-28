@@ -1,7 +1,8 @@
 """How the served model copes with messages typed the way people really type them.
 
 Scores the official test file as it is, with one and two typos per message, and in all capitals
-with and without the rule the API applies. Writes results/robustness.json.
+with and without the rule the API applies, and says what marking unsure answers for review catches.
+Writes results/robustness.json.
 
     uv run python -m ml.training.robustness
 """
@@ -14,6 +15,7 @@ import numpy as np
 import pandas as pd
 from loguru import logger
 
+from backend.app.api.routes.predict import CONFIDENCE_THRESHOLD
 from backend.app.core.model_loader import get_model
 from backend.app.services.inference import as_written
 
@@ -43,15 +45,30 @@ def with_typos(text: str, count: int, rng: random.Random) -> str:
     return " ".join(words)
 
 
-def accuracy(model_data: dict, texts: list[str], labels: np.ndarray) -> float:
+def answers(model_data: dict, texts: list[str]) -> tuple[np.ndarray, np.ndarray]:
+    """The intent the model picks for each message, and how sure it is."""
     session, tokenizer = model_data["session"], model_data["tokenizer"]
     wanted = {i.name for i in session.get_inputs()}
-    right = 0
-    for text, label in zip(texts, labels, strict=True):
+    picked, sure = [], []
+    for text in texts:
         inputs = tokenizer(text, return_tensors="np", truncation=True, max_length=512)
         feed = {k: v.astype(np.int64) for k, v in inputs.items() if k in wanted}
-        right += int(np.argmax(session.run(None, feed)[0][0]) == label)
-    return round(right / len(texts), 4)
+        logits = session.run(None, feed)[0][0]
+        shares = np.exp(logits - logits.max())
+        picked.append(int(np.argmax(logits)))
+        sure.append(float(shares.max() / shares.sum()))
+    return np.array(picked), np.array(sure)
+
+
+def review_line(picked: np.ndarray, sure: np.ndarray, labels: np.ndarray, threshold: float) -> dict:
+    """What marking every answer under the threshold does: how many are marked and what is left."""
+    marked, wrong = sure < threshold, picked != labels
+    return {
+        "threshold": threshold,
+        "share_marked": round(float(marked.mean()), 4),
+        "accuracy_unmarked": round(float((~wrong)[~marked].mean()), 4),
+        "errors_marked": round(float(marked[wrong].mean()), 4),
+    }
 
 
 def main() -> None:
@@ -68,7 +85,10 @@ def main() -> None:
     }
     results = {"test_rows": len(texts), "accuracy": {}}
     for name, messages in cases.items():
-        results["accuracy"][name] = accuracy(model_data, messages, labels)
+        picked, sure = answers(model_data, messages)
+        results["accuracy"][name] = round(float((picked == labels).mean()), 4)
+        if name == "as_written":
+            results["review_line"] = review_line(picked, sure, labels, CONFIDENCE_THRESHOLD)
         logger.info(f"{name}: {results['accuracy'][name]:.4f}")
     OUTPUT.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 

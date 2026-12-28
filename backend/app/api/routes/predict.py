@@ -23,7 +23,8 @@ _alert_manager = AlertManager()
 
 router = APIRouter(prefix="/predict")
 
-CONFIDENCE_THRESHOLD = 0.5
+# Below this an answer is marked for review. results/robustness.json says what that catches.
+CONFIDENCE_THRESHOLD = 0.8
 ALERT_MIN_MESSAGES = 20
 
 PREDICTION_CONFIDENCE = Histogram(

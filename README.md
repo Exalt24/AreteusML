@@ -41,6 +41,8 @@ Then open the dashboard at `http://localhost:8501` and type a message such as "w
 
 All scored on the official Banking77 test set (3,080 messages, 40 per intent). Times are means over 100 test messages, one at a time, on a Ryzen 7 9800X3D. The figures come from the files in [`results/`](results/), and the served model is the one in the [model-v1 release](https://github.com/Exalt24/AreteusML/releases/tag/model-v1). The [model card](docs/model-card.md) covers intended use and limits.
 
+The served model finds these intents hardest: `balance_not_updated_after_bank_transfer` (F1 0.72), `topping_up_by_card` (0.77) and `pending_transfer` (0.78).
+
 ## Architecture
 
 ```mermaid
@@ -192,14 +194,15 @@ The trained PyTorch model is exported to ONNX and quantized to INT8 using dynami
 ### What broke
 
 - ONNX export of ModernBERT failed through `optimum` (LayerNorm), so the export calls `torch.onnx.export` directly with opset 18. INT8 quantization then failed on the exported graph until I cleared its `value_info` entries, because the stale shape information broke shape inference.
-- The first INT8 model scored 83.1%, about 9 points under full precision. Trying settings on the validation split traced it to the 22 layers that close each feed forward block, whose inputs have large outliers. They now stay in full precision, which costs 59 MB and keeps INT8 within half a point.
+- The first INT8 model scored 83.1% on the test set, about 10 points under full precision. [Trying settings on the validation split](evidence/int8-layer-sweep.md) traced it to the 22 layers that close each feed forward block, whose inputs have large outliers. They now stay in full precision, which costs 59 MB and keeps INT8 within half a point.
 - An earlier split pooled the official train and test files before splitting, so its test rows included training-file messages and its score could not be compared with published Banking77 results. The test set is now the official file.
 
 ## Limits
 
 - English only, and only the 77 Banking77 intents.
-- There is no "none of these" answer: a message about something else still gets the closest intent, so check the confidence.
-- Training cut messages at 64 tokens. The API reads up to 512, so scores on long messages were never measured.
+- There is no "none of these" answer. An answer under 80% sure is marked for review: on the test file that marks 8 messages in 100, and the unmarked answers are right 96.5% of the time. Some messages about something else still pass: "what are your opening hours" reads as `card_delivery_estimate` at 87%.
+- A message with two requests gets one answer, often a sure one: "I lost my card and I also want to change my PIN" reads as `change_pin` at 100%.
+- Training cut messages at 64 tokens and the API reads up to 512. The test file has almost no long messages, and a request buried in a long unrelated story is often answered wrong.
 - Typing mistakes cost accuracy: on the test file the served model scores 92.8% as written, 81.8% with one typo in each message and 67.1% with two (`uv run python -m ml.training.robustness`).
 - The model tells capitals apart, so the API lowers a message typed all in capitals. That takes this case from 38.5% to 91.3%.
 

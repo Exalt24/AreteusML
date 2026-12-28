@@ -51,7 +51,7 @@ def prediction(confidence: float = 0.93, label: str = "card_arrival", pid: str =
         "label_name": label,
         "confidence": confidence,
         "latency_ms": 9.5,
-        "low_confidence": confidence < 0.5,
+        "low_confidence": confidence < 0.8,
         "prediction_id": pid,
     }
 

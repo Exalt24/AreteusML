@@ -6,5 +6,11 @@
     "two_typos": 0.6714,
     "all_capitals_unchanged": 0.3847,
     "all_capitals_as_served": 0.913
+  },
+  "review_line": {
+    "threshold": 0.8,
+    "share_marked": 0.0776,
+    "accuracy_unmarked": 0.9652,
+    "errors_marked": 0.5541
   }
 }

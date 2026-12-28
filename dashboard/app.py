@@ -64,6 +64,8 @@ SAMPLE_MESSAGES = {
     "Card not arrived": "I ordered my card two weeks ago and it still has not arrived.",
     "Exchange rate": "What exchange rate will I get if I pay in euros?",
     "Charged twice": "I was charged twice for the same coffee this morning.",
+    # Not about banking, to show what an unsure answer looks like.
+    "Off topic": "What's the weather like today?",
 }
 TEMPLATE_CSV = "text\nMy card has not arrived yet\nHow do I change my PIN?\n"
 
@@ -367,7 +369,10 @@ def page_overview() -> None:
     st.header("Overview", anchor=False)
     st.caption("How the fine-tuned ModernBERT model did on the official Banking77 test set.")
     if ARTIFACTS == PUBLISHED:
-        st.caption("These are the figures of the published run. Train your own and they are replaced.")
+        st.caption(
+            "These are the figures of the published run, for the full precision model. The API serves a smaller "
+            "INT8 copy that scores 92.8% on the same test set. Train your own and they are replaced."
+        )
 
     # --- Metric cards from test_metrics.json ---
     metrics = load_metrics()
@@ -696,7 +701,8 @@ def page_inference() -> None:
                 with st.spinner(f"Classifying {len(messages)} {noun}...", show_time=True):
                     st.session_state["words"] = []  # a click during the next call must not keep old words
                     st.session_state["results"] = classify(messages)
-                    st.session_state["words"] = words_behind(messages[0]) if len(messages) == 1 else []
+                    words, left_out = words_behind(messages[0]) if len(messages) == 1 else ([], 0)
+                    st.session_state["words"], st.session_state["words_left_out"] = words, left_out
                 st.session_state["run_number"] = st.session_state.get("run_number", 0) + 1
                 single = len(messages) == 1
                 st.session_state["feedback_id_box"] = (
@@ -714,16 +720,20 @@ def page_inference() -> None:
     show_results(st.session_state.get("results"))
 
 
-def words_behind(message: str) -> list[dict]:
-    """The words the answer leans on, most first. Empty when the API cannot say: the prediction still stands."""
+def words_behind(message: str) -> tuple[list[dict], int]:
+    """The words the answer leans on, most first, and how many were not tried.
+
+    Empty when the API cannot say: the prediction still stands.
+    """
     try:
         resp = httpx.post(f"{API_URL}/predict/explain", json={"text": message}, timeout=60)
         resp.raise_for_status()
-        words = read_reply(resp).get("words") or []
-        return sorted(words, key=lambda w: w["weight"], reverse=True)
+        reply = read_reply(resp)
+        words = reply.get("words") or []
+        return sorted(words, key=lambda w: w["weight"], reverse=True), int(reply.get("words_left_out") or 0)
     except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
         logger.warning(f"No word explanation: {exc}")
-        return []
+        return [], 0
 
 
 def readable(name: str) -> str:
@@ -739,10 +749,12 @@ def show_runners_up(alternatives: list[dict] | None) -> None:
         st.caption(f"Next most likely: {listed}")
 
 
-def show_words(words: list[dict] | None) -> None:
+def show_words(words: list[dict] | None, left_out: int = 0) -> None:
     """Drop one word at a time: the points of confidence lost show how much the answer needed it."""
     if not words:
         return
+    if left_out:
+        st.caption(f"Only the first {len(words)} words were tried, so a later word cannot be listed here.")
     mattered = [w for w in words if w["weight"] >= 0.005][:5]
     if not mattered:
         st.caption("No single word changes the answer much.")
@@ -785,7 +797,7 @@ def show_results(rows: list[dict] | None) -> None:
             st.warning("Low confidence: a person should check this one.")
         st.markdown(confidence_bar_html(confidence), unsafe_allow_html=True)
         show_runners_up(result.get("alternatives"))
-        show_words(st.session_state.get("words"))
+        show_words(st.session_state.get("words"), st.session_state.get("words_left_out", 0))
         st.caption("Prediction ID:")
         st.code(result.get("prediction_id", ""), language=None)
         st.button("Wrong intent? Correct it", on_click=go_correct, args=(result.get("prediction_id", ""),))
