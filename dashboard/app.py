@@ -581,14 +581,15 @@ def page_overview() -> None:
             st.caption("The weakest intents are first. Press a column name to sort another way.")
         needle = st.text_input("Find an intent", placeholder="for example card", key="per_class_filter")
         if needle.strip():
-            names = per_class.iloc[:, 0].astype(str)
-            wanted = needle.strip().replace(" ", "_")  # intent names use underscores
+            names = per_class.iloc[:, 0].astype(str).str.replace("_", " ")
+            wanted = needle.strip().replace("_", " ")  # found however it is typed
             per_class = per_class[names.str.contains(wanted, case=False, regex=False)]
         if per_class.empty:
             st.info("No intent matches that search. Clear the box to see all of them.")
         else:
             st.dataframe(
-                per_class,
+                # Shown as words; the download keeps the model's own labels.
+                per_class.assign(**{per_class.columns[0]: per_class.iloc[:, 0].astype(str).map(readable)}),
                 width="stretch",
                 hide_index=True,
                 height=400,
@@ -1051,7 +1052,7 @@ def page_explainability() -> None:
         selected = st.selectbox(
             "Pick an intent (type to search)",
             sorted(features.keys()),
-            format_func=lambda name: f"{name.replace('_', ' ')} ({name})",
+            format_func=readable,
         )
         if selected and selected in features:
             feat_list = features[selected]

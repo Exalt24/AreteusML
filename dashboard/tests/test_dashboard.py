@@ -134,9 +134,10 @@ def test_overview_filters_the_weakest_first_table(no_reports):
         ",precision,recall,f1-score\ncard_arrival,0.9,0.9,0.9\nexchange_rate,0.5,0.5,0.5\n", encoding="utf-8"
     )
     at = run("Overview")
-    assert list(at.dataframe[-1].value["class"]) == ["exchange_rate", "card_arrival"]
-    at.text_input(key="per_class_filter").input("card").run()
-    assert list(at.dataframe[-1].value["class"]) == ["card_arrival"]
+    assert list(at.dataframe[-1].value["class"]) == ["Exchange rate", "Card arrival"]  # words, not labels
+    for typed in ("card", "card arrival", "card_arrival"):
+        at.text_input(key="per_class_filter").input(typed).run()
+        assert list(at.dataframe[-1].value["class"]) == ["Card arrival"], typed
     at.text_input(key="per_class_filter").input("zzz").run()
     assert "No intent matches" in words(at.info)
 
@@ -584,7 +585,7 @@ def test_intents_keyed_by_number_are_listed_by_name(tmp_path, monkeypatch):
     at = AppTest.from_function(explainability_from, args=(str(tmp_path),), default_timeout=60).run()
     assert not at.exception, at.exception
     name = LABEL_NAMES[11]
-    assert at.selectbox[0].options == [f"{name.replace('_', ' ')} ({name})"]
+    assert at.selectbox[0].options == [app.readable(name)]
 
 
 def test_a_missing_model_says_how_to_get_one():
