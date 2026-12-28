@@ -93,6 +93,8 @@ class Banking77Dataset(torch.utils.data.Dataset):
 class WeightedTrainer(Trainer):
     def __init__(self, class_weights, **kwargs):
         super().__init__(**kwargs)
+        # compute_loss here returns a mean, so the Trainer has to divide it by the accumulation steps itself
+        self.model_accepts_loss_kwargs = False
         self.class_weights = class_weights
         self._loss_fn = None
 

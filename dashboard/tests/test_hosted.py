@@ -150,16 +150,68 @@ def test_a_correction_can_go_back_to_an_earlier_choice(hosted):
     assert "already saved" in at.info[0].value
 
 
-def test_new_code_replaces_the_modules_the_host_had_already_imported(hosted):
+ENTRY = Path(APP).parents[1] / "hosted" / "streamlit_app.py"
+
+
+def test_new_code_replaces_the_modules_the_host_had_already_imported(hosted, monkeypatch):
     import sys
 
-    entry = str(Path(APP).parents[1] / "hosted" / "streamlit_app.py")
-    at = AppTest.from_file(entry, default_timeout=30).run()
+    cleared = []
+    monkeypatch.setattr(hosted.model, "clear", lambda: cleared.append(True))
+    at = AppTest.from_file(str(ENTRY), default_timeout=30).run()
     first = sys.modules["app"]
     at.run()
     assert sys.modules["app"] is first  # nothing changed, so nothing is imported again
+    assert not cleared
 
     sys.areteus_stamp = 0.0  # as if a push had landed since the last run
     at.run()
     assert not at.exception
     assert sys.modules["app"] is not first
+    assert cleared == [True]  # or the old model would stay in memory beside the new one
+
+
+def test_two_visitors_arriving_after_a_change_both_get_through(tmp_path, monkeypatch):
+    import ast
+    import gc
+    import sys
+    import threading
+    import time
+    from types import ModuleType
+
+    class Slow(ModuleType):
+        def __getattribute__(self, name):
+            if name == "__file__":
+                time.sleep(0.2)  # long enough for the second visitor to be in the same pass
+            return super().__getattribute__(name)
+
+    source = tmp_path / "dashboard" / "slow_module.py"
+    source.parent.mkdir()
+    source.write_text("", encoding="utf-8")
+    module = Slow("slow_module")
+    module.__file__ = str(source)
+    monkeypatch.setitem(sys.modules, "slow_module", module)
+    monkeypatch.delitem(sys.modules, "local_model", raising=False)
+    monkeypatch.setattr(sys, "areteus_stamp", 0.0, raising=False)
+
+    tree = ast.parse(ENTRY.read_text(encoding="utf-8"))
+    function = next(node for node in tree.body if isinstance(node, ast.FunctionDef))
+    space = {"ROOT": tmp_path, "Path": Path, "gc": gc, "sys": sys, "threading": threading}
+    exec(compile(ast.Module([function], []), str(ENTRY), "exec"), space)  # noqa: S102 - our own file's function
+
+    failures = []
+
+    def visit():
+        try:
+            space["drop_stale_modules"]()
+        except Exception as exc:  # the thread would otherwise swallow it
+            failures.append(exc)
+
+    visitors = [threading.Thread(target=visit) for _ in range(2)]
+    for visitor in visitors:
+        visitor.start()
+    for visitor in visitors:
+        visitor.join()
+
+    assert not failures
+    assert "slow_module" not in sys.modules

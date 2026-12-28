@@ -6,6 +6,7 @@ import glob
 import html
 import importlib.util
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -534,6 +535,12 @@ def page_overview() -> None:
                 )
             fig.update_layout(**PLOTLY_LAYOUT, title="Loss", height=350, xaxis_title="Epoch")
             st.plotly_chart(fig, width="stretch", alt="Line chart of training and evaluation loss by epoch")
+            # A 77 way guess costs ln(77), about 4.3, so a much higher start means two batches were summed per step
+            if "loss" in history.columns and not train_loss.empty and train_loss["loss"].iloc[0] > 1.5 * math.log(77):
+                st.caption(
+                    "This run logged the training loss as the sum of two batches, "
+                    "so halve it to compare with the evaluation loss."
+                )
 
         with c2:
             if "eval_accuracy" in history.columns:
@@ -837,7 +844,7 @@ def page_inference() -> None:
             try:
                 with st.spinner(f"Classifying {len(messages)} {noun}...", show_time=True):
                     rows = classify(messages)  # a failed call leaves the last answer whole
-                    st.session_state["words"] = []  # a click during the explanation must not keep old words
+                    st.session_state["words"] = None  # not worked out yet, so an old run's words never show
                     st.session_state["words_busy"] = False
                     if IN_PROCESS:  # the only IDs a correction can be attached to
                         st.session_state.setdefault("issued", set()).update(r["prediction_id"] for r in rows)
@@ -851,8 +858,6 @@ def page_inference() -> None:
                         st.session_state["results"][0].get("prediction_id", "") if single else ""
                     )
                     start_correction(st.session_state["feedback_id_box"])
-                    words, left_out = words_behind(messages[0]) if single else ([], 0)
-                    st.session_state["words"], st.session_state["words_left_out"] = words, left_out
                 announce(st.session_state["results"])
                 answered = True
             except (httpx.HTTPError, ValueError, OSError) as exc:
@@ -863,9 +868,25 @@ def page_inference() -> None:
                 if st.session_state.get("results"):
                     st.caption("The result below is from your last successful run.")
 
-    show_results(st.session_state.get("results"))
+    words_slot = show_results(st.session_state.get("results"))
     if answered:
         st.html(SHOW_ANSWER.format(run=st.session_state["run_number"]), unsafe_allow_javascript=True)
+    fill_words(words_slot)
+
+
+def fill_words(slot) -> None:
+    """Work out the words last, so the answer is already on screen while they take their time.
+
+    A click in the meantime stops the run; the words are still unset then, so the next one works them out.
+    """
+    if slot is None or st.session_state.get("words") is not None:
+        return
+    st.session_state["words_busy"] = False
+    with slot.container():
+        with st.spinner("Finding the words that mattered...", show_time=True):
+            words, left_out = words_behind(st.session_state["results"][0].get("text", ""))
+        st.session_state["words"], st.session_state["words_left_out"] = words, left_out
+        show_words(words, left_out)
 
 
 def code_name(name: str) -> str:
@@ -946,10 +967,14 @@ def announce(rows: list[dict]) -> None:
         st.toast(f"{len(rows)} classified, {review} to review")
 
 
-def show_results(rows: list[dict] | None) -> None:
-    """The last successful prediction, kept on screen across reruns."""
+def show_results(rows: list[dict] | None):
+    """The last successful prediction, kept on screen across reruns.
+
+    Returns the place kept for the words behind a single answer, or None.
+    """
     if not rows:
-        return
+        return None
+    words_slot = None
     st.divider()
     st.subheader("Prediction", anchor=False)
     table = results_table(rows, st.session_state.get("corrected_to"))
@@ -977,7 +1002,9 @@ def show_results(rows: list[dict] | None) -> None:
         st.caption("Message")
         st.text(result.get("text", ""))
         show_runners_up(result.get("alternatives"))
-        show_words(st.session_state.get("words"), st.session_state.get("words_left_out", 0))
+        words_slot = st.empty()
+        with words_slot.container():
+            show_words(st.session_state.get("words"), st.session_state.get("words_left_out", 0))
         st.caption("Prediction ID:")
         st.code(result.get("prediction_id", ""), language=None)
         st.button("Wrong intent? Correct it", on_click=go_correct, args=(result.get("prediction_id", ""),))
@@ -1023,6 +1050,7 @@ def show_results(rows: list[dict] | None) -> None:
             )
             st.button("Correct this one", on_click=go_correct, args=(table.iloc[chosen[0]]["prediction ID"],))
     download_table(complete, "predictions.csv", "predictions")
+    return words_slot
 
 
 def label_names() -> list[tuple[int, str]]:
@@ -1073,6 +1101,9 @@ def page_explainability() -> None:
 
     # --- Per-class feature importance ---
     st.subheader("Per-Class Feature Importance", anchor=False)
+    st.caption(
+        "The words that argue for the intent on its own test messages, strongest first, from the same TF-IDF baseline."
+    )
     features = load_json(EXPLAINABILITY_DIR / "top_features_per_class.json")
     if features and not isinstance(features, dict):
         st.error("top_features_per_class.json does not hold one list per intent. Run the step that made it again.")

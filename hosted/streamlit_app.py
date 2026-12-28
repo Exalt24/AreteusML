@@ -1,7 +1,9 @@
 """Entry point for a host that runs one process: the dashboard with the model inside it."""
 
+import gc
 import os
 import sys
+import threading
 from pathlib import Path
 
 os.environ.setdefault("IN_PROCESS_MODEL", "1")
@@ -17,13 +19,18 @@ def drop_stale_modules() -> None:
     """
     sources = [*ROOT.glob("dashboard/*.py"), *ROOT.glob("backend/**/*.py"), *ROOT.glob("scripts/*.py")]
     stamp = max(path.stat().st_mtime for path in sources)
-    if getattr(sys, "areteus_stamp", stamp) != stamp:
-        ours = {path.resolve() for path in sources}
-        for name, module in list(sys.modules.items()):
-            file = getattr(module, "__file__", None)
-            if file and Path(file).resolve() in ours:
-                del sys.modules[name]
-    sys.areteus_stamp = stamp
+    # Kept on sys because this file runs afresh for every visitor, and two can arrive just after a change.
+    with sys.__dict__.setdefault("areteus_lock", threading.Lock()):
+        if getattr(sys, "areteus_stamp", stamp) != stamp:
+            if old := sys.modules.get("local_model"):
+                old.model.clear()  # the cache would keep the old model beside the one the new code loads
+            ours = {path.resolve() for path in sources}
+            for name, module in list(sys.modules.items()):
+                file = getattr(module, "__file__", None)
+                if file and Path(file).resolve() in ours:
+                    sys.modules.pop(name, None)
+            gc.collect()
+        sys.areteus_stamp = stamp
 
 
 drop_stale_modules()

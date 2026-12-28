@@ -105,7 +105,25 @@ def plot_summary(shap_values, feature_names: np.ndarray, path: Path) -> None:
     )
 
 
-def run_shap_analysis(pipeline, X_test: pd.Series, label_names: list[str]) -> None:
+def words_per_intent(coef, classes, X, y, feature_names: np.ndarray, label_names: list[str]) -> dict:
+    """The words that argue for each intent on that intent's own test messages.
+
+    For a linear model a word's SHAP value is its weight times how far the word is from its average, so the mean
+    over one intent's messages needs no large array. The sign is kept: a word that argues against an intent does
+    not carry it.
+    """
+    y = np.asarray(y)
+    average = np.asarray(X.mean(axis=0)).ravel()
+    top = {}
+    for row, label in enumerate(classes):
+        push = coef[row] * (np.asarray(X[y == label].mean(axis=0)).ravel() - average)
+        # A positive weight too: a word missing from these messages can also push towards them, and it is not theirs
+        best = [j for j in np.argsort(push)[::-1] if push[j] > 0 and coef[row][j] > 0][:N_DISPLAY_FEATURES]
+        top[label_names[row]] = [{"feature": str(feature_names[j]), "importance": float(push[j])} for j in best]
+    return top
+
+
+def run_shap_analysis(pipeline, X_test: pd.Series, y_test: pd.Series, label_names: list[str]) -> None:
     """Run SHAP analysis and save plots."""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -135,26 +153,9 @@ def run_shap_analysis(pipeline, X_test: pd.Series, label_names: list[str]) -> No
 
     # --- Top features per class ---
     logger.info("Computing top features per class...")
-    if isinstance(shap_values, list):
-        n_classes = len(shap_values)
-    elif shap_values.ndim == 3:
-        n_classes = shap_values.shape[-1]
-    else:
-        n_classes = 1
-
-    top_features = {}
-    for c in range(min(n_classes, len(label_names))):
-        if isinstance(shap_values, list):
-            class_shap = np.abs(shap_values[c]).mean(axis=0)
-        elif shap_values.ndim == 3:
-            class_shap = np.abs(shap_values[:, :, c]).mean(axis=0)
-        else:
-            class_shap = np.abs(shap_values).mean(axis=0)
-
-        top_idx = np.argsort(class_shap)[-N_DISPLAY_FEATURES:][::-1]
-        top_features[label_names[c]] = [
-            {"feature": str(feature_names[j]), "importance": float(class_shap[j])} for j in top_idx
-        ]
+    top_features = words_per_intent(
+        clf.coef_, clf.classes_, tfidf.transform(X_test), y_test, feature_names, label_names
+    )
 
     with open(OUTPUT_DIR / "top_features_per_class.json", "w") as f:
         json.dump(top_features, f, indent=2)
@@ -164,10 +165,10 @@ def run_shap_analysis(pipeline, X_test: pd.Series, label_names: list[str]) -> No
 def main() -> None:
     """Run SHAP explainability analysis."""
     pipeline = load_pipeline()
-    X_test, _y_test, label_names = load_test_data()
+    X_test, y_test, label_names = load_test_data()
 
     logger.info(f"Test set: {len(X_test)} samples, {len(label_names)} classes")
-    run_shap_analysis(pipeline, X_test, label_names)
+    run_shap_analysis(pipeline, X_test, y_test, label_names)
     logger.success(f"All SHAP outputs saved to {OUTPUT_DIR}")
 
 

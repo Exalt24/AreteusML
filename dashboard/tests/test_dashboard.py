@@ -425,6 +425,34 @@ def test_the_words_behind_an_answer_are_shown(monkeypatch):
     assert "my (" not in words(at.text)
 
 
+def test_words_cut_off_by_a_click_are_worked_out_on_the_next_run(monkeypatch):
+    asked = []
+
+    def post(url, **kw):
+        if url.endswith("/predict/explain"):
+            asked.append(kw["json"]["text"])
+            return reply({"words": [{"word": "card", "weight": 0.5}]})
+        return reply(prediction())
+
+    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0, "top_corrected_classes": []}))
+    at = run("Inference")
+    at.text_area[0].set_value("my card").run()
+    next(b for b in at.button if b.label == "Predict").click().run()
+    at.run()
+    assert len(asked) == 1  # worked out once, then kept
+
+    at.session_state["words"] = None  # what a run stopped part way leaves behind
+    at.run()
+    assert len(asked) == 2
+    assert "card (50 points)" in words(at.text)
+
+
+def test_a_loss_logged_as_two_batches_is_said_under_the_chart():
+    at = run("Overview")
+    assert "sum of two batches" in words(at.caption)
+
+
 def test_an_answer_still_shows_when_the_words_cannot_be_had(monkeypatch):
     def post(url, **kw):
         if url.endswith("/predict/explain"):
