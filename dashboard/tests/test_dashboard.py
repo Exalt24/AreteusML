@@ -1235,3 +1235,25 @@ def test_arrow_keys_on_the_tabs_get_their_focus_back():
 
     assert """[role="tab"][aria-selected="true"]""" in KEEP_FOCUS
     assert "pointerdown" in KEEP_FOCUS
+
+
+@pytest.mark.parametrize("here", [True, False])
+def test_picking_the_models_own_intent_takes_back_a_wrong_correction(monkeypatch, here):
+    sent = []
+    monkeypatch.setenv("IN_PROCESS_MODEL", "1" if here else "0")
+    monkeypatch.setattr(httpx, "post", lambda url, **kw: (sent.append(kw["json"]), reply({"feedback_id": "f"}))[1])
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0}))
+    right, wrong = (0, LABEL_NAMES[0]), (1, LABEL_NAMES[1])
+    at = run("Feedback")
+    at.session_state["results"] = [{"prediction_id": PID, "label": right[0], "label_name": right[1], "text": "a"}]
+    at.session_state["issued"] = {PID}
+    at.text_input(key="feedback_id_box").input(PID).run()
+    at.selectbox(key="correct_label_box").set_value(wrong).run()
+    click(at, "Submit Feedback")
+    assert at.session_state["corrected_to"] == {PID: wrong[1]}
+    at.selectbox(key="correct_label_box").set_value(right).run()
+    click(at, "Submit Feedback")
+    assert not at.exception, at.exception
+    assert at.session_state["corrected_to"] == {}
+    assert "nothing to correct" not in words(at.warning)
+    assert len(sent) == (0 if here else 2)

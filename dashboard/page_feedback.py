@@ -84,12 +84,19 @@ def page_feedback() -> None:
     submit = st.button("Submit Feedback", type="primary")
 
     correction = (prediction_id.strip(), correct_label, comment)
+    # The model's own intent is nothing to correct, unless an earlier correction stands: then it takes that back.
+    as_answered = bool(match) and correct_label is not None and correct_label_name == match.get("label_name")
+    standing = st.session_state.get("corrected_to", {}).get(prediction_id.strip())
     if submit and prediction_id.strip() and not PREDICTION_ID.fullmatch(prediction_id.strip()):
         say(st.warning, "That is not a prediction ID. It is 32 letters and numbers; copy it from the Inference page.")
     elif submit and prediction_id.strip() and correct_label is None:
         say(st.warning, "Choose the correct intent first.")
-    elif submit and prediction_id.strip() and match and correct_label_name == match.get("label_name"):
+    elif submit and prediction_id.strip() and as_answered and not standing:
         say(st.warning, "That is what the model already said, so there is nothing to correct.")
+    elif submit and prediction_id.strip() and as_answered and in_process():
+        st.session_state["corrected_to"].pop(prediction_id.strip())
+        st.session_state["saved"] = {s for s in st.session_state["saved"] if s[0] != prediction_id.strip()}
+        say(st.success, "Correction removed, so the model's answer stands.")
     elif (
         submit
         and prediction_id.strip()
@@ -131,7 +138,10 @@ def page_feedback() -> None:
                 saved = read_reply(resp)
                 # Recorded here because a second click stops this run as soon as the spinner closes.
                 saved_keys.add(correction)
-                chosen_intents[prediction_id.strip()] = correct_label_name or str(correct_label)
+                if as_answered:  # the API keeps the latest, which now says the model was right
+                    chosen_intents.pop(prediction_id.strip(), None)
+                else:
+                    chosen_intents[prediction_id.strip()] = correct_label_name or str(correct_label)
             st.success(f"Correction saved. Its ID is {saved.get('feedback_id', 'not given')}.")
             st.toast("Correction saved")
         except (httpx.HTTPError, ValueError) as exc:
