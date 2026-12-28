@@ -176,6 +176,15 @@ def announce(rows: list[dict]) -> None:
         st.toast(f"{len(rows)} classified, {review} to review")
 
 
+def result_widths(user_agent: str) -> dict:
+    """Column widths for the results table: a phone needs the intent and the start of its message on one screen."""
+    phone = "Mobi" in user_agent
+    return {
+        "intent": st.column_config.TextColumn(width=150 if phone else 255),
+        "message": st.column_config.TextColumn(width=140 if phone else "medium"),
+    }
+
+
 def show_results(rows: list[dict] | None):
     """The last successful prediction, kept on screen across reruns.
 
@@ -246,10 +255,7 @@ def show_results(rows: list[dict] | None):
                 "prediction ID",
                 *complete.columns[len(table.columns) :],
             ),
-            column_config={
-                "intent": st.column_config.TextColumn(width=255),
-                "message": st.column_config.TextColumn(width="medium"),
-            },
+            column_config=result_widths(st.context.headers.get("User-Agent", "")),
         )
         chosen = picked.selection.rows
         if chosen:

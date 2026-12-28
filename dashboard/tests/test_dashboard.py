@@ -1046,3 +1046,21 @@ def test_clear_takes_the_answer_off_the_screen(monkeypatch):
     assert any(m.label == "Intent" for m in at.metric)
     click(at, "Clear")
     assert not any(m.label == "Intent" for m in at.metric)
+
+
+def test_a_phone_gets_columns_that_fit_intent_and_message_on_one_screen():
+    from dashboard.answers import result_widths
+
+    phone = result_widths("Mozilla/5.0 (Linux; Android 14) Chrome/126 Mobile Safari/537.36")
+    desktop = result_widths("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126 Safari/537.36")
+    # The narrowest phone the page is checked at is 360px: its table is about 330px, less 35 for the tick box.
+    assert phone["intent"]["width"] + phone["message"]["width"] <= 295
+    assert desktop["intent"]["width"] == 255 and desktop["message"]["width"] == "medium"
+
+
+def test_a_csv_saved_by_excel_in_the_windows_encoding_is_read():
+    saved = "text\nI was charged \u00a325\nWhy can\u2019t I see my card\n".encode("cp1252")
+    assert intake.messages_from_file("a.csv", saved) == ["I was charged \u00a325", "Why can\u2019t I see my card"]
+    for junk in (b"text\n\x01\x02\xa3", "text\ncaf\u00e9\n".encode("utf-16")):
+        with pytest.raises(ValueError, match="Save it as UTF-8"):
+            intake.messages_from_file("a.csv", junk)

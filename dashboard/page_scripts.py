@@ -112,6 +112,8 @@ if (!window.areteusKeepFocus) {
     if (document.activeElement === document.body) uploader.querySelector('button')?.focus();
   }, 900);
   let opener = null;
+  const NAME = 'button[aria-label^="Fullscreen"]';  // a table or chart says "Fullscreen", a picture adds its name
+  const CLOSE = 'button[aria-label^="Close fullscreen"]';
   document.addEventListener('click', (event) => {
     if (event.detail !== 0) return;  // a keyboard press
     const button = event.target.closest?.('button');
@@ -119,12 +121,16 @@ if (!window.areteusKeepFocus) {
     const uploader = button.closest('[data-testid="stFileUploader"]');
     if (uploader) return backTo(uploader);
     const label = (button.getAttribute('aria-label') || '').toLowerCase();
-    if (label === 'close fullscreen') {
-      setTimeout(soon, 300, () => opener?.querySelector('button[aria-label="Fullscreen"]'), Date.now());
-    } else if (label === 'fullscreen') {
+    if (label.startsWith('close fullscreen')) {
+      setTimeout(soon, 300, () => opener?.querySelector(NAME), Date.now());
+    } else if (label.startsWith('fullscreen')) {
       opener = button.closest('[data-testid="stElementContainer"]');
-      setTimeout(soon, 300, () => document.querySelector('button[aria-label="Close fullscreen"]'), Date.now());
+      setTimeout(soon, 300, () => document.querySelector(CLOSE), Date.now());
     }
+  }, true);
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !opener || !document.querySelector(CLOSE)) return;
+    setTimeout(soon, 350, () => opener?.querySelector(NAME), Date.now());
   }, true);
   document.addEventListener('change', (event) => {
     const uploader = event.target.closest?.('[data-testid="stFileUploader"]');
