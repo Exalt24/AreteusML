@@ -6,9 +6,11 @@ on:
   pull_request:
     branches: [main]
 
+# A newer push replaces the run of a pull request. On main every commit keeps its own run, so the badge and the
+# history never show a failure that was only a cancelled run.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint:
@@ -33,6 +35,9 @@ jobs:
 
       - name: Ruff format check
         run: uv run ruff format --check .
+
+      - name: The hosted demo's pins resolve together
+        run: uv pip compile hosted/requirements.txt --python-version 3.12 --quiet --output-file /dev/null
 
   test:
     timeout-minutes: 30

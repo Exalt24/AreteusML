@@ -15,6 +15,10 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "plotly"
         update-types: ["version-update:semver-major"]
+      # torch comes from PyTorch's CUDA index; Dependabot reads PyPI and asks for releases the index does not
+      # carry, which fails the whole weekly job. Bump it by hand.
+      - dependency-name: "torch"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
       python-dependencies:
         update-types: [minor, patch]
@@ -27,6 +31,13 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+    ignore:  # the same majors the main project holds back
+      - dependency-name: "pandas"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "tokenizers"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "plotly"
+        update-types: ["version-update:semver-major"]
     groups:
       hosted-dependencies:
         update-types: [minor, patch]
