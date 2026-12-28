@@ -5,16 +5,11 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
 WORKDIR /build
 
-# Copy project metadata. We override the uv environments setting so that
-# resolution works on Linux (the lockfile was generated for win32 only).
 COPY pyproject.toml uv.lock* ./
 
-# The lockfile was pinned to win32, so we cannot use --frozen.
-# Remove win32-only environment restriction and CUDA torch source so uv
-# resolves cross-platform with CPU-only PyTorch.
-RUN sed -i 's/environments = \["sys_platform == .win32."\]/environments = ["sys_platform == '\''win32'\''", "sys_platform == '\''linux'\''"]/' pyproject.toml && \
-    sed -i '/^\[tool\.uv\.sources\]/,/^$/d' pyproject.toml && \
-    sed -i '/^\[\[tool\.uv\.index\]\]/,/^$/d' pyproject.toml
+# The project pins the CUDA build of PyTorch for training. Serving runs on CPU, so take
+# torch from the CPU index: the default Linux wheel brings the whole CUDA stack with it.
+RUN sed -i 's#download.pytorch.org/whl/cu126#download.pytorch.org/whl/cpu#' pyproject.toml
 
 # Install only dependencies (not the project itself) so we control imports
 # via PYTHONPATH pointing at /app rather than site-packages.
