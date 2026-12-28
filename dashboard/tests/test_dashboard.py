@@ -380,3 +380,67 @@ def test_each_page_change_is_counted_once_so_the_browser_step_runs_once(monkeypa
     at.run()
     assert at.session_state["page_turns"] == 1
     assert at.session_state["turn_shown"] == 1
+
+
+def test_downloads_and_odd_files_read_cleanly():
+    assert app.messages_from_file("a.csv", b"Customer message\nwhere is my card\n") == ["where is my card"]
+    assert app.messages_from_file("a.csv", b"text\nNone\nN/A\n7\n") == ["None", "N/A", "7"]
+    at = run("Model Comparison")
+    assert at.download_button
+
+
+def test_a_second_batch_starts_with_nothing_ticked(monkeypatch):
+    def post(url, **kw):
+        return reply({"predictions": [prediction(pid=str(n) * 32) for n in range(len(kw["json"]["texts"]))]})
+
+    monkeypatch.setattr(httpx, "post", post)
+    at = run("Inference")
+    at.checkbox(key="one_per_line").check().run()
+    for text, runs in (("a\nb\nc", 1), ("a\nb", 2)):
+        at.text_area(key="message_box").input(text).run()
+        click(at, "Predict")
+        assert at.session_state["run_number"] == runs
+        assert not at.exception
+
+
+def test_a_half_written_correction_survives_pasting_the_id_and_coming_back(monkeypatch):
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0}))
+    at = run("Feedback")
+    at.selectbox(key="correct_label_box").set_value(INTENT).run()
+    at.text_input(key="feedback_id_box").input(PID).run()
+    assert at.selectbox(key="correct_label_box").value == INTENT
+    at.text_input(key="feedback_id_box").input("f" * 32).run()
+    assert at.selectbox(key="correct_label_box").value is None
+
+
+def test_the_model_answer_is_not_saved_as_a_correction_and_a_saved_one_leads_back(monkeypatch):
+    calls = []
+
+    def post(url, **kw):
+        if url.endswith("/feedback"):
+            calls.append(kw["json"])
+            return reply({"feedback_id": "f1"})
+        return reply(prediction())
+
+    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0}))
+    at = run("Inference")
+    at.text_area(key="message_box").input("where is my card").run()
+    click(at, "Predict")
+    click(at, "Wrong intent? Correct it")
+    at.selectbox(key="correct_label_box").set_value(INTENT).run()
+    click(at, "Submit Feedback")
+    assert "already said" in words(at.warning)
+    at.selectbox(key="correct_label_box").set_value((0, LABEL_NAMES[0])).run()
+    click(at, "Submit Feedback")
+    assert len(calls) == 1
+    click(at, "Back to results")
+    assert at.session_state["page"] == "Inference"
+
+
+def test_an_example_never_replaces_typed_text():
+    at = run("Inference")
+    at.text_area(key="message_box").input("my own words").run()
+    click(at, "Card not arrived")
+    assert at.text_area(key="message_box").value == "my own words"
+    assert "Clear it first" in words(at.info)

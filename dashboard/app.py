@@ -34,6 +34,8 @@ EXPLAINABILITY_DIR = PROJECT_ROOT / "ml" / "explainability" / "outputs"
 MAX_CHARS = 10_000
 MAX_MESSAGES = 100
 MAX_COMMENT = 1_000
+# First lines of a one column CSV that are a heading and not a message.
+HEADINGS = ("message", "messages", "customer message", "query", "customer query", "question", "body", "utterance")
 PREDICTION_ID = re.compile(r"[0-9a-f]{32}")  # the API makes every ID with uuid4().hex
 METRIC_KEYS = ("accuracy", "f1_macro", "f1_weighted", "precision_macro", "recall_macro")
 
@@ -59,12 +61,13 @@ PLOTLY_LAYOUT = dict(
     yaxis_fixedrange=True,
 )
 
-logger.add(
-    DASHBOARD_DIR / "logs" / "dashboard.log",
-    rotation="10 MB",
-    retention="7 days",
-    level="INFO",
-)
+
+@st.cache_resource
+def setup_logging() -> None:
+    """Add the log file once per server process; Streamlit runs this script again on every click."""
+    logger.add(DASHBOARD_DIR / "logs" / "dashboard.log", rotation="10 MB", retention="7 days", level="INFO")
+    logger.info("Dashboard started")
+
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -152,7 +155,7 @@ def confidence_bar_html(confidence: float) -> str:
 def download_table(df: pd.DataFrame, file_name: str, key: str) -> None:
     """Offer the table on screen as a CSV file."""
     st.download_button(
-        "Download as CSV", df.to_csv(index=False).encode("utf-8"), file_name, "text/csv", key=f"download_{key}"
+        "Download as CSV", df.to_csv(index=False).encode("utf-8-sig"), file_name, "text/csv", key=f"download_{key}"
     )
 
 
@@ -173,7 +176,7 @@ def messages_from_file(name: str, data: bytes) -> list[str]:
         from io import StringIO
 
         try:
-            frame = pd.read_csv(StringIO(decoded))
+            frame = pd.read_csv(StringIO(decoded), dtype=str, keep_default_na=False)
         except (pd.errors.ParserError, pd.errors.EmptyDataError) as exc:
             raise ValueError(
                 "That CSV could not be read. Start from the template, put each message that has a comma in double "
@@ -192,7 +195,7 @@ def messages_from_file(name: str, data: bytes) -> list[str]:
             if heading.lower() != "text" and "text" in [p.strip().lower() for p in re.split(r"[;\t]", heading)]:
                 raise ValueError("That file is split by semicolons or tabs. Save it as a comma separated CSV.")
             values = list(frame.iloc[:, 0].dropna())
-            if heading.lower() not in ("message", "messages"):
+            if heading.lower() not in HEADINGS:
                 values = [heading, *values]  # no heading row: the first line is a message too
         else:
             raise ValueError("That CSV has several columns and none is named text. Rename the message column to text.")
@@ -259,7 +262,7 @@ def classify(messages: list[str]) -> list[dict]:
     return [{**row, "text": message} for message, row in zip(messages, rows, strict=True)]
 
 
-def results_table(rows: list[dict]) -> pd.DataFrame:
+def results_table(rows: list[dict], corrected: frozenset[str] = frozenset()) -> pd.DataFrame:
     """Many predictions as a table, the ones that need a person first; `row` is the place in what was sent."""
     ordered = sorted(enumerate(rows, 1), key=lambda pair: pair[1].get("confidence", 0.0))
     return pd.DataFrame(
@@ -270,6 +273,7 @@ def results_table(rows: list[dict]) -> pd.DataFrame:
                 "intent": r.get("label_name", str(r.get("label", ""))),
                 "message": r.get("text", ""),
                 "row": number,
+                "corrected": "yes" if r.get("prediction_id") in corrected else "",
                 "prediction ID": r.get("prediction_id", ""),
             }
             for number, r in ordered
@@ -337,7 +341,7 @@ def page_overview() -> None:
                     )
                 )
             fig.update_layout(**PLOTLY_LAYOUT, title="Loss", height=350)
-            st.plotly_chart(fig, width="stretch")
+            st.plotly_chart(fig, width="stretch", alt="Line chart of training and evaluation loss by epoch")
 
         with c2:
             if "eval_accuracy" in history.columns:
@@ -345,9 +349,11 @@ def page_overview() -> None:
                 fig = px.line(eval_acc, x="epoch", y="eval_accuracy", title="Eval Accuracy")
                 fig.update_layout(**PLOTLY_LAYOUT, height=350, yaxis_tickformat=".0%")
                 fig.update_traces(line_color="#81C784", mode="lines+markers")
-                st.plotly_chart(fig, width="stretch")
+                st.plotly_chart(fig, width="stretch", alt="Line chart of evaluation accuracy by epoch")
             else:
                 empty_state("accuracy per epoch", TRAIN)
+        with st.expander("Numbers behind the curves"):
+            st.dataframe(history, width="stretch", hide_index=True)
     else:
         notebook_state("training curves")
 
@@ -357,7 +363,12 @@ def page_overview() -> None:
     st.subheader("Confusion Matrix", anchor=False)
     cm_path = MODERNBERT_DIR / "test_confusion_matrix.png"
     if cm_path.exists():
-        st.image(str(cm_path), caption="Confusion matrix: true intent down, predicted intent across", width="stretch")
+        st.image(
+            str(cm_path),
+            caption="Confusion matrix: true intent down, predicted intent across",
+            width="stretch",
+            alt="Confusion matrix of the 77 intents; the per intent scores below give the same results as numbers",
+        )
     else:
         empty_state("confusion matrix", TRAIN)
 
@@ -462,12 +473,16 @@ def page_model_comparison() -> None:
     with c1:
         fig = px.bar(df, x="model", y="accuracy", title="Accuracy", color="model", color_discrete_sequence=colors)
         fig.update_layout(**PLOTLY_LAYOUT, showlegend=False, yaxis_tickformat=".0%")
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(
+            fig, width="stretch", alt="Bar chart of Accuracy for each model; the figures are in the cards above"
+        )
 
     with c2:
         fig = px.bar(df, x="model", y="f1_macro", title="F1 Macro", color="model", color_discrete_sequence=colors)
         fig.update_layout(**PLOTLY_LAYOUT, showlegend=False, yaxis_tickformat=".3f")
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(
+            fig, width="stretch", alt="Bar chart of F1 Macro for each model; the figures are in the cards above"
+        )
 
     download_table(df, "model_comparison.csv", "comparison")
 
@@ -481,33 +496,61 @@ def page_model_comparison() -> None:
     for i, b in enumerate(baselines):
         with tabs[i]:
             if b["cm"].exists():
-                st.image(str(b["cm"]), caption=f"Confusion matrix for {b['model']}", width="stretch")
+                st.image(
+                    str(b["cm"]),
+                    caption=f"Confusion matrix for {b['model']}",
+                    width="stretch",
+                    alt=f"Confusion matrix for {b['model']}",
+                )
             else:
                 empty_state(f"confusion matrix for {b['model']}", TRAIN_BASELINE)
 
     with tabs[-1]:
         cm_path = MODERNBERT_DIR / "test_confusion_matrix.png"
         if cm_path.exists():
-            st.image(str(cm_path), caption="Confusion matrix for ModernBERT", width="stretch")
+            st.image(
+                str(cm_path),
+                caption="Confusion matrix for ModernBERT",
+                width="stretch",
+                alt="Confusion matrix for ModernBERT",
+            )
         else:
             empty_state("confusion matrix for ModernBERT", TRAIN)
 
 
 def use_sample(message: str) -> None:
-    """Put an example into the message box."""
+    """Put an example into the message box, unless the person's own text is in it."""
+    typed = st.session_state.get("message_box", "").strip()
+    if typed and typed not in SAMPLE_MESSAGES.values():
+        st.session_state["sample_blocked"] = True
+        return
     st.session_state["message_box"] = message
 
 
-def clear_correction() -> None:
-    """A different prediction ID starts a fresh correction."""
-    st.session_state.pop("correct_label_box", None)
-    st.session_state.pop("comment_box", None)
+def start_correction(prediction_id: str) -> None:
+    """Keep a half written correction unless it was written for a different prediction."""
+    pid = prediction_id.strip()
+    if not pid:
+        return
+    if st.session_state.get("draft_for") not in (None, pid):
+        st.session_state.pop("correct_label_box", None)
+        st.session_state.pop("comment_box", None)
+    st.session_state["draft_for"] = pid
+
+
+def id_changed() -> None:
+    start_correction(st.session_state["feedback_id_box"])
+
+
+def back_to_results() -> None:
+    st.session_state["page"] = "Inference"
+    remember_page()
 
 
 def go_correct(prediction_id: str) -> None:
     """Open the Feedback page with this prediction filled in."""
     st.session_state["feedback_id_box"] = prediction_id
-    clear_correction()
+    start_correction(prediction_id)
     st.session_state["page"] = "Feedback"
     remember_page()
 
@@ -524,6 +567,9 @@ def page_inference() -> None:
     for column, (name, message) in zip(st.columns(len(SAMPLE_MESSAGES)), SAMPLE_MESSAGES.items(), strict=True):
         with column:
             st.button(name, on_click=use_sample, args=(message,), key=f"sample_{name}", width="stretch")
+
+    if st.session_state.pop("sample_blocked", False):
+        st.info("Your own text is still in the box. Clear it first to use an example.")
 
     one_per_line = st.checkbox(f"Each line is its own message (up to {MAX_MESSAGES})", key="one_per_line")
     text = st.text_area(
@@ -557,6 +603,8 @@ def page_inference() -> None:
                 else split_messages(text, one_per_line)
             )
             problem = check_messages(messages)
+            if uploaded is not None and not messages:
+                problem = f"{uploaded.name} holds no messages. Add some, or remove the file."
         except ValueError as exc:
             messages, problem = [], str(exc)
 
@@ -569,11 +617,12 @@ def page_inference() -> None:
             try:
                 with st.spinner(f"Classifying {len(messages)} {noun}...", show_time=True):
                     st.session_state["results"] = classify(messages)
+                st.session_state["run_number"] = st.session_state.get("run_number", 0) + 1
                 single = len(messages) == 1
                 st.session_state["feedback_id_box"] = (
                     st.session_state["results"][0].get("prediction_id", "") if single else ""
                 )
-                clear_correction()
+                start_correction(st.session_state["feedback_id_box"])
                 announce(st.session_state["results"])
             except (httpx.HTTPError, ValueError) as exc:
                 logger.error(f"Inference failed: {exc}")
@@ -602,7 +651,7 @@ def show_results(rows: list[dict] | None) -> None:
         return
     st.divider()
     st.subheader("Prediction", anchor=False)
-    table = results_table(rows)
+    table = results_table(rows, frozenset(pid for pid, _, _ in st.session_state.get("saved", ())))
     if len(rows) == 1:
         result = rows[0]
         confidence = result.get("confidence", 0.0)
@@ -624,12 +673,19 @@ def show_results(rows: list[dict] | None) -> None:
     else:
         review = int((table["needs review"] == "yes").sum())
         st.write(f"{len(rows)} messages classified, {review} to review. The least sure are first.")
-        st.caption("Tick a row to correct its intent.")
+        st.caption("Tick a row to correct its intent. On a keyboard: arrow to the row, then Shift+Space.")
         picked = st.dataframe(
-            table, width="stretch", hide_index=True, on_select="rerun", selection_mode="single-row", key="batch_table"
+            table,
+            width="stretch",
+            hide_index=True,
+            on_select="rerun",
+            selection_mode="single-row",
+            key=f"batch_table_{st.session_state.get('run_number', 0)}",
+            column_order=("needs review", "message", "confidence %", "intent", "corrected", "row", "prediction ID"),
         )
         chosen = picked.selection.rows
         if chosen:
+            st.text(table.iloc[chosen[0]]["message"])
             st.button("Correct this one", on_click=go_correct, args=(table.iloc[chosen[0]]["prediction ID"],))
     download_table(table, "predictions.csv", "predictions")
 
@@ -654,7 +710,7 @@ def page_explainability() -> None:
     st.subheader("SHAP Summary", anchor=False)
     shap_path = EXPLAINABILITY_DIR / "shap_summary.png"
     if shap_path.exists():
-        st.image(str(shap_path), caption="Words that move the predictions most", width="stretch")
+        st.image(str(shap_path), caption="Words that move the predictions most", width="stretch", alt="SHAP word chart")
     else:
         empty_state("word importance chart", SHAP)
 
@@ -666,7 +722,11 @@ def page_explainability() -> None:
     if features and not isinstance(features, dict):
         st.error("top_features_per_class.json does not hold one list per intent. Run the step that made it again.")
     elif features:
-        selected = st.selectbox("Pick an intent (type to search)", sorted(features.keys()))
+        selected = st.selectbox(
+            "Pick an intent (type to search)",
+            sorted(features.keys()),
+            format_func=lambda name: f"{name.replace('_', ' ')} ({name})",
+        )
         if selected and selected in features:
             feat_list = features[selected]
             if isinstance(feat_list, list) and feat_list and isinstance(feat_list[0], dict):
@@ -690,7 +750,8 @@ def page_explainability() -> None:
             cols = st.columns(cols_per_row)
             for idx, fpath in enumerate(row_files):
                 with cols[idx]:
-                    st.image(fpath, caption=Path(fpath).stem.replace("_", " "), width="stretch")
+                    name = Path(fpath).stem.replace("_", " ")
+                    st.image(fpath, caption=name, width="stretch", alt=f"Attention heatmap, {name}")
     else:
         empty_state("attention pictures", ATTENTION)
 
@@ -722,8 +783,9 @@ def page_feedback() -> None:
         placeholder="Copy it from the Inference page",
         key="feedback_id_box",
         max_chars=64,
-        on_change=clear_correction,
+        on_change=id_changed,
     )
+    match = None
     if prediction_id.strip():
         results = st.session_state.get("results") or []
         match = next((r for r in results if r.get("prediction_id") == prediction_id.strip()), None)
@@ -740,7 +802,7 @@ def page_feedback() -> None:
             options=label_options,
             index=None,
             placeholder="Choose the right intent",
-            format_func=lambda x: f"{x[0]}: {x[1]}",
+            format_func=lambda x: f"{x[1].replace('_', ' ')} ({x[1]}, {x[0]})",
             key="correct_label_box",
         )
         correct_label, correct_label_name = selected or (None, None)
@@ -761,7 +823,9 @@ def page_feedback() -> None:
         st.warning("That is not a prediction ID. It is 32 letters and numbers; copy it from the Inference page.")
     elif submit and prediction_id.strip() and correct_label is None:
         st.warning("Choose the correct intent first.")
-    elif submit and prediction_id.strip() and st.session_state.get("saved_correction") == correction:
+    elif submit and prediction_id.strip() and match and correct_label_name == match.get("label_name"):
+        st.warning("That is what the model already said, so there is nothing to correct.")
+    elif submit and prediction_id.strip() and correction in st.session_state.get("saved", set()):
         st.info("That correction is already saved.")
     elif submit and prediction_id.strip():
         try:
@@ -780,13 +844,17 @@ def page_feedback() -> None:
                 saved = read_reply(resp)
             st.success(f"Correction saved. Its ID is {saved.get('feedback_id', 'not given')}.")
             st.toast("Correction saved")
-            st.session_state["saved_correction"] = correction
+            st.session_state.setdefault("saved", set()).add(correction)
         except (httpx.HTTPError, ValueError) as exc:
             logger.error(f"Feedback failed: {exc}")
             st.error(plain_error(exc))
             st.caption("What you typed is still here. Press Submit Feedback to try again.")
     elif submit:
         st.warning("Please enter the prediction ID first. The Inference page shows it under each result.")
+
+    saved_ids = {pid for pid, _, _ in st.session_state.get("saved", ())}
+    if st.session_state.get("results") and prediction_id.strip() in saved_ids:
+        st.button("Back to results", on_click=back_to_results)
 
     st.divider()
 
@@ -841,6 +909,7 @@ def remember_page() -> None:
 ARRIVE = """<script>/* turn {turn} */
 const main = document.querySelector('[data-testid="stMain"]');
 if (main) main.scrollTo(0, 0);
+if (main && document.activeElement === document.body) main.focus({{preventScroll: true}});
 const close = document.querySelector('[data-testid="stSidebarCollapseButton"] button');
 if (close && window.innerWidth <= 640) close.click();
 </script>"""
@@ -888,5 +957,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    logger.info("Dashboard started")
+    setup_logging()
     main()

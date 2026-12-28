@@ -44,7 +44,7 @@ dependencies = [
     "evidently==0.7.23",
     "prometheus-client==0.27.0",
     # Dashboard
-    "streamlit>=1.54.0,<2",
+    "streamlit>=1.68.0,<2",
     "streamlit-elements==0.1.0",
     "plotly>=5.10.0,<6",
     # Orchestration

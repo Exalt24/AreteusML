@@ -5,7 +5,7 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 
 RUN pip install --no-cache-dir \
-    "streamlit>=1.54.0,<2" \
+    "streamlit>=1.68.0,<2" \
     httpx==0.29.0 \
     "plotly>=5.10.0,<6" \
     pandas==3.1.2 \

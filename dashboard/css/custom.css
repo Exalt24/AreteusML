@@ -116,7 +116,7 @@ div[data-testid="stDataFrame"] td {
 /* Buttons */
 .stButton > button {
     background-color: #1A1D23;
-    border: 1px solid #21262D;
+    border: 1px solid #6E7681;
     color: #FAFAFA;
     border-radius: 6px;
     font-weight: 500;
@@ -142,7 +142,7 @@ div[data-testid="stDataFrame"] td {
 /* Text input */
 .stTextArea textarea, .stTextInput input {
     background-color: #1A1D23;
-    border: 1px solid #21262D;
+    border: 1px solid #6E7681;
     border-radius: 6px;
     color: #FAFAFA;
 }
@@ -247,4 +247,23 @@ label[data-focus-visible] {
     overflow: visible !important;
     overflow-wrap: anywhere;
     text-overflow: clip !important;
+}
+
+/* Input edges that can be seen (3:1 against the page) */
+[data-baseweb="textarea"],
+[data-baseweb="input"],
+[data-baseweb="select"] > div {
+    border-color: #6E7681;
+}
+
+/* Focus rings Streamlit's own styles would otherwise hide */
+[data-testid="stElementToolbar"] button:focus-visible,
+[data-testid="stMain"]:focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: -2px;
+}
+
+[data-testid="stDataFrame"]:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
