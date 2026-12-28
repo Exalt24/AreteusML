@@ -273,6 +273,11 @@ def show_results(rows: list[dict] | None):
             show_correction(row["prediction ID"])  # its own column is off a phone's screen
             st.button("Correct this one", on_click=go_correct, args=(table.iloc[chosen[0]]["prediction ID"],))
             picked_row = f"{st.session_state.get('run_number', 0)}.{chosen[0]}"
-            st.html(SHOW_PICKED.format(row=picked_row), unsafe_allow_javascript=True)
+            # Once for each pick: run again on a later press, it pulls the page away from what that press said.
+            if st.session_state.get("shown_row") != picked_row:
+                st.session_state["shown_row"] = picked_row
+                st.html(SHOW_PICKED.format(row=picked_row), unsafe_allow_javascript=True)
+        else:
+            st.session_state.pop("shown_row", None)
     download_table(complete, "predictions.csv", "predictions")
     return words_slot
