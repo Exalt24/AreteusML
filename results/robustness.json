@@ -5,12 +5,18 @@
     "one_typo": 0.8179,
     "two_typos": 0.6714,
     "all_capitals_unchanged": 0.3847,
-    "all_capitals_as_served": 0.913
+    "all_capitals_as_served": 0.913,
+    "all_capitals_and_a_thanks_as_served": 0.9091
   },
   "review_line": {
     "threshold": 0.8,
     "share_marked": 0.0776,
     "accuracy_unmarked": 0.9652,
     "errors_marked": 0.5541
+  },
+  "hardest_intents": {
+    "balance_not_updated_after_bank_transfer": 0.7209,
+    "topping_up_by_card": 0.7733,
+    "pending_transfer": 0.7838
   }
 }

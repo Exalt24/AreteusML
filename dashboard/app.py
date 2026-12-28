@@ -480,7 +480,15 @@ def page_overview() -> None:
         if per_class.empty:
             st.info("No intent matches that search. Clear the box to see all of them.")
         else:
-            st.dataframe(per_class, width="stretch", hide_index=True, height=400)
+            st.dataframe(
+                per_class,
+                width="stretch",
+                hide_index=True,
+                height=400,
+                # A phone shows the first two columns: the name, wide enough to tell intents apart, and its score.
+                column_order=(per_class.columns[0], "f1-score", "precision", "recall", "support"),
+                column_config={per_class.columns[0]: st.column_config.TextColumn(width=270)},
+            )
             download_table(per_class, "per_class_metrics.csv", "per_class")
     else:
         empty_state("per-intent scores", TRAIN)
@@ -794,7 +802,7 @@ def show_results(rows: list[dict] | None) -> None:
         with c2:
             st.metric("Time taken", f"{result.get('latency_ms', 0.0):.1f}ms")
         if result.get("low_confidence"):
-            st.warning("Low confidence: a person should check this one.")
+            st.warning("Not sure enough: a person should check this one.")
         st.markdown(confidence_bar_html(confidence), unsafe_allow_html=True)
         show_runners_up(result.get("alternatives"))
         show_words(st.session_state.get("words"), st.session_state.get("words_left_out", 0))
@@ -804,7 +812,9 @@ def show_results(rows: list[dict] | None) -> None:
     else:
         review = int((table["needs review"] == "yes").sum())
         st.write(f"{len(rows)} messages classified, {review} to review. The least sure are first.")
-        st.caption("Tick a row to correct its intent. On a keyboard: arrow to the row, then Shift+Space.")
+        st.caption(
+            "Tick a row to read it in full and correct its intent. On a keyboard: arrow to the row, then Shift+Space."
+        )
         picked = st.dataframe(
             # The table has its own CSV button, so a message that reads as a formula is made safe here too.
             table.assign(message=table["message"].map(spreadsheet_safe)),

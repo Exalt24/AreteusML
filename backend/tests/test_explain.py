@@ -68,27 +68,45 @@ def test_taking_a_word_out_keeps_the_line_breaks(monkeypatch):
     ]
 
 
-def test_only_a_message_all_in_capitals_is_lowered():
-    assert inference.as_written("WHERE IS MY CARD?") == "where is my card?"
+def test_shouted_lines_are_lowered_and_ordinary_ones_are_not():
+    assert inference.as_written("WHERE IS MY CARD? thanks") == "where is my card? thanks"
+    assert inference.as_written("WHERE IS MY CARD?\nSent from my iPhone") == "where is my card?\nSent from my iPhone"
     assert inference.as_written("Where is my PIN?") == "Where is my PIN?"
     assert inference.as_written("12345 !!") == "12345 !!"
 
 
-def test_the_model_is_handed_a_capitals_message_in_lower_case(monkeypatch):
+class Session:
+    def get_inputs(self):
+        return [type("Input", (), {"name": "input_ids"})()]
+
+    def run(self, outputs, inputs):
+        return [np.array([[2.0, 1.0]])]
+
+
+def stand_in_tokenizer(monkeypatch):
     seen = []
 
     def tokenize(tokenizer, text, tensors):
         seen.append(text)
         return {"input_ids": np.zeros((1, 3))}
 
-    class Session:
-        def get_inputs(self):
-            return [type("Input", (), {"name": "input_ids"})()]
-
-        def run(self, outputs, inputs):
-            return [np.array([[2.0, 1.0]])]
-
     monkeypatch.setattr(inference, "_tokenize", tokenize)
-    inference._probabilities({"tokenizer": None, "backend": "onnx", "session": Session()}, "WHERE IS MY CARD")
+    model = {"tokenizer": None, "backend": "onnx", "session": Session(), "label_map": {}}
+    monkeypatch.setattr(inference, "get_model", lambda: model)
+    return seen, model
+
+
+def test_the_model_is_handed_a_capitals_message_in_lower_case(monkeypatch):
+    seen, model = stand_in_tokenizer(monkeypatch)
+    inference._classify(model, "WHERE IS MY CARD")
 
     assert seen == ["where is my card"]
+
+
+def test_taking_a_word_out_does_not_change_how_the_rest_is_read(monkeypatch):
+    seen, _ = stand_in_tokenizer(monkeypatch)
+    result = inference.explain("MY CARD pls")
+
+    # Without "pls" the rest stays lowered, and the words are listed as typed.
+    assert seen == ["my card pls", "card pls", "my pls", "my card"]
+    assert [w["word"] for w in result["words"]] == ["MY", "CARD", "pls"]

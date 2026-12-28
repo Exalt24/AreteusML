@@ -84,6 +84,8 @@ MODEL_CARD_TEMPLATE = dedent("""\
       (e.g., "card_arrival" vs "card_delivery_estimate"), which creates an
       inherent ceiling on achievable accuracy.
     - **Input length:** Trained on messages cut at 64 tokens; long messages are outside what it saw.
+    - **Typing mistakes and capitals:** The model tells capitals apart and loses accuracy on typos. The
+      API lowers a line typed mostly in capitals. `python -m ml.training.robustness` measures both.
     - **Temporal drift:** Training data is static; real-world banking language
       evolves and may degrade performance over time.
 

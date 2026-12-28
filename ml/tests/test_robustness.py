@@ -1,6 +1,6 @@
 import numpy as np
 
-from ml.training.robustness import review_line
+from ml.training.robustness import hardest_intents, review_line
 
 
 def test_the_review_line_counts_what_is_marked_and_what_is_left():
@@ -13,3 +13,9 @@ def test_the_review_line_counts_what_is_marked_and_what_is_left():
         "accuracy_unmarked": 0.5,
         "errors_marked": 0.5,
     }
+
+
+def test_the_hardest_intents_come_worst_first():
+    picked, labels = np.array([0, 1, 1, 2]), np.array([0, 1, 2, 2])
+
+    assert list(hardest_intents(picked, labels, ["a", "b", "c"], count=2)) == ["b", "c"]

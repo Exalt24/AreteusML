@@ -77,6 +77,7 @@ areteusml/
 │   ├── models/          # Saved models (production/, onnx/)
 │   ├── pipelines/       # Dagster pipeline definitions
 │   ├── explainability/  # SHAP on the baselines, attention plots
+│   ├── notebooks/       # EDA notebook
 │   ├── utils/           # Reproducibility, seed management
 │   └── tests/           # ML unit tests
 ├── backend/
@@ -90,7 +91,7 @@ areteusml/
 ├── infrastructure/      # Prometheus, Grafana configs
 ├── artifacts/           # Your own training reports (not in git)
 ├── results/             # Reports of the published run, shown by the dashboard
-├── notebooks/           # EDA and analysis notebooks
+├── notebooks/           # Kaggle training script
 ├── scripts/             # Model download, drift reports, prediction generation, run_all
 ├── docs/                # API, training and run notes, model card
 ├── Makefile             # install, dev, lint, test, train, serve, docker targets
@@ -203,8 +204,8 @@ The trained PyTorch model is exported to ONNX and quantized to INT8 using dynami
 - There is no "none of these" answer. An answer under 80% sure is marked for review: on the test file that marks 8 messages in 100, and the unmarked answers are right 96.5% of the time. Some messages about something else still pass: "what are your opening hours" reads as `card_delivery_estimate` at 87%.
 - A message with two requests gets one answer, often a sure one: "I lost my card and I also want to change my PIN" reads as `change_pin` at 100%.
 - Training cut messages at 64 tokens and the API reads up to 512. The test file has almost no long messages, and a request buried in a long unrelated story is often answered wrong.
-- Typing mistakes cost accuracy: on the test file the served model scores 92.8% as written, 81.8% with one typo in each message and 67.1% with two (`uv run python -m ml.training.robustness`).
-- The model tells capitals apart, so the API lowers a message typed all in capitals. That takes this case from 38.5% to 91.3%.
+- Typing mistakes cost accuracy: on the test file the served model scores 92.8% as written, 81.8% with one typo in each message and 67.1% with two (`uv run python -m ml.data.load_data`, then `uv run python -m ml.training.robustness`).
+- The model tells capitals apart, so the API lowers each line typed mostly in capitals. That takes a test file typed all in capitals from 38.5% to 91.3%.
 
 ## Fine-tuning a small LLM with QLoRA, serving it and testing it against its base model
 

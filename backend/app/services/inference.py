@@ -40,15 +40,22 @@ def _get_label_name(label: int, label_map: dict) -> str:
     return label_map.get(str(label), f"class_{label}")
 
 
+def _mostly_capitals(line: str) -> bool:
+    cased = [c for c in line if c.isupper() or c.islower()]
+    return bool(cased) and sum(c.isupper() for c in cased) > 0.6 * len(cased)
+
+
 def as_written(text: str) -> str:
-    """The model tells capitals apart and learned from ordinary typing, so a message all in capitals is lowered."""
-    return text.lower() if text.isupper() else text
+    """The model tells capitals apart and learned from ordinary typing, so shouted lines are lowered.
+
+    Line by line, so a signature or a "thanks" does not leave the rest in capitals.
+    """
+    return "\n".join(line.lower() if _mostly_capitals(line) else line for line in text.split("\n"))
 
 
 def _probabilities(model_data: dict, text: str) -> np.ndarray:
     """How likely the model thinks each intent is for one message."""
     tokenizer = model_data["tokenizer"]
-    text = as_written(text)
     if model_data["backend"] == "onnx":
         inputs = _tokenize(tokenizer, text, "np")
         session = model_data["session"]
@@ -67,7 +74,7 @@ def _probabilities(model_data: dict, text: str) -> np.ndarray:
 def _classify(model_data: dict, text: str) -> PredictionResult:
     label_map = model_data.get("label_map", {})
     start = time.perf_counter()
-    probs = _probabilities(model_data, text)
+    probs = _probabilities(model_data, as_written(text))
     latency_ms = (time.perf_counter() - start) * 1000
 
     ranked = np.argsort(probs)[::-1][:TOP_K]
@@ -111,13 +118,17 @@ def _without(text: str, word: re.Match) -> str:
 def explain(text: str) -> dict:
     """Which words the answer leans on: drop one word at a time and see how far the confidence falls."""
     model_data = get_model()
-    probs = _probabilities(model_data, text)
+    # Decided once for the whole message: taking a word out must not switch the lowering on or off.
+    read = as_written(text)
+    probs = _probabilities(model_data, read)
     label = int(np.argmax(probs))
-    words = list(re.finditer(r"\S+", text))
+    words = list(re.finditer(r"\S+", read))
+    # The words are listed as they were typed.
+    typed = text if len(text) == len(read) else read
     weights = []
     for word in words[:MAX_EXPLAINED_WORDS]:
-        without = _probabilities(model_data, _without(text, word))[label]
-        weights.append({"word": word.group(), "weight": round(float(probs[label] - without), 4)})
+        without = _probabilities(model_data, _without(read, word))[label]
+        weights.append({"word": typed[word.start() : word.end()], "weight": round(float(probs[label] - without), 4)})
     return {
         "label_name": _get_label_name(label, model_data.get("label_map", {})),
         "confidence": round(float(probs[label]), 4),

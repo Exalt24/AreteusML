@@ -23,6 +23,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PID_FILE = PROJECT_ROOT / ".run_all.pid"
+LOG_DIR = PROJECT_ROOT / "logs"
 
 SERVICES = {
     "api": {
@@ -77,12 +78,9 @@ shutting_down = False
 def start_service(name: str) -> subprocess.Popen:
     svc = SERVICES[name]
     print(f"  Starting {svc['label']} -> {svc['url']}")
-    proc = subprocess.Popen(
-        svc["cmd"],
-        cwd=str(PROJECT_ROOT),
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
+    LOG_DIR.mkdir(exist_ok=True)
+    with (LOG_DIR / f"{name}.log").open("w", encoding="utf-8") as log:
+        proc = subprocess.Popen(svc["cmd"], cwd=str(PROJECT_ROOT), stdout=log, stderr=subprocess.STDOUT)
     return proc
 
 
@@ -226,7 +224,7 @@ def main():
         print(f"  {SERVICES[name]['label']}: {status} -> {SERVICES[name]['url']}")
 
     if not all_ready:
-        print("\nSome services failed. Check the logs. Press Ctrl+C to stop.")
+        print(f"\nSome services failed. Their output is in {LOG_DIR}. Press Ctrl+C to stop.")
     else:
         print("\nAll services running. Press Ctrl+C to stop.\n")
 

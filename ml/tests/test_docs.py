@@ -1,9 +1,11 @@
 """What the README and the helpers promise, checked against the files."""
 
 import re
+import sys
 from pathlib import Path
 
 from ml.pipelines.training_pipeline import MLflowResource
+from scripts import run_all
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -34,3 +36,13 @@ def test_the_mlflow_screen_and_the_pipeline_read_where_training_writes():
     assert MLflowResource().tracking_uri.endswith("/mlflow.db")
     assert "mlops_store" not in MLflowResource().tracking_uri
     assert '"sqlite:///mlflow.db"' in read("scripts/run_all.py")
+
+
+def test_a_service_that_fails_leaves_its_output_behind(tmp_path, monkeypatch):
+    monkeypatch.setattr(run_all, "LOG_DIR", tmp_path)
+    failing = {"cmd": [sys.executable, "-c", "raise SystemExit('port taken')"], "url": "", "label": "x"}
+    monkeypatch.setitem(run_all.SERVICES, "x", failing)
+
+    run_all.start_service("x").wait(timeout=60)
+
+    assert "port taken" in (tmp_path / "x.log").read_text(encoding="utf-8")

@@ -1,23 +1,28 @@
 """How the served model copes with messages typed the way people really type them.
 
 Scores the official test file as it is, with one and two typos per message, and in all capitals
-with and without the rule the API applies, and says what marking unsure answers for review catches.
+with and without the rule the API applies, says what marking unsure answers for review catches,
+and names the intents it finds hardest.
 Writes results/robustness.json.
 
+    uv run python -m ml.data.load_data
     uv run python -m ml.training.robustness
 """
 
 import json
 import random
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from loguru import logger
+from sklearn.metrics import f1_score
 
 from backend.app.api.routes.predict import CONFIDENCE_THRESHOLD
 from backend.app.core.model_loader import get_model
 from backend.app.services.inference import as_written
+from ml.training.labels import LABEL_NAMES
 
 ROOT = Path(__file__).resolve().parents[2]
 TEST_FILE = ROOT / "ml" / "data" / "processed" / "test.parquet"
@@ -71,10 +76,20 @@ def review_line(picked: np.ndarray, sure: np.ndarray, labels: np.ndarray, thresh
     }
 
 
+def hardest_intents(picked: np.ndarray, labels: np.ndarray, names: list[str], count: int = 3) -> dict:
+    """The intents with the lowest F1, worst first."""
+    scores = f1_score(labels, picked, labels=range(len(names)), average=None, zero_division=0)
+    return {names[i]: round(float(scores[i]), 4) for i in np.argsort(scores, kind="stable")[:count]}
+
+
 def main() -> None:
+    if not TEST_FILE.exists():
+        sys.exit("No test file yet: run `python -m ml.data.load_data` first.")
+    model_data = get_model()
+    if model_data["backend"] != "onnx":
+        sys.exit("This measures the INT8 model: run `python scripts/download_model.py` first.")
     frame = pd.read_parquet(TEST_FILE)
     texts, labels = frame["text"].tolist(), frame["label"].to_numpy()
-    model_data = get_model()
     rng = random.Random(42)  # noqa: S311  the same typos on every run
     cases = {
         "as_written": texts,
@@ -82,6 +97,7 @@ def main() -> None:
         "two_typos": [with_typos(t, 2, rng) for t in texts],
         "all_capitals_unchanged": [t.upper() for t in texts],
         "all_capitals_as_served": [as_written(t.upper()) for t in texts],
+        "all_capitals_and_a_thanks_as_served": [as_written(t.upper() + " thanks") for t in texts],
     }
     results = {"test_rows": len(texts), "accuracy": {}}
     for name, messages in cases.items():
@@ -89,6 +105,7 @@ def main() -> None:
         results["accuracy"][name] = round(float((picked == labels).mean()), 4)
         if name == "as_written":
             results["review_line"] = review_line(picked, sure, labels, CONFIDENCE_THRESHOLD)
+            results["hardest_intents"] = hardest_intents(picked, labels, LABEL_NAMES)
         logger.info(f"{name}: {results['accuracy'][name]:.4f}")
     OUTPUT.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
