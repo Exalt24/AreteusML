@@ -153,7 +153,11 @@ Predictions need a trained model in `ml/models/`, which the repository does not 
 
 To run the dashboard alone: `uv run streamlit run dashboard/app.py`. It classifies one message, up to 100 lines, or a `.txt` or `.csv` file (with the API running), shows the per-intent scores weakest first, takes corrections, and downloads its tables as CSV. Without the report files each page says which command makes them. Its tests are `uv run --extra dev pytest dashboard/tests`.
 
-## Training Details\n\nModernBERT-base with class-weighted cross-entropy for the uneven intents, early stopping on validation F1 macro, and gradient checkpointing so it fits on a 6 GB card. Hyperparameters are in [`docs/training.md`](docs/training.md).\n\n## ONNX Export and Benchmarks
+## Training Details
+
+ModernBERT-base with class-weighted cross-entropy for the uneven intents, early stopping on validation F1 macro, and gradient checkpointing so it fits on a 6 GB card. Hyperparameters are in [`docs/training.md`](docs/training.md).
+
+## ONNX Export and Benchmarks
 
 The trained PyTorch model is exported to ONNX and quantized to INT8 using dynamic quantization via ONNX Runtime.
 
