@@ -5,13 +5,15 @@
 ![License](https://img.shields.io/badge/License-MIT-green)
 ![Tests](https://img.shields.io/badge/Tests-200%2B-blue)
 
-ML pipeline for Banking77 intent classification, from data validation through ONNX-optimized serving. Fine-tunes ModernBERT-base on 77 banking intent classes (13,083 samples) with class-weighted loss, scores 93.2% on the official test set, exports to ONNX INT8 for about 7 ms per message on a desktop CPU (PyTorch takes about 20 ms), and serves predictions through a FastAPI REST API with a Streamlit dashboard.
+Sorts a bank customer's message into one of 77 intents. A fine-tuned ModernBERT scores 93.2% on the official Banking77 test set, and the served INT8 export scores 92.8% at about 7 ms on a CPU.
 
-**The LLM work is in this repo too:** a QLoRA fine-tune of Qwen2.5 1.5B served with vLLM and Transformers, then DPO, SGLang, TensorRT-LLM, distillation and two-GPU training runs. Code is in [`llm/`](llm/), results and training logs are in [`docs/llm/`](docs/llm/README.md).
+The pipeline runs from data validation through class-weighted training on 13,083 samples to ONNX export, a FastAPI service and a Streamlit dashboard.
 
 ![The dashboard classifying a typed message: intent, confidence, the next two candidates and the words the answer leaned on](docs/demo.gif)
 
 *A message typed into the dashboard and its answer: the intent, the two runners-up and how much each word mattered. Full quality: [`docs/demo.mp4`](docs/demo.mp4).*
+
+**The LLM work is in this repo too:** a QLoRA fine-tune of Qwen2.5 1.5B served with vLLM and Transformers, then DPO, SGLang, TensorRT-LLM, distillation and two-GPU training runs. Code is in [`llm/`](llm/), results and training logs are in [`docs/llm/`](docs/llm/README.md).
 
 ## Try it
 
