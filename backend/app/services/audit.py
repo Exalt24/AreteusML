@@ -10,7 +10,7 @@ from pathlib import Path
 from fastapi.concurrency import run_in_threadpool
 from loguru import logger
 from sqlalchemy import Column, DateTime, Integer, String, Text, create_engine, func, text
-from sqlalchemy.orm import DeclarativeBase, Session
+from sqlalchemy.orm import DeclarativeBase, Query, Session
 
 from backend.app.core.config import settings
 
@@ -160,7 +160,7 @@ def _model_labels(session: Session, wanted: set[str]) -> dict[str, int]:
     found: dict[str, int] = {}
     if not wanted:
         return found
-    logged = session.query(AuditLog.details).filter(AuditLog.action == "prediction").order_by(AuditLog.id.desc())
+    logged: Query = session.query(AuditLog.details).filter(AuditLog.action == "prediction").order_by(AuditLog.id.desc())
     for (details,) in logged.yield_per(1000):
         prediction = json.loads(details)["prediction"]
         if (prediction_id := prediction.get("prediction_id")) in wanted:
@@ -173,8 +173,8 @@ def _model_labels(session: Session, wanted: set[str]) -> dict[str, int]:
 def _standing(session: Session) -> list:
     """The corrections that hold: the latest one for each prediction, unless it only repeats the model's
     own intent, which confirms the answer or takes an earlier correction back."""
-    latest = session.query(func.max(FeedbackLog.id)).group_by(FeedbackLog.prediction_id)
-    rows = (
+    latest: Query = session.query(func.max(FeedbackLog.id)).group_by(FeedbackLog.prediction_id)
+    rows: list = (
         session.query(FeedbackLog.prediction_id, FeedbackLog.correct_label, FeedbackLog.correct_label_name)
         .filter(FeedbackLog.id.in_(latest))
         .all()
