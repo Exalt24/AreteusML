@@ -37,18 +37,6 @@ setTimeout(show, 300, Date.now());
 </script>"""
 
 
-# Run after a new sort. The last table on the page is the per intent one.
-TABLE_TOP = """<script>/* sort {run} */
-{{
-const top = (started) => {{
-  [...document.querySelectorAll('[data-testid="stMain"] .dvn-scroller')].pop()?.scrollTo(0, 0);
-  if (Date.now() - started < 1000) setTimeout(top, 250, started);
-}};
-setTimeout(top, 100, Date.now());
-}}
-</script>"""
-
-
 # Run in the browser once per page change. The number makes each script new, so it runs again.
 ARRIVE = """<script>/* turn {turn} */
 // A block of its own: the page keeps every script, so a bare const would clash on the second run.

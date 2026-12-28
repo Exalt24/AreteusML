@@ -9,7 +9,6 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 from options import PLOTLY_LAYOUT, PUBLISHED, TRAIN, artifacts_dir, in_process, modernbert_dir
-from page_scripts import TABLE_TOP
 from shared import (
     download_table,
     empty_state,
@@ -24,9 +23,9 @@ from shared import (
 
 
 def new_sort() -> None:
-    """The table keeps where it was scrolled to, which after a new sort is the middle of another list."""
+    """A press on a column name, and where the table was scrolled to, are kept by the table itself and would
+    carry over to the next choice in Sort by. Counting the choices gives each one a new table."""
     st.session_state["sorts"] = st.session_state.get("sorts", 0) + 1
-    st.session_state["new_sort"] = st.session_state["sorts"]
 
 
 # The column and direction behind each choice; no column means the intent names.
@@ -211,29 +210,28 @@ def page_overview() -> None:
                 else "The per intent file holds no rows. Run the step that made it again."
             )
         else:
-            st.dataframe(
-                # Shown as words; the download keeps the model's own labels.
-                per_class.assign(**{per_class.columns[0]: per_class.iloc[:, 0].astype(str).map(readable)}),
-                width="stretch",
-                hide_index=True,
-                height=400,
-                # A phone shows the first two columns: the name, wide enough to tell intents apart, and the score
-                # the table is sorted by.
-                column_order=(
-                    per_class.columns[0],
-                    score,
-                    *(c for c in ("f1-score", "precision", "recall", "support") if c != score),
-                ),
-                column_config={
-                    per_class.columns[0]: st.column_config.TextColumn("intent", width=270),
-                    "f1-score": st.column_config.NumberColumn("F1", format="percent"),
-                    "precision": st.column_config.NumberColumn(format="percent"),
-                    "recall": st.column_config.NumberColumn(format="percent"),
-                    "support": st.column_config.NumberColumn("messages", format="%d"),
-                },
-            )
+            with st.container(key=f"per_class_order_{st.session_state.get('sorts', 0)}"):
+                st.dataframe(
+                    # Shown as words; the download keeps the model's own labels.
+                    per_class.assign(**{per_class.columns[0]: per_class.iloc[:, 0].astype(str).map(readable)}),
+                    width="stretch",
+                    hide_index=True,
+                    height=400,
+                    # A phone shows the first two columns: the name, wide enough to tell intents apart, and the score
+                    # the table is sorted by.
+                    column_order=(
+                        per_class.columns[0],
+                        score,
+                        *(c for c in ("f1-score", "precision", "recall", "support") if c != score),
+                    ),
+                    column_config={
+                        per_class.columns[0]: st.column_config.TextColumn("intent", width=270),
+                        "f1-score": st.column_config.NumberColumn("F1", format="percent"),
+                        "precision": st.column_config.NumberColumn(format="percent"),
+                        "recall": st.column_config.NumberColumn(format="percent"),
+                        "support": st.column_config.NumberColumn("messages", format="%d"),
+                    },
+                )
             download_table(per_class, "per_class_metrics.csv", "per_class")
-            if turn := st.session_state.pop("new_sort", 0):
-                st.html(TABLE_TOP.format(run=turn), unsafe_allow_javascript=True)
     else:
         empty_state("per-intent scores", TRAIN)

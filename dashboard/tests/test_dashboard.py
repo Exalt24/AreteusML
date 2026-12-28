@@ -1297,9 +1297,9 @@ def test_a_rows_correction_is_said_and_only_when_there_is_one(monkeypatch):
     assert said == [f"You corrected this to: {answers.readable(LABEL_NAMES[0])}."]
 
 
-def test_a_new_sort_sends_the_table_to_its_top_once():
+def test_each_choice_of_order_starts_a_new_table():
     at = run("Overview")
-    at.selectbox(key="per_class_sort").set_value("Lowest recall first").run()
-    assert not at.exception, at.exception
-    assert at.session_state["sorts"] == 1
-    assert "new_sort" not in at.session_state
+    for turn, order in enumerate(("Lowest recall first", "Intent name, A to Z"), 1):
+        at.selectbox(key="per_class_sort").set_value(order).run()
+        assert not at.exception, at.exception
+        assert at.session_state["sorts"] == turn
