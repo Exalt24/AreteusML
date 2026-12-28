@@ -6,6 +6,7 @@ import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
+from fastapi.concurrency import run_in_threadpool
 from loguru import logger
 from sqlalchemy import Column, DateTime, Integer, String, Text, create_engine, text
 from sqlalchemy.orm import DeclarativeBase, Session
@@ -97,76 +98,88 @@ async def log_feedback(
     comment: str | None = None,
 ) -> str:
     """Save a correction and return its ID. Raises when nothing was stored."""
-    feedback_id = uuid.uuid4().hex
-    engine = _get_engine()
-    with Session(engine) as session:
-        fb = FeedbackLog(
-            feedback_id=feedback_id,
-            prediction_id=prediction_id,
-            correct_label=correct_label,
-            correct_label_name=correct_label_name,
-            comment=comment,
-        )
-        session.add(fb)
 
-        audit = AuditLog(
-            action="feedback",
-            details=json.dumps(
-                {
-                    "feedback_id": feedback_id,
-                    "prediction_id": prediction_id,
-                    "correct_label": correct_label,
-                }
-            ),
-        )
-        session.add(audit)
-        session.commit()
-    return feedback_id
+    def work():
+        feedback_id = uuid.uuid4().hex
+        engine = _get_engine()
+        with Session(engine) as session:
+            fb = FeedbackLog(
+                feedback_id=feedback_id,
+                prediction_id=prediction_id,
+                correct_label=correct_label,
+                correct_label_name=correct_label_name,
+                comment=comment,
+            )
+            session.add(fb)
+
+            audit = AuditLog(
+                action="feedback",
+                details=json.dumps(
+                    {
+                        "feedback_id": feedback_id,
+                        "prediction_id": prediction_id,
+                        "correct_label": correct_label,
+                    }
+                ),
+            )
+            session.add(audit)
+            session.commit()
+        return feedback_id
+
+    return await run_in_threadpool(work)
 
 
 async def get_feedback_stats() -> dict:
     """Get feedback statistics. Raises when they cannot be read."""
-    engine = _get_engine()
-    with Session(engine) as session:
-        from sqlalchemy import func
 
-        total = session.query(func.count(FeedbackLog.id)).scalar() or 0
+    def work():
+        engine = _get_engine()
+        with Session(engine) as session:
+            from sqlalchemy import func
 
-        top_classes = (
-            session.query(
-                FeedbackLog.correct_label,
-                FeedbackLog.correct_label_name,
-                func.count(FeedbackLog.id).label("count"),
+            total = session.query(func.count(FeedbackLog.id)).scalar() or 0
+
+            top_classes = (
+                session.query(
+                    FeedbackLog.correct_label,
+                    FeedbackLog.correct_label_name,
+                    func.count(FeedbackLog.id).label("count"),
+                )
+                .group_by(FeedbackLog.correct_label, FeedbackLog.correct_label_name)
+                .order_by(func.count(FeedbackLog.id).desc())
+                .limit(10)
+                .all()
             )
-            .group_by(FeedbackLog.correct_label, FeedbackLog.correct_label_name)
-            .order_by(func.count(FeedbackLog.id).desc())
-            .limit(10)
-            .all()
-        )
 
-        return {
-            "total_corrections": total,
-            "top_corrected_classes": [
-                {"label": r[0], "label_name": r[1] or f"class_{r[0]}", "count": r[2]} for r in top_classes
-            ],
-        }
+            return {
+                "total_corrections": total,
+                "top_corrected_classes": [
+                    {"label": r[0], "label_name": r[1] or f"class_{r[0]}", "count": r[2]} for r in top_classes
+                ],
+            }
+
+    return await run_in_threadpool(work)
 
 
 async def get_recent_audit_logs(limit: int = 50) -> list[dict]:
     """Get recent audit log entries."""
-    try:
-        engine = _get_engine()
-        with Session(engine) as session:
-            entries = session.query(AuditLog).order_by(AuditLog.id.desc()).limit(limit).all()
-            return [
-                {
-                    "id": e.id,
-                    "action": e.action,
-                    "details": e.details,
-                    "created_at": e.created_at.isoformat() if e.created_at else "",
-                }
-                for e in entries
-            ]
-    except Exception as e:
-        logger.warning(f"Failed to get audit logs: {e}")
-        return []
+
+    def work():
+        try:
+            engine = _get_engine()
+            with Session(engine) as session:
+                entries = session.query(AuditLog).order_by(AuditLog.id.desc()).limit(limit).all()
+                return [
+                    {
+                        "id": e.id,
+                        "action": e.action,
+                        "details": e.details,
+                        "created_at": e.created_at.isoformat() if e.created_at else "",
+                    }
+                    for e in entries
+                ]
+        except Exception as e:
+            logger.warning(f"Failed to get audit logs: {e}")
+            return []
+
+    return await run_in_threadpool(work)

@@ -82,14 +82,16 @@ app.add_middleware(SecurityHeadersMiddleware)
 async def metrics_middleware(request: Request, call_next):
     """Track request count and latency for Prometheus."""
     start = time.perf_counter()
-    response: Response = await call_next(request)
-    duration = time.perf_counter() - start
-    # The route, not the raw address: every made up address would otherwise be kept in memory for good.
-    route = request.scope.get("route")
-    endpoint = getattr(route, "path", "other")
-    REQUEST_COUNT.labels(method=request.method, endpoint=endpoint, status=response.status_code).inc()
-    REQUEST_LATENCY.labels(method=request.method, endpoint=endpoint).observe(duration)
-    return response
+    status = 500  # what a caller gets when the handler raises
+    try:
+        response: Response = await call_next(request)
+        status = response.status_code
+        return response
+    finally:
+        # The route, not the raw address: every made up address would otherwise be kept in memory for good.
+        endpoint = getattr(request.scope.get("route"), "path", "other")
+        REQUEST_COUNT.labels(method=request.method, endpoint=endpoint, status=status).inc()
+        REQUEST_LATENCY.labels(method=request.method, endpoint=endpoint).observe(time.perf_counter() - start)
 
 
 # Routes

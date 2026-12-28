@@ -1,7 +1,7 @@
 """Pandera schema validation for Banking77 dataset."""
 
 import pandas as pd
-import pandera as pa
+import pandera.pandas as pa
 from loguru import logger
 
 from ml.utils.reproducibility import SEED, set_seed

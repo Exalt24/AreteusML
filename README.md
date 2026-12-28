@@ -93,6 +93,8 @@ areteusml/
 ├── results/             # Reports of the published run, shown by the dashboard
 ├── notebooks/           # Kaggle training script
 ├── scripts/             # Model download, drift reports, prediction generation, run_all
+├── llm/                 # QLoRA, DPO, distillation and serving runs
+├── runpod/              # GPU benchmarks on rented pods
 ├── docs/                # API, training and run notes, model card
 ├── Makefile             # install, dev, lint, test, train, serve, docker targets
 ├── docker-compose.yml   # Full stack: API, Redis, Dashboard, Prometheus, Grafana
@@ -132,7 +134,7 @@ Trains SVM, Logistic Regression, and Random Forest with TF-IDF features. Results
 uv run python -m ml.training.train
 ```
 
-Fine-tunes `answerdotai/ModernBERT-base` with class-weighted cross-entropy loss. On a card with 12 GB or more it uses batches of 16; below that it uses batches of 2 with gradient checkpointing and the Adafactor optimizer so that a 6 GB card can run it. The published run took under 6 minutes on an RTX 5070 Ti. Model saved to `ml/models/production/`, metrics to `artifacts/modernbert/`.
+Fine-tunes `answerdotai/ModernBERT-base` with class-weighted cross-entropy loss. On a card with 12 GB or more it uses batches of 16; below that it uses batches of 2 with gradient checkpointing and the Adafactor optimizer to use less memory. The published run took under 6 minutes on an RTX 5070 Ti. Model saved to `ml/models/production/`, metrics to `artifacts/modernbert/`.
 
 ### Export to ONNX
 
@@ -211,7 +213,7 @@ The trained PyTorch model is exported to ONNX and quantized to INT8 using dynami
 
 ## Fine-tuning a small LLM with QLoRA, serving it and testing it against its base model
 
-The Banking77 task again, this time with a chat model that must answer with one of the 77 intent names. `llm/train_qlora.py` trains a LoRA adapter on Qwen2.5-1.5B-Instruct loaded in 4-bit NF4 with bitsandbytes in a plain PyTorch loop, `llm/serve.py` merges the adapter and serves it with Hugging Face Transformers behind a FastAPI chat endpoint that batches requests, `llm/train_unsloth.py` repeats the training through Unsloth, `llm/merge.py` writes the merged model so vLLM can load it, and `llm/evaluate.py` scores every model on 1,963 test rows from a stratified 70/15/15 split of all 13,083 messages (not the official test file above). On the local RTX 5070 Ti (2026-12-19), trained on 1,000 of the 9,158 training rows for one epoch in 396 seconds:
+The Banking77 task again, this time with a chat model that must answer with one of the 77 intent names. `llm/train_qlora.py` trains a LoRA adapter on Qwen2.5-1.5B-Instruct loaded in 4-bit NF4 with bitsandbytes in a plain PyTorch loop, `llm/serve.py` serves it behind a batching FastAPI chat endpoint, `llm/train_unsloth.py` repeats the training through Unsloth, and `llm/evaluate.py` scores every model on 1,963 test rows from a stratified 70/15/15 split of all 13,083 messages (not the official test file above). On the local RTX 5070 Ti (2026-12-19), trained on 1,000 of the 9,158 training rows for one epoch in 396 seconds:
 
 | Model and server | Accuracy | F1 macro | Answers that are not an intent name | Requests per second |
 |------------------|----------|----------|-------------------------------------|---------------------|
@@ -234,6 +236,7 @@ Later runs, each written up with its commands and limits in [`docs/llm/more-runs
 
 - [GPU inference on RunPod](docs/runpod-inference.md)
 - [Experiment tracking, model registry and a Keras baseline](docs/experiment-tracking.md)
+- [Why these tools](docs/decisions/)
 
 ## Tech Stack
 
@@ -256,7 +259,7 @@ Later runs, each written up with its commands and limits in [`docs/llm/more-runs
 | Containerization | Docker, Docker Compose |
 | Linting | Ruff |
 | Testing | pytest (more than 200; integration tests run when API_URL names a running API) |
-| CI | GitHub Actions: ruff, pytest with coverage, pip-audit (no deploy workflow) |
+| CI | GitHub Actions: ruff, pytest with coverage, pip-audit, a Docker start that classifies a message |
 
 ## Credits
 

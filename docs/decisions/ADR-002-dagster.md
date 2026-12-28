@@ -2,7 +2,7 @@
 
 ## Context
 
-Need an ML pipeline orchestrator to manage data ingestion, training, evaluation, and export steps. Candidates evaluated: Airflow, Prefect, Dagster.
+Need an ML pipeline orchestrator to manage data ingestion, training, evaluation, and export steps. Candidates considered: Airflow, Prefect, Dagster.
 
 ## Decision
 

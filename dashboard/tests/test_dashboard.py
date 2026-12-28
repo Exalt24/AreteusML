@@ -606,6 +606,19 @@ def test_downloaded_text_cannot_run_as_a_spreadsheet_formula():
     assert app.spreadsheet_safe(-0.5) == -0.5
 
 
+def test_a_csv_gets_its_other_columns_back_beside_the_right_answers():
+    data = b"ticket,text,intent\n7,first,x\n8,,y\n9,=second,z\n"
+    messages, others = app.read_upload("a.csv", data)
+    assert messages == ["first", "=second"]
+    rows = [{**prediction(confidence=0.9), "text": "first"}, {**prediction(confidence=0.2), "text": "=second"}]
+
+    complete = app.with_file_columns(app.results_table(rows), others)
+
+    assert list(complete["message"]) == ["=second", "first"]  # least sure first
+    assert list(complete["ticket"]) == ["9", "7"]
+    assert list(complete["file intent"]) == ["z", "x"]
+
+
 def test_a_refused_run_is_also_said_in_a_toast():
     at = run("Inference")
     next(b for b in at.button if b.label == "Predict").click().run()

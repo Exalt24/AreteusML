@@ -1,2 +1,6 @@
 # The run logs under docs/llm/logs are published evidence that docs/llm links to, not runtime state.
 docs/llm/logs/*.log tracked-runtime-ok
+# A generated sample report, so it does not count as the project's code.
+dashboard/reports/evidently_report.html linguist-generated=true
+# The notebook keeps its charts, which are not code either.
+ml/notebooks/*.ipynb linguist-documentation=true

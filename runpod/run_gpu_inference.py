@@ -41,7 +41,7 @@ UA = "areteusml-runpod-bench/1.0"
 BOOT = (
     "mkdir -p /out && cd /out && (python -m http.server 8000 --directory /out &) && "
     "echo $POD_SCRIPT_B64 | base64 -d > /tmp/pod_benchmark.py && "
-    "pip install -q transformers pandas pyarrow scikit-learn loguru > /out/pip.log 2>&1 ; "
+    "pip install -q transformers pandas pyarrow scikit-learn loguru pandera > /out/pip.log 2>&1 ; "
     "python /tmp/pod_benchmark.py > /out/pod.log 2>&1 ; sleep infinity"
 )
 

@@ -23,7 +23,8 @@ from loguru import logger
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DASHBOARD_DIR = Path(__file__).parent
 CSS_FILE = DASHBOARD_DIR / "css" / "custom.css"
-API_URL = os.getenv("API_URL", "http://localhost:8000")
+# The address, not the name: on Windows `localhost` tries IPv6 first and loses two seconds a call.
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
 
 # The reports of the published run are committed here, so a fresh checkout has something to show.
 PUBLISHED = PROJECT_ROOT / "results"
@@ -196,6 +197,11 @@ def split_messages(text: str, one_per_line: bool) -> list[str]:
 
 def messages_from_file(name: str, data: bytes) -> list[str]:
     """Messages from an uploaded .txt (one per line) or .csv (a `text` column, else the first column)."""
+    return read_upload(name, data)[0]
+
+
+def read_upload(name: str, data: bytes) -> tuple[list[str], pd.DataFrame | None]:
+    """The messages in a file, and a CSV's other columns for the same rows, so they can be given back."""
     try:
         decoded = data.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
@@ -216,8 +222,12 @@ def messages_from_file(name: str, data: bytes) -> list[str]:
                 "or add it as a .txt file."
             )
         named = {str(c).strip().lower(): c for c in frame.columns}
+        others = None
         if "text" in named:
-            values = list(frame[named["text"]].dropna())
+            column = named["text"]
+            kept = frame[frame[column].str.strip() != ""]
+            values = list(kept[column])
+            others = kept.drop(columns=[column]).reset_index(drop=True)
         elif len(frame.columns) == 1:
             heading = str(frame.columns[0]).strip()
             if heading.lower() != "text" and "text" in [p.strip().lower() for p in re.split(r"[;\t]", heading)]:
@@ -227,8 +237,17 @@ def messages_from_file(name: str, data: bytes) -> list[str]:
                 values = [heading, *values]  # no heading row: the first line is a message too
         else:
             raise ValueError("That CSV has several columns and none is named text. Rename the message column to text.")
-        return [str(v).strip() for v in values if str(v).strip()]
-    return split_messages(decoded, one_per_line=True)
+        return [str(v).strip() for v in values if str(v).strip()], others
+    return split_messages(decoded, one_per_line=True), None
+
+
+def with_file_columns(table: pd.DataFrame, others: pd.DataFrame | None) -> pd.DataFrame:
+    """The results with the uploaded file's own columns beside them, matched by place in the file."""
+    if others is None or len(others.columns) == 0 or len(others) != len(table):
+        return table
+    theirs = others.iloc[table["row"] - 1].reset_index(drop=True)
+    theirs.columns = [spreadsheet_safe(f"file {c}" if c in table.columns else str(c)) for c in theirs.columns]
+    return pd.concat([table.reset_index(drop=True), theirs], axis=1)
 
 
 def check_messages(messages: list[str]) -> str | None:
@@ -674,7 +693,9 @@ def page_inference() -> None:
     actions = st.container()  # Predict sits right under the box; the file controls follow it
     with st.expander("Or add a file"):
         uploaded = st.file_uploader(
-            "A .txt with one message per line, or a .csv with a column named text", type=["txt", "csv"]
+            "A .txt with one message per line, or a .csv with a column named text (its other columns come back "
+            "in the download)",
+            type=["txt", "csv"],
         )
         # The mark at the start makes Excel open and save it as UTF-8, so accents and currency signs survive.
         st.download_button(
@@ -686,13 +707,14 @@ def page_inference() -> None:
             st.info(f"Predict will classify {uploaded.name}, not the box. Remove the file to use the box.")
         predict = st.button("Predict", type="primary")
 
+    answered = False
     if predict:
+        others = None
         try:
-            messages = (
-                messages_from_file(uploaded.name, uploaded.getvalue())
-                if uploaded is not None
-                else split_messages(text, one_per_line)
-            )
+            if uploaded is not None:
+                messages, others = read_upload(uploaded.name, uploaded.getvalue())
+            else:
+                messages = split_messages(text, one_per_line)
             problem = check_messages(messages)
             if uploaded is not None and not messages:
                 problem = f"{uploaded.name} holds no messages. Add some, or remove the file."
@@ -712,6 +734,7 @@ def page_inference() -> None:
                     st.session_state["results"] = classify(messages)
                     words, left_out = words_behind(messages[0]) if len(messages) == 1 else ([], 0)
                     st.session_state["words"], st.session_state["words_left_out"] = words, left_out
+                st.session_state["file_columns"] = others
                 st.session_state["run_number"] = st.session_state.get("run_number", 0) + 1
                 single = len(messages) == 1
                 st.session_state["feedback_id_box"] = (
@@ -719,6 +742,7 @@ def page_inference() -> None:
                 )
                 start_correction(st.session_state["feedback_id_box"])
                 announce(st.session_state["results"])
+                answered = True
             except (httpx.HTTPError, ValueError) as exc:
                 logger.error(f"Inference failed: {exc}")
                 st.error(plain_error(exc))
@@ -728,6 +752,8 @@ def page_inference() -> None:
                     st.caption("The result below is from your last successful run.")
 
     show_results(st.session_state.get("results"))
+    if answered:
+        st.html(SHOW_ANSWER.format(run=st.session_state["run_number"]), unsafe_allow_javascript=True)
 
 
 def words_behind(message: str) -> tuple[list[dict], int]:
@@ -839,7 +865,8 @@ def show_results(rows: list[dict] | None) -> None:
             st.text(row["message"])
             st.caption(f"The model said {row['intent']}, {row['confidence %']:.0f}% sure.")
             st.button("Correct this one", on_click=go_correct, args=(table.iloc[chosen[0]]["prediction ID"],))
-    download_table(table, "predictions.csv", "predictions")
+    complete = with_file_columns(table, st.session_state.get("file_columns"))
+    download_table(complete, "predictions.csv", "predictions")
 
 
 def label_names() -> list[tuple[int, str]]:
@@ -947,7 +974,9 @@ def page_explainability() -> None:
     )
     if report_path.exists():
         st.download_button("Download the report", report_path.read_bytes(), "drift_report.html", "text/html")
-        st.iframe(report_path, height=800, alt="Evidently drift report")
+        # The one rule lets the report's table scroll sideways, so a phone can reach the drift column.
+        report = report_path.read_text(encoding="utf-8") + "<style>.MuiCardContent-root{overflow-x:auto}</style>"
+        st.iframe(report, height=800, alt="Evidently drift report")
     else:
         st.info("No drift report yet. Build one with `python scripts/generate_drift_report.py`, then reload the page.")
 
@@ -1090,6 +1119,22 @@ def remember_page() -> None:
     """Keep the open page in the address, so a reload comes back to it."""
     st.query_params["page"] = st.session_state["page"]
     st.session_state["page_turns"] = st.session_state.get("page_turns", 0) + 1
+
+
+# Run after a successful Predict. The number makes each script new, so it runs again.
+SHOW_ANSWER = """<script>/* run {run} */
+{{
+const show = (started) => {{
+  const heading = [...document.querySelectorAll('h3')].find((h) => h.textContent.trim() === 'Prediction');
+  if (!heading) {{ if (Date.now() - started < 3000) setTimeout(show, 100, started); return; }}
+  if (heading.getBoundingClientRect().top < window.innerHeight * 0.6) return;  // the answer is already in view
+  heading.tabIndex = -1;
+  heading.focus({{preventScroll: true}});
+  heading.scrollIntoView();
+}};
+setTimeout(show, 300, Date.now());
+}}
+</script>"""
 
 
 # Run in the browser once per page change. The number makes each script new, so it runs again.

@@ -19,4 +19,4 @@
 
 **Early stopping:** Monitors validation F1 macro with patience of 3 epochs. Best checkpoint is restored automatically.
 
-**Small cards:** below 12 GB, gradient checkpointing and a batch of 2 reduce memory use so a 6 GB card can train it.
+**Small cards:** below 12 GB it uses batches of 2, gradient checkpointing and Adafactor to reduce memory use.

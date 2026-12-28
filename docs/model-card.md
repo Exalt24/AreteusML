@@ -1,6 +1,6 @@
 # Model Card: AreteusML Banking Intent Classifier
 
-**Generated:** 2026-12-28 08:46 UTC
+**Generated:** 2026-12-28 09:08 UTC
 
 ## Model Description
 
@@ -118,8 +118,6 @@ Under the EU AI Act framework:
   should be informed they are interacting with an AI system.
 - **Human oversight:** A human-in-the-loop is recommended for any
   consequential decisions based on model predictions.
-- **Documentation:** This model card serves as part of the technical
-  documentation requirement.
 - **Data governance:** Training data (Banking77, CC BY 4.0, PolyAI) is publicly
   available.
 

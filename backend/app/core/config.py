@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     postgres_db: str = "areteusml"
 
     # Redis
-    redis_host: str = "localhost"
+    redis_host: str = "127.0.0.1"
     redis_port: int = 6379
     redis_password: str = ""
 

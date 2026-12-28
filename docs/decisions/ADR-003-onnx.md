@@ -2,7 +2,7 @@
 
 ## Context
 
-Need optimized inference for serving. Candidates evaluated: TorchServe, Triton Inference Server, ONNX Runtime.
+Need optimized inference for serving. Candidates considered: TorchServe (since archived), Triton Inference Server, ONNX Runtime.
 
 ## Decision
 

@@ -7,7 +7,7 @@
 # same files run_gpu_inference.py reads back from a pod it creates itself.
 FROM runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04
 
-RUN pip install --no-cache-dir transformers pandas pyarrow scikit-learn loguru
+RUN pip install --no-cache-dir transformers pandas pyarrow scikit-learn loguru pandera
 
 WORKDIR /workspace/AreteusML
 COPY ml ./ml

@@ -103,7 +103,10 @@ def _load() -> dict:
     tokenizer_path = pytorch_dir if has_pytorch else onnx_dir
 
     logger.info(f"Loading tokenizer from {tokenizer_path}")
-    tokenizer = AutoTokenizer.from_pretrained(str(tokenizer_path))
+    try:
+        tokenizer = AutoTokenizer.from_pretrained(str(tokenizer_path))
+    except Exception as e:  # a cut short file raises a plain Exception
+        raise OSError(f"The tokenizer in {tokenizer_path} could not be loaded: {e}") from e
 
     # Try ONNX first, fall back to PyTorch
     try:

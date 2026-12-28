@@ -62,9 +62,18 @@ def download(url: str = URL, sha256: str = SHA256, target: Path = TARGET) -> Pat
     return target
 
 
-if __name__ == "__main__":
+def main() -> None:
     try:
         make_mounted_folders()
         download()
+    except PermissionError as error:
+        sys.exit(
+            f"Could not write the model: {error}. Docker on Linux creates a missing folder as root; "
+            'run `sudo chown -R "$USER" ml/models` and try again.'
+        )
     except (OSError, ValueError) as error:
         sys.exit(f"Could not fetch the model: {error}")
+
+
+if __name__ == "__main__":
+    main()

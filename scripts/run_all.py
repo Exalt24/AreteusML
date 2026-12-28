@@ -185,7 +185,7 @@ def save_pid_file():
 
 
 def check_health(name: str) -> bool:
-    url = SERVICES[name]["url"]
+    url = SERVICES[name]["url"].replace("localhost", "127.0.0.1")  # `localhost` tries IPv6 first
     try:
         urllib.request.urlopen(url, timeout=2)  # noqa: S310
         return True
