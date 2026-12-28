@@ -471,3 +471,11 @@ def test_the_arrival_script_keeps_its_names_to_itself():
     script = app.ARRIVE.format(turn=1, to_results="false")
     body = [line for line in script.splitlines()[1:-1] if not line.startswith("//")]
     assert body[0] == "{" and body[-1] == "}"
+
+
+def test_the_template_comes_back_through_the_upload():
+    data = app.TEMPLATE_CSV.encode("utf-8-sig")
+    assert app.messages_from_file("messages_template.csv", data) == [
+        "My card has not arrived yet",
+        "How do I change my PIN?",
+    ]

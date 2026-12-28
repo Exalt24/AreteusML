@@ -589,7 +589,10 @@ def page_inference() -> None:
         uploaded = st.file_uploader(
             "A .txt with one message per line, or a .csv with a column named text", type=["txt", "csv"]
         )
-        st.download_button("Download the CSV template", TEMPLATE_CSV, "messages_template.csv", "text/csv")
+        # The mark at the start makes Excel open and save it as UTF-8, so accents and currency signs survive.
+        st.download_button(
+            "Download the CSV template", TEMPLATE_CSV.encode("utf-8-sig"), "messages_template.csv", "text/csv"
+        )
 
     with actions:
         if uploaded is not None:
