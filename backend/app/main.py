@@ -93,10 +93,10 @@ async def metrics_middleware(request: Request, call_next):
 
 
 # Routes
-app.include_router(predict.router, prefix="/predict", tags=["Predictions"])
-app.include_router(model.router, prefix="/model", tags=["Model"])
-app.include_router(feedback.router, prefix="/feedback", tags=["Feedback"])
-app.include_router(admin.router, prefix="/admin", tags=["Admin"])
+app.include_router(predict.router, tags=["Predictions"])
+app.include_router(model.router, tags=["Model"])
+app.include_router(feedback.router, tags=["Feedback"])
+app.include_router(admin.router, tags=["Admin"])
 
 
 @app.get("/health")

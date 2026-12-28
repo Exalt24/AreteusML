@@ -589,7 +589,12 @@ def test_a_missing_model_says_how_to_get_one():
     request = httpx.Request("POST", "http://localhost:8000/predict")
     error = httpx.HTTPStatusError("503", request=request, response=httpx.Response(503, request=request))
     said = app.plain_error(error)
-    assert "no trained model" in said and "ml.data.load_data" in said and "ml.training.train" in said
+    assert (
+        "no model" in said
+        and "download_model.py" in said
+        and "ml.data.load_data" in said
+        and "ml.training.train" in said
+    )
 
 
 def test_downloaded_text_cannot_run_as_a_spreadsheet_formula():

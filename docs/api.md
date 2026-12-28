@@ -5,22 +5,22 @@
 ```bash
 curl -X POST http://localhost:8000/predict \
   -H "Content-Type: application/json" \
-  -d '{"text": "I want to know when my card will arrive"}'
+  -d '{"text": "where is my card"}'
 ```
 
 ```json
 {
   "label": 11,
-  "confidence": 0.94,
+  "confidence": 0.8325,
   "label_name": "card_arrival",
   "prediction_id": "a1b2c3d4e5f6...",
-  "latency_ms": 8.7,
+  "latency_ms": 7.98,
   "low_confidence": false,
   "message": null,
   "alternatives": [
-    {"label_name": "card_arrival", "confidence": 0.94},
-    {"label_name": "card_delivery_estimate", "confidence": 0.04},
-    {"label_name": "lost_or_stolen_card", "confidence": 0.01}
+    {"label_name": "card_arrival", "confidence": 0.8325},
+    {"label_name": "order_physical_card", "confidence": 0.035},
+    {"label_name": "card_delivery_estimate", "confidence": 0.0226}
   ]
 }
 ```

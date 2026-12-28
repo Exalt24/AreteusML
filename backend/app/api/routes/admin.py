@@ -11,7 +11,7 @@ from backend.app.core.security import create_access_token, get_current_user
 from backend.app.middleware.rate_limit import limiter
 from backend.app.services.audit import get_recent_audit_logs
 
-router = APIRouter()
+router = APIRouter(prefix="/admin")
 
 
 class TokenRequest(BaseModel):

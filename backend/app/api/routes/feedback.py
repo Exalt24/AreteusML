@@ -10,7 +10,7 @@ from backend.app.middleware.rate_limit import limiter
 from backend.app.services.audit import get_feedback_stats, log_feedback
 from ml.training.labels import LABEL_NAMES
 
-router = APIRouter()
+router = APIRouter(prefix="/feedback")
 
 
 def _whole_characters(text):

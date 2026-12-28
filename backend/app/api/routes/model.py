@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from backend.app.core.model_loader import get_model, model_state, reload_model
 from backend.app.core.security import get_current_user
 
-router = APIRouter()
+router = APIRouter(prefix="/model")
 
 
 class ModelInfo(BaseModel):

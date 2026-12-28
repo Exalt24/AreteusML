@@ -3,7 +3,7 @@
 ![CI](https://github.com/Exalt24/AreteusML/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
-![Tests](https://img.shields.io/badge/Tests-217%20collected-blue)
+![Tests](https://img.shields.io/badge/Tests-200%2B-blue)
 
 ML pipeline for Banking77 intent classification, from data validation through ONNX-optimized serving. Fine-tunes ModernBERT-base on 77 banking intent classes (13,083 samples) with class-weighted loss, scores 93.2% on the official test set, exports to ONNX INT8 for about 7 ms per message on a desktop CPU (PyTorch takes about 20 ms), and serves predictions through a FastAPI REST API with a Streamlit dashboard.
 
@@ -18,7 +18,8 @@ ML pipeline for Banking77 intent classification, from data validation through ON
 The trained model is published with the repo, so no GPU or training is needed. With Docker and Python installed:
 
 ```bash
-git clone https://github.com/Exalt24/AreteusML && cd AreteusML
+git clone https://github.com/Exalt24/AreteusML
+cd AreteusML
 python3 scripts/download_model.py   # `python` on Windows. The INT8 model from the model-v1 release, 180 MB
 docker compose up --build
 ```
@@ -195,7 +196,7 @@ The trained PyTorch model is exported to ONNX and quantized to INT8 using dynami
 
 - English only, and only the 77 Banking77 intents.
 - There is no "none of these" answer: a message about something else still gets the closest intent, so check the confidence.
-- Messages are cut at 64 tokens.
+- Training cut messages at 64 tokens. The API reads up to 512, so scores on long messages were never measured.
 
 ## Fine-tuning a small LLM with QLoRA, serving it and testing it against its base model
 
@@ -243,5 +244,5 @@ Later runs, each written up with its commands and limits in [`docs/llm/more-runs
 | Data Versioning | DVC |
 | Containerization | Docker, Docker Compose |
 | Linting | Ruff |
-| Testing | pytest (217 collected; integration tests need a running API and are skipped otherwise) |
+| Testing | pytest (more than 200; integration tests need a running API and are skipped otherwise) |
 | CI | GitHub Actions: ruff, pytest with coverage, pip-audit (no deploy workflow) |

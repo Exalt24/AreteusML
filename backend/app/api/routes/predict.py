@@ -21,7 +21,7 @@ from monitoring.performance_tracker import PerformanceTracker
 _tracker = PerformanceTracker()
 _alert_manager = AlertManager()
 
-router = APIRouter()
+router = APIRouter(prefix="/predict")
 
 CONFIDENCE_THRESHOLD = 0.5
 

@@ -109,6 +109,16 @@ def test_a_refused_request_with_half_an_emoji_is_not_a_crash(test_client, path, 
     assert reply.status_code < 500 or reply.status_code == 503
 
 
+def test_each_route_is_counted_under_its_whole_path(test_client):
+    test_client.get("/model/info")
+    test_client.post("/feedback", json={"prediction_id": "abc", "correct_label": 999})
+    metrics = test_client.get("/metrics").text
+
+    assert 'endpoint="/model/info"' in metrics
+    assert 'endpoint="/feedback"' in metrics
+    assert 'endpoint=""' not in metrics
+
+
 def test_made_up_addresses_share_one_metric_label(test_client):
     for i in range(3):
         test_client.get(f"/nothing-here-{i}")

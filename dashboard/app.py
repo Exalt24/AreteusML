@@ -257,8 +257,8 @@ def plain_error(exc: Exception) -> str:
         if code == 503 and "/predict" in exc.request.url.path:
             data_step, train_step = TRAIN.split("\n")
             return (
-                "The API has no trained model yet. In the project folder run "
-                f"`{data_step}` and then `{train_step}`, and try again."
+                "The API has no model yet. In the project folder run `python3 scripts/download_model.py` "
+                f"(`python` on Windows), or train your own with `{data_step}` and then `{train_step}`. Then try again."
             )
         return "The API had a problem with that request. Try again, and check its log if it keeps happening."
     if isinstance(exc, ValueError):

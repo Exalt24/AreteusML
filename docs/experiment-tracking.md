@@ -20,10 +20,10 @@ The Keras model came out 1.2 points of test accuracy behind the linear SVM, so t
 
 ```bash
 uv sync --extra dev --extra tf
-python -m ml.data.load_data
-python -m ml.mlops.run --out docs/mlops/results.json
-mlflow ui --backend-store-uri sqlite:///mlops_store/mlflow.db
-pytest ml/tests/test_mlops_stamp.py ml/tests/test_mlops_registry.py ml/tests/test_keras_baseline.py
+uv run python -m ml.data.load_data
+uv run python -m ml.mlops.run --out docs/mlops/results.json
+uv run mlflow ui --backend-store-uri sqlite:///mlops_store/mlflow.db
+uv run pytest ml/tests/test_mlops_stamp.py ml/tests/test_mlops_registry.py ml/tests/test_keras_baseline.py
 ```
 
 The 26 new tests run offline on small synthetic data and pass in 82 seconds on CPU: promote a better model, refuse a worse one, a gain under the margin and a better score on a different validation split, store the hashes, repeat a run exactly, and train Keras to at least 0.90 accuracy on a synthetic set (it reached 1.00). One `slow` test needs the downloaded split and trains Keras on 10 rows per class (54.5% test accuracy against a 45% floor). A gate that always passes turned two tests red.
