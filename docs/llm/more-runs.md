@@ -76,7 +76,7 @@ docker run --rm --name trtllm --gpus all --ipc host --ulimit memlock=-1 --ulimit
 python -m llm.evaluate --url http://127.0.0.1:8061 --model /model --out docs/llm/results-finetuned-trtllm.json --workers 32
 ```
 
-Limits: one GPU, one model size, a short prompt with a 24 token answer and no streaming, so these numbers say how the three servers batch short classification requests on this card and not how they compare on long generations. Multi-GPU inference needs a second GPU and I have not run it.
+Limits: one GPU, one model size, a short prompt with a 24 token answer and no streaming, so these numbers say how the three servers batch short classification requests on this card and not how they compare on long generations. Serving one model split across two GPUs was measured later, in section 6.
 
 ## 3. Distillation and synthetic training data
 
