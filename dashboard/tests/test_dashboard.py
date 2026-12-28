@@ -118,8 +118,11 @@ def test_report_pages_with_nothing_say_what_to_run(no_reports, monkeypatch, page
     monkeypatch.setattr(app, "EXPLAINABILITY_DIR", no_reports)
     at = run(page)
     if page != "Explainability":
-        assert "To add this, run the command below" in words(at.info)
-        assert any("ml.training" in c.value for c in at.code)
+        assert "To add this, run these in the project folder" in words(at.info)
+        # A fresh checkout has no data, so the data step comes first in the same block.
+        assert any(
+            c.value.startswith("uv run python -m ml.data.load_data") and "ml.training" in c.value for c in at.code
+        )
 
 
 def test_overview_filters_the_weakest_first_table(no_reports):
@@ -514,3 +517,17 @@ def test_intents_keyed_by_number_are_listed_by_name(tmp_path, monkeypatch):
     assert not at.exception, at.exception
     name = LABEL_NAMES[11]
     assert at.selectbox[0].options == [f"{name.replace('_', ' ')} ({name})"]
+
+
+def test_a_missing_model_says_how_to_get_one():
+    request = httpx.Request("POST", "http://localhost:8000/predict")
+    error = httpx.HTTPStatusError("503", request=request, response=httpx.Response(503, request=request))
+    said = app.plain_error(error)
+    assert "no trained model" in said and "ml.data.load_data" in said and "ml.training.train" in said
+
+
+def test_downloaded_text_cannot_run_as_a_spreadsheet_formula():
+    for text in ("=HYPERLINK(1)", "@MyBank where is my card", "+44 7000", "- my card"):
+        assert app.spreadsheet_safe(text) == "'" + text
+    assert app.spreadsheet_safe("where is my card") == "where is my card"
+    assert app.spreadsheet_safe(-0.5) == -0.5

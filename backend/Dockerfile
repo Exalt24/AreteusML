@@ -47,6 +47,9 @@ ENV PATH="/app/.venv/bin:$PATH" \
 
 EXPOSE 8000
 
+# Corrections go to SQLite here when there is no Postgres, so the app user has to own it.
+RUN mkdir -p /app/data && chown app:app /app/data
+
 USER app
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \

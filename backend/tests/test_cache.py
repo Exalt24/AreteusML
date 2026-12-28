@@ -6,6 +6,16 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def cache_not_skipped():
+    """A failure in one test must not switch the cache off for the next."""
+    from backend.app.core import cache
+
+    cache._skip_until = 0.0
+    yield
+    cache._skip_until = 0.0
+
+
 @pytest.fixture
 def mock_redis_client():
     redis = AsyncMock()
@@ -83,3 +93,18 @@ class TestCacheConnectionFailure:
 
             result = await get_cached_prediction("any_key")
             assert result is None
+
+
+class TestCacheLeftAloneAfterFailure:
+    @pytest.mark.asyncio
+    async def test_later_calls_do_not_wait_on_a_dead_server(self):
+        mock_redis = AsyncMock()
+        mock_redis.setex.side_effect = ConnectionError("Redis unavailable")
+        with patch("backend.app.core.cache.get_redis", new_callable=AsyncMock, return_value=mock_redis):
+            from backend.app.core.cache import cache_prediction, get_cached_prediction
+
+            await cache_prediction("a", {"label": 1})
+            await cache_prediction("b", {"label": 1})
+            assert await get_cached_prediction("a") is None
+        assert mock_redis.setex.await_count == 1
+        mock_redis.get.assert_not_awaited()

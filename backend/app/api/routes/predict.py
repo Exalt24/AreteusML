@@ -4,7 +4,7 @@ import hashlib
 import time
 import uuid
 
-from fastapi import APIRouter, BackgroundTasks, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from loguru import logger
 from pydantic import BaseModel, Field
 
@@ -50,6 +50,12 @@ def _text_hash(text: str) -> str:
     return hashlib.sha256(text.strip().lower().encode()).hexdigest()
 
 
+def _no_model(error: OSError) -> HTTPException:
+    """A fresh checkout has no trained model: say so, since trying again cannot help."""
+    logger.error(f"Model not available: {error}")
+    return HTTPException(status_code=503, detail="No trained model is available.")
+
+
 @router.post("", response_model=PredictionResponse)
 @limiter.limit("100/minute")
 async def predict(request: Request, body: PredictRequest, background_tasks: BackgroundTasks):
@@ -60,10 +66,15 @@ async def predict(request: Request, body: PredictRequest, background_tasks: Back
     if cached is not None:
         logger.debug(f"Cache hit for {cache_key[:12]}...")
         cached["prediction_id"] = uuid.uuid4().hex
+        # A correction names this ID, so it has to lead back to the message.
+        background_tasks.add_task(log_prediction, body.text, dict(cached))
         return cached
 
     start = time.perf_counter()
-    result = await predict_single(body.text)
+    try:
+        result = await predict_single(body.text)
+    except OSError as e:
+        raise _no_model(e) from e
     latency_ms = (time.perf_counter() - start) * 1000
 
     prediction_id = uuid.uuid4().hex
@@ -99,7 +110,10 @@ async def predict(request: Request, body: PredictRequest, background_tasks: Back
 async def predict_batch_endpoint(request: Request, body: PredictBatchRequest, background_tasks: BackgroundTasks):
     """Batch text classification."""
     start = time.perf_counter()
-    results = await predict_batch(body.texts)
+    try:
+        results = await predict_batch(body.texts)
+    except OSError as e:
+        raise _no_model(e) from e
     total_latency = (time.perf_counter() - start) * 1000
 
     predictions = []

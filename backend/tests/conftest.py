@@ -5,6 +5,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def alerts_go_to_a_temporary_file(tmp_path, monkeypatch):
+    """The API appends alerts to a file the repository tracks."""
+    from backend.app.api.routes import predict
+
+    monkeypatch.setattr(predict._alert_manager, "alert_log_path", tmp_path / "alerts.jsonl")
+
+
 @pytest.fixture
 def sample_text():
     return "I need to activate my new card"

@@ -160,3 +160,39 @@ class TestHealthAndMetrics:
     def test_metrics_endpoint(self, test_client):
         resp = test_client.get("/metrics")
         assert resp.status_code == 200
+
+
+@pytest.mark.parametrize(
+    "path, body, loader",
+    [
+        ("/predict", {"text": "where is my card"}, "predict_single"),
+        ("/predict/batch", {"texts": ["where is my card"]}, "predict_batch"),
+    ],
+)
+def test_a_missing_model_is_reported_as_unavailable(test_client, path, body, loader):
+    missing = FileNotFoundError("No model directory found")
+    with (
+        patch("backend.app.api.routes.predict.get_cached_prediction", new_callable=AsyncMock, return_value=None),
+        patch(f"backend.app.api.routes.predict.{loader}", new_callable=AsyncMock, side_effect=missing),
+    ):
+        resp = test_client.post(path, json=body)
+    assert resp.status_code == 503
+
+
+def test_a_cached_answer_is_logged_under_its_new_id(test_client):
+    cached = {
+        "label": 5,
+        "confidence": 0.9,
+        "label_name": "x",
+        "prediction_id": "old",
+        "latency_ms": 1.0,
+        "low_confidence": False,
+        "message": None,
+    }
+    with (
+        patch("backend.app.api.routes.predict.get_cached_prediction", new_callable=AsyncMock, return_value=cached),
+        patch("backend.app.api.routes.predict.log_prediction") as log,
+    ):
+        resp = test_client.post("/predict", json={"text": "where is my card"})
+    text, logged = log.call_args[0]
+    assert text == "where is my card" and logged["prediction_id"] == resp.json()["prediction_id"] != "old"

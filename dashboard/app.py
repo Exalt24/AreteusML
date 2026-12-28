@@ -39,10 +39,12 @@ HEADINGS = ("message", "messages", "customer message", "query", "customer query"
 PREDICTION_ID = re.compile(r"[0-9a-f]{32}")  # the API makes every ID with uuid4().hex
 METRIC_KEYS = ("accuracy", "f1_macro", "f1_weighted", "precision_macro", "recall_macro")
 
-TRAIN = "uv run python -m ml.training.train"
-TRAIN_BASELINE = "uv run python -m ml.training.train_baseline"
-SHAP = "uv run python -m ml.explainability.shap_analysis"
-ATTENTION = "uv run python -m ml.explainability.attention_viz"
+# Each block is the whole chain from a fresh checkout: the data, then the model, then the pictures.
+DATA = "uv run python -m ml.data.load_data"
+TRAIN = f"{DATA}\nuv run python -m ml.training.train"
+TRAIN_BASELINE = f"{DATA}\nuv run python -m ml.training.train_baseline"
+SHAP = f"{TRAIN_BASELINE}\nuv run python -m ml.explainability.shap_analysis"
+ATTENTION = f"{TRAIN}\nuv run python -m ml.explainability.attention_viz"
 
 SAMPLE_MESSAGES = {
     "Card not arrived": "I ordered my card two weeks ago and it still has not arrived.",
@@ -128,7 +130,10 @@ def notebook_state(what: str) -> None:
 
 def empty_state(what: str, command: str) -> None:
     """Say what is missing from the screen and the one command that fills it."""
-    st.info(f"No {what} yet. To add this, run the command below in the project folder, then reload the page.")
+    st.info(
+        f"No {what} yet. To add this, run these in the project folder, in order, skipping any already done, "
+        "then reload the page."
+    )
     st.code(command, language="bash")
 
 
@@ -153,11 +158,17 @@ def confidence_bar_html(confidence: float) -> str:
     )
 
 
+def spreadsheet_safe(value):
+    """A spreadsheet runs a cell that starts like a formula, so a customer's text gets a leading quote."""
+    if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r")):
+        return "'" + value
+    return value
+
+
 def download_table(df: pd.DataFrame, file_name: str, key: str) -> None:
     """Offer the table on screen as a CSV file."""
-    st.download_button(
-        "Download as CSV", df.to_csv(index=False).encode("utf-8-sig"), file_name, "text/csv", key=f"download_{key}"
-    )
+    data = df.map(spreadsheet_safe).to_csv(index=False).encode("utf-8-sig")
+    st.download_button("Download as CSV", data, file_name, "text/csv", key=f"download_{key}")
 
 
 def split_messages(text: str, one_per_line: bool) -> list[str]:
@@ -229,6 +240,12 @@ def plain_error(exc: Exception) -> str:
             return "The API did not accept that input. Check the message and the ID, then try again."
         if code == 404:
             return "The API does not know that address. Check that API_URL points at the AreteusML backend."
+        if code == 503 and "/predict" in exc.request.url.path:
+            data_step, train_step = TRAIN.split("\n")
+            return (
+                "The API has no trained model yet. In the project folder run "
+                f"`{data_step}` and then `{train_step}`, and try again."
+            )
         return "The API had a problem with that request. Try again, and check its log if it keeps happening."
     if isinstance(exc, ValueError):
         return "That address answered with something unexpected. Check that API_URL points at the AreteusML backend."
@@ -352,7 +369,7 @@ def page_overview() -> None:
                 fig.update_traces(line_color="#81C784", mode="lines+markers")
                 st.plotly_chart(fig, width="stretch", alt="Line chart of evaluation accuracy by epoch")
             else:
-                empty_state("accuracy per epoch", TRAIN)
+                notebook_state("accuracy per epoch")
         with st.expander("Numbers behind the curves"):
             st.dataframe(history, width="stretch", hide_index=True)
     else:
@@ -932,9 +949,21 @@ const main = document.querySelector('[data-testid="stMain"]');
 if (main) main.scrollTo(0, 0);
 if (main && document.activeElement === document.body) main.focus({{preventScroll: true}});
 const close = document.querySelector('[data-testid="stSidebarCollapseButton"] button');
-if (close && window.innerWidth <= 640) {{
-  close.click();
-  if (main) main.focus({{preventScroll: true}});  // the menu that held focus is now off screen
+const menu = document.querySelector('[data-testid="stSidebar"]');
+const byKeys = menu && menu.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+if (close && window.innerWidth < 768) {{  // below this the menu lies over the page
+  if (!byKeys) {{
+    close.click();
+    if (main) main.focus({{preventScroll: true}});  // the menu that held focus is now off screen
+  }} else if (!menu.dataset.closesOnLeave) {{
+    // Arrow keys pick a page as they move, so the menu stays until focus leaves it.
+    menu.dataset.closesOnLeave = '1';
+    menu.addEventListener('focusout', (event) => {{
+      if (window.innerWidth >= 768 || !event.relatedTarget || menu.contains(event.relatedTarget)) return;
+      const button = menu.querySelector('[data-testid="stSidebarCollapseButton"] button');
+      if (button) button.click();
+    }});
+  }}
 }}
 if ({to_results}) {{
   const started = Date.now();

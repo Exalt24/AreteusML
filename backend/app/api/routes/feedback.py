@@ -1,6 +1,6 @@
 """Feedback endpoints for human-in-the-loop corrections."""
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from loguru import logger
 from pydantic import BaseModel, Field
 
@@ -32,19 +32,27 @@ class FeedbackStats(BaseModel):
 async def submit_feedback(request: Request, body: FeedbackRequest):
     """Submit a correction for a prediction."""
     logger.info(f"Feedback received for prediction {body.prediction_id}: label={body.correct_label}")
-    feedback_id = await log_feedback(
-        prediction_id=body.prediction_id,
-        correct_label=body.correct_label,
-        correct_label_name=body.correct_label_name,
-        comment=body.comment,
-    )
+    try:
+        feedback_id = await log_feedback(
+            prediction_id=body.prediction_id,
+            correct_label=body.correct_label,
+            correct_label_name=body.correct_label_name,
+            comment=body.comment,
+        )
+    except Exception as e:
+        logger.error(f"Correction not saved: {e}")
+        raise HTTPException(status_code=503, detail="The correction could not be saved.") from e
     return FeedbackResponse(status="recorded", feedback_id=feedback_id)
 
 
 @router.get("/stats", response_model=FeedbackStats)
 async def feedback_stats():
     """Get feedback statistics."""
-    stats = await get_feedback_stats()
+    try:
+        stats = await get_feedback_stats()
+    except Exception as e:
+        logger.error(f"Correction statistics not read: {e}")
+        raise HTTPException(status_code=503, detail="The corrections could not be read.") from e
     return FeedbackStats(
         total_corrections=stats["total_corrections"],
         top_corrected_classes=stats["top_corrected_classes"],

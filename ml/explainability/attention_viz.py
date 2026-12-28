@@ -34,7 +34,11 @@ def load_model() -> tuple:
     """Load fine-tuned model with attention output enabled."""
     logger.info(f"Loading model from {MODEL_DIR}")
     tokenizer = AutoTokenizer.from_pretrained(MODEL_DIR)
-    model = AutoModelForSequenceClassification.from_pretrained(MODEL_DIR, output_attentions=True)
+    model = AutoModelForSequenceClassification.from_pretrained(
+        MODEL_DIR,
+        output_attentions=True,
+        attn_implementation="eager",  # sdpa returns no attentions
+    )
     model.eval()
     return model, tokenizer
 

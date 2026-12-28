@@ -17,6 +17,12 @@ section[data-testid="stSidebar"] {
     border-right: 1px solid #21262D;
 }
 
+/* A closed menu only slides off screen: keep the keyboard and screen readers out of it. */
+section[data-testid="stSidebar"][data-collapsed="true"] {
+    visibility: hidden;
+    transition: transform 300ms, min-width 300ms, max-width 300ms, visibility 0s 300ms;
+}
+
 section[data-testid="stSidebar"] .stRadio label {
     color: #FAFAFA;
     font-weight: 500;

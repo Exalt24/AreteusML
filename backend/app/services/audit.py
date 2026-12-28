@@ -43,7 +43,7 @@ def _get_engine():
     global _engine
     if _engine is None:
         try:
-            _engine = create_engine(settings.database_url, pool_pre_ping=True)
+            _engine = create_engine(settings.database_url, pool_pre_ping=True, connect_args={"connect_timeout": 3})
             # Test connection
             with _engine.connect() as conn:
                 conn.execute(text("SELECT 1"))
@@ -81,67 +81,60 @@ async def log_feedback(
     correct_label_name: str | None = None,
     comment: str | None = None,
 ) -> str:
-    """Log feedback and return feedback_id."""
+    """Save a correction and return its ID. Raises when nothing was stored."""
     feedback_id = uuid.uuid4().hex
-    try:
-        engine = _get_engine()
-        with Session(engine) as session:
-            fb = FeedbackLog(
-                feedback_id=feedback_id,
-                prediction_id=prediction_id,
-                correct_label=correct_label,
-                correct_label_name=correct_label_name,
-                comment=comment,
-            )
-            session.add(fb)
+    engine = _get_engine()
+    with Session(engine) as session:
+        fb = FeedbackLog(
+            feedback_id=feedback_id,
+            prediction_id=prediction_id,
+            correct_label=correct_label,
+            correct_label_name=correct_label_name,
+            comment=comment,
+        )
+        session.add(fb)
 
-            audit = AuditLog(
-                action="feedback",
-                details=json.dumps(
-                    {
-                        "feedback_id": feedback_id,
-                        "prediction_id": prediction_id,
-                        "correct_label": correct_label,
-                    }
-                ),
-            )
-            session.add(audit)
-            session.commit()
-    except Exception as e:
-        logger.warning(f"Failed to log feedback: {e}")
+        audit = AuditLog(
+            action="feedback",
+            details=json.dumps(
+                {
+                    "feedback_id": feedback_id,
+                    "prediction_id": prediction_id,
+                    "correct_label": correct_label,
+                }
+            ),
+        )
+        session.add(audit)
+        session.commit()
     return feedback_id
 
 
 async def get_feedback_stats() -> dict:
-    """Get feedback statistics."""
-    try:
-        engine = _get_engine()
-        with Session(engine) as session:
-            from sqlalchemy import func
+    """Get feedback statistics. Raises when they cannot be read."""
+    engine = _get_engine()
+    with Session(engine) as session:
+        from sqlalchemy import func
 
-            total = session.query(func.count(FeedbackLog.id)).scalar() or 0
+        total = session.query(func.count(FeedbackLog.id)).scalar() or 0
 
-            top_classes = (
-                session.query(
-                    FeedbackLog.correct_label,
-                    FeedbackLog.correct_label_name,
-                    func.count(FeedbackLog.id).label("count"),
-                )
-                .group_by(FeedbackLog.correct_label, FeedbackLog.correct_label_name)
-                .order_by(func.count(FeedbackLog.id).desc())
-                .limit(10)
-                .all()
+        top_classes = (
+            session.query(
+                FeedbackLog.correct_label,
+                FeedbackLog.correct_label_name,
+                func.count(FeedbackLog.id).label("count"),
             )
+            .group_by(FeedbackLog.correct_label, FeedbackLog.correct_label_name)
+            .order_by(func.count(FeedbackLog.id).desc())
+            .limit(10)
+            .all()
+        )
 
-            return {
-                "total_corrections": total,
-                "top_corrected_classes": [
-                    {"label": r[0], "label_name": r[1] or f"class_{r[0]}", "count": r[2]} for r in top_classes
-                ],
-            }
-    except Exception as e:
-        logger.warning(f"Failed to get feedback stats: {e}")
-        return {"total_corrections": 0, "top_corrected_classes": []}
+        return {
+            "total_corrections": total,
+            "top_corrected_classes": [
+                {"label": r[0], "label_name": r[1] or f"class_{r[0]}", "count": r[2]} for r in top_classes
+            ],
+        }
 
 
 async def get_recent_audit_logs(limit: int = 50) -> list[dict]:

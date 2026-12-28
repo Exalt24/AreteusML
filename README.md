@@ -90,7 +90,7 @@ uv sync
 ### Download and Prepare Data
 
 ```bash
-python -m ml.data.load_data
+uv run python -m ml.data.load_data
 ```
 
 Downloads Banking77 from HuggingFace and creates train/val/test splits in `ml/data/processed/`.
@@ -98,7 +98,7 @@ Downloads Banking77 from HuggingFace and creates train/val/test splits in `ml/da
 ### Train Classical Baselines
 
 ```bash
-python -m ml.training.train_baseline
+uv run python -m ml.training.train_baseline
 ```
 
 Trains SVM, Logistic Regression, and Random Forest with TF-IDF features. Results logged to MLflow.
@@ -106,7 +106,7 @@ Trains SVM, Logistic Regression, and Random Forest with TF-IDF features. Results
 ### Fine-tune ModernBERT
 
 ```bash
-python -m ml.training.train
+uv run python -m ml.training.train
 ```
 
 Fine-tunes `answerdotai/ModernBERT-base` with class-weighted cross-entropy loss. Runs on a CUDA GPU with as little as 6GB VRAM thanks to gradient checkpointing, a batch size of 2 with gradient accumulation, and the memory-efficient Adafactor optimizer (trained on the Kaggle T4 free tier); more VRAM just lets you raise the batch size and train faster. Model saved to `ml/models/production/`, metrics to `artifacts/modernbert/`.
@@ -114,7 +114,7 @@ Fine-tunes `answerdotai/ModernBERT-base` with class-weighted cross-entropy loss.
 ### Export to ONNX
 
 ```bash
-python -m ml.training.export_onnx
+uv run python -m ml.training.export_onnx
 ```
 
 Exports to ONNX format with INT8 dynamic quantization. Output in `ml/models/onnx/`.
@@ -122,7 +122,7 @@ Exports to ONNX format with INT8 dynamic quantization. Output in `ml/models/onnx
 ### Serve
 
 ```bash
-uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
+uv run uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
 ```
 
 ## API Usage
@@ -141,6 +141,8 @@ The reply carries the intent name, its confidence and a `prediction_id` for feed
 docker compose up --build
 ```
 
+Predictions need a trained model in `ml/models/`, which the repository does not carry: run the data and training steps above first. Without one the API starts but answers predictions with 503.
+
 | Service | URL | Description |
 |---------|-----|-------------|
 | API | http://localhost:8000 | FastAPI prediction service |
@@ -149,31 +151,9 @@ docker compose up --build
 | Prometheus | http://localhost:9090 | Metrics collection |
 | Grafana | http://localhost:3000 | Monitoring dashboards (admin/admin) |
 
-To run the dashboard alone: `uv run streamlit run dashboard/app.py`. It classifies one message, up to 100 lines, or a `.txt` or `.csv` file (with the API running), shows the per-intent scores weakest first, takes corrections, and downloads its tables as CSV. Without the report files each page says which command makes them. Its tests are `uv run pytest dashboard/tests`.
+To run the dashboard alone: `uv run streamlit run dashboard/app.py`. It classifies one message, up to 100 lines, or a `.txt` or `.csv` file (with the API running), shows the per-intent scores weakest first, takes corrections, and downloads its tables as CSV. Without the report files each page says which command makes them. Its tests are `uv run --extra dev pytest dashboard/tests`.
 
-## Training Details
-
-| Hyperparameter | Value |
-|----------------|-------|
-| Base model | `answerdotai/ModernBERT-base` |
-| Max sequence length | 64 tokens |
-| Learning rate | 2e-5 |
-| Epochs | 10 (with early stopping) |
-| Early stopping patience | 3 |
-| Optimizer | Adafactor |
-| Weight decay | 0.01 |
-| Warmup ratio | 0.1 |
-| FP16 training | Yes |
-| Gradient checkpointing | Yes |
-| Seed | 42 |
-
-**Class-weighted cross-entropy:** Computes per-class weights via `sklearn.utils.class_weight.compute_class_weight` to handle imbalance across the 77 intent categories. Weights are passed to `torch.nn.CrossEntropyLoss` through a custom `WeightedTrainer` subclass.
-
-**Early stopping:** Monitors validation F1 macro with patience of 3 epochs. Best checkpoint is restored automatically.
-
-**Gradient checkpointing:** Enabled to reduce VRAM usage, making fine-tuning feasible on 6GB GPUs.
-
-## ONNX Export and Benchmarks
+## Training Details\n\nModernBERT-base with class-weighted cross-entropy for the uneven intents, early stopping on validation F1 macro, and gradient checkpointing so it fits on a 6 GB card. Hyperparameters are in [`docs/training.md`](docs/training.md).\n\n## ONNX Export and Benchmarks
 
 The trained PyTorch model is exported to ONNX and quantized to INT8 using dynamic quantization via ONNX Runtime.
 

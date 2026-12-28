@@ -23,6 +23,7 @@ services:
       MLFLOW_TRACKING_URI: ""
     volumes:
       - ./ml/models:/app/ml/models:ro
+      - audit-data:/app/data  # keeps the corrections when the container is rebuilt
     depends_on:
       redis:
         condition: service_healthy
@@ -72,3 +73,6 @@ services:
       - ./infrastructure/grafana/provisioning/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
     depends_on:
       - prometheus
+
+volumes:
+  audit-data:

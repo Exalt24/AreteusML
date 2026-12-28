@@ -87,3 +87,26 @@ class TestFeedbackStats:
         data = resp.json()
         assert data["total_corrections"] == 0
         assert data["top_corrected_classes"] == []
+
+
+class TestStorageFailure:
+    """A correction that was not stored must never be reported as saved."""
+
+    def test_a_failed_save_is_an_error(self, test_client):
+        with patch("backend.app.services.audit._get_engine", side_effect=PermissionError("read only")):
+            resp = test_client.post("/feedback", json={"prediction_id": "a", "correct_label": 1})
+        assert resp.status_code == 503
+
+    def test_unreadable_statistics_are_an_error_not_zero(self, test_client):
+        with patch("backend.app.services.audit._get_engine", side_effect=PermissionError("read only")):
+            resp = test_client.get("/feedback/stats")
+        assert resp.status_code == 503
+
+
+def test_postgres_url_names_the_installed_driver():
+    from sqlalchemy.engine import make_url
+
+    from backend.app.core.config import settings
+
+    dialect = make_url(settings.database_url).get_dialect()
+    assert dialect.import_dbapi().__name__ == "psycopg2"
