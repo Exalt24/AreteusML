@@ -192,7 +192,10 @@ def test_a_cached_answer_is_logged_under_its_new_id(test_client):
     with (
         patch("backend.app.api.routes.predict.get_cached_prediction", new_callable=AsyncMock, return_value=cached),
         patch("backend.app.api.routes.predict.log_prediction") as log,
+        patch("backend.app.api.routes.predict._monitor") as monitor,
     ):
         resp = test_client.post("/predict", json={"text": "where is my card"})
     text, logged = log.call_args[0]
     assert text == "where is my card" and logged["prediction_id"] == resp.json()["prediction_id"] != "old"
+    # A cached answer is watched like any other: confidence and label reach the alerts.
+    assert monitor.call_args[0][0][0][1:] == (0.9, "x")

@@ -24,7 +24,6 @@ updates:
     directories:
       - "/backend"
       - "/dashboard"
-      - "/infrastructure/mlflow"
     schedule:
       interval: "weekly"
     cooldown:

@@ -85,8 +85,10 @@ def drift_report(
         logger.error("No shared columns between reference and current data")
         return {"error": "no_shared_columns", "drift_detected": False}
 
-    ref = reference_data[shared_cols].copy()
-    cur = current_predictions[shared_cols].copy()
+    # The intent id is a name that happens to be a number: its average means nothing.
+    as_names = {"predicted_label": str} if "predicted_label" in shared_cols else {}
+    ref = reference_data[shared_cols].astype(as_names)
+    cur = current_predictions[shared_cols].astype(as_names)
 
     report = Report(metrics=[DataDriftPreset()])
     report.run(reference_data=ref, current_data=cur)

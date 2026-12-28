@@ -115,6 +115,9 @@ async def predict(request: Request, body: PredictRequest, background_tasks: Back
         cached["prediction_id"] = uuid.uuid4().hex
         # A correction names this ID, so it has to lead back to the message.
         background_tasks.add_task(log_prediction, body.text, dict(cached))
+        PREDICTION_CONFIDENCE.observe(cached["confidence"])
+        seen = (cached["latency_ms"], cached["confidence"], cached["label_name"])
+        background_tasks.add_task(_monitor, [seen])
         return cached
 
     start = time.perf_counter()

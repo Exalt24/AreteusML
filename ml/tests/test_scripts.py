@@ -1,0 +1,78 @@
+"""The helper scripts do what they say."""
+
+import socket
+import subprocess
+import sys
+import time
+
+import numpy as np
+import pandas as pd
+
+from ml.training.train_fewshot import label_ids
+from scripts import run_all
+from scripts.clean import clean
+from scripts.generate_drift_report import build_report
+
+
+def listening(port: int) -> bool:
+    with socket.socket() as probe:
+        probe.settimeout(1)
+        return probe.connect_ex(("127.0.0.1", port)) == 0
+
+
+def wait_for(port: int, state: bool) -> bool:
+    for _ in range(200):
+        if listening(port) is state:
+            return True
+        time.sleep(0.1)
+    return False
+
+
+def test_stop_ends_what_a_service_started(tmp_path, monkeypatch):
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        port = free.getsockname()[1]
+    server = f"import socket,time; s=socket.create_server(('127.0.0.1', {port})); time.sleep(120)"
+    parent = f"import subprocess,sys; subprocess.run([sys.executable, '-c', {server!r}])"
+    monkeypatch.setattr(run_all, "PID_FILE", tmp_path / "pids")
+    proc = subprocess.Popen([sys.executable, "-c", parent], start_new_session=sys.platform != "win32")  # noqa: S603
+    try:
+        assert wait_for(port, True)
+        (tmp_path / "pids").write_text(f"x={proc.pid}", encoding="utf-8")
+
+        run_all.stop_from_pid_file()
+
+        assert wait_for(port, False)
+    finally:
+        proc.kill()
+        proc.wait()
+
+
+def test_intents_that_stop_coming_count_as_drift():
+    rng = np.random.default_rng(1)
+    confidence = rng.uniform(0.8, 1.0, 2000)
+    every = pd.DataFrame({"predicted_label": rng.integers(0, 10, 2000), "confidence": confidence})
+    # Half the intents vanish while the average id stays about the same.
+    some = pd.DataFrame({"predicted_label": rng.choice([0, 2, 4, 5, 7, 9], 2000), "confidence": confidence})
+
+    result = build_report(every, some).as_dict()["metrics"]
+    columns = next(m["result"]["drift_by_columns"] for m in result if "drift_by_columns" in m["result"])
+
+    assert columns["predicted_label"]["drift_detected"]
+    assert not columns["confidence"]["drift_detected"]
+
+
+def test_few_shot_answers_are_turned_back_into_ids():
+    assert list(label_ids(np.array(["b", "a"]), ["a", "b"])) == [1, 0]
+
+
+def test_clean_removes_caches_and_keeps_the_virtual_environment(tmp_path):
+    for folder in ("pkg/__pycache__", ".venv/lib/__pycache__", "htmlcov"):
+        (tmp_path / folder).mkdir(parents=True)
+    (tmp_path / ".coverage").write_text("x", encoding="utf-8")
+
+    clean(tmp_path)
+
+    assert not (tmp_path / "pkg/__pycache__").exists()
+    assert not (tmp_path / "htmlcov").exists() and not (tmp_path / ".coverage").exists()
+    assert (tmp_path / ".venv/lib/__pycache__").exists()

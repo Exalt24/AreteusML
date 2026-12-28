@@ -22,7 +22,8 @@ def softmax(logits: np.ndarray) -> np.ndarray:
 def main():
     test_path = PROJECT_ROOT / "ml" / "data" / "processed" / "test.parquet"
     model_path = PROJECT_ROOT / "ml" / "models" / "onnx" / "int8" / "model.onnx"
-    tokenizer_path = PROJECT_ROOT / "ml" / "models" / "production"
+    # The downloaded model brings its tokenizer, so this needs no trained model.
+    tokenizer_path = model_path.parent
     output_path = PROJECT_ROOT / "artifacts" / "data" / "reference_predictions.parquet"
 
     print(f"Loading test data from {test_path}")

@@ -80,7 +80,13 @@ def start_service(name: str) -> subprocess.Popen:
     print(f"  Starting {svc['label']} -> {svc['url']}")
     LOG_DIR.mkdir(exist_ok=True)
     with (LOG_DIR / f"{name}.log").open("w", encoding="utf-8") as log:
-        proc = subprocess.Popen(svc["cmd"], cwd=str(PROJECT_ROOT), stdout=log, stderr=subprocess.STDOUT)
+        proc = subprocess.Popen(
+            svc["cmd"],
+            cwd=str(PROJECT_ROOT),
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            start_new_session=sys.platform != "win32",
+        )
     return proc
 
 
@@ -94,7 +100,10 @@ def stop_all():
     for name, proc in processes.items():
         label = SERVICES[name]["label"]
         if proc.poll() is None:
-            proc.terminate()
+            if sys.platform == "win32":
+                proc.terminate()
+            else:
+                os.killpg(proc.pid, signal.SIGTERM)
             try:
                 proc.wait(timeout=5)
                 print(f"  {label} stopped")
@@ -108,6 +117,16 @@ def stop_all():
     if PID_FILE.exists():
         PID_FILE.unlink()
     print("All services stopped.")
+
+
+def kill_tree(pid: int) -> None:
+    """End a service and what it started: Dagster and MLflow serve from child processes."""
+    if sys.platform == "win32":
+        done = subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], capture_output=True)
+        if done.returncode != 0:
+            raise ProcessLookupError(f"No process {pid}")
+    else:
+        os.killpg(pid, signal.SIGTERM)  # each service is started as the leader of its own group
 
 
 def stop_from_pid_file():
@@ -124,7 +143,7 @@ def stop_from_pid_file():
         pid = int(pid_str)
         label = SERVICES.get(name, {}).get("label", name)
         try:
-            os.kill(pid, signal.SIGTERM)
+            kill_tree(pid)
             print(f"  {label} (PID {pid}) terminated")
         except (OSError, ProcessLookupError):
             print(f"  {label} (PID {pid}) already gone")

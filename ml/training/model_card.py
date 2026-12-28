@@ -19,6 +19,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = PROJECT_ROOT / "artifacts"
 DATA_DIR = PROJECT_ROOT / "ml" / "data" / "processed"
 BENCHMARK_FILE = PROJECT_ROOT / "ml" / "models" / "onnx" / "benchmark_results.json"
+ROBUSTNESS_FILE = PROJECT_ROOT / "results" / "robustness.json"
 
 console = Console()
 
@@ -84,8 +85,7 @@ MODEL_CARD_TEMPLATE = dedent("""\
       (e.g., "card_arrival" vs "card_delivery_estimate"), which creates an
       inherent ceiling on achievable accuracy.
     - **Input length:** Trained on messages cut at 64 tokens; long messages are outside what it saw.
-    - **Typing mistakes and capitals:** The model tells capitals apart and loses accuracy on typos. The
-      API lowers a line typed mostly in capitals. `python -m ml.training.robustness` measures both.
+    {typing_limits}
     - **Temporal drift:** Training data is static; real-world banking language
       evolves and may degrade performance over time.
 
@@ -216,6 +216,21 @@ def load_onnx_benchmarks() -> str:
     return "\n".join(lines)
 
 
+def typing_limits() -> str:
+    """What typos and capitals cost, from the file ml.training.robustness writes."""
+    scores = _read_json(ROBUSTNESS_FILE).get("accuracy")
+    if not scores:
+        return "- **Typing mistakes and capitals:** Not measured. Run `python -m ml.training.robustness`."
+    return (
+        f"- **Typing mistakes:** On the test file the INT8 model scores {scores['as_written']:.1%} as written, "
+        f"{scores['one_typo']:.1%} with one\n  typo in each message and {scores['two_typos']:.1%} with two "
+        "(`results/robustness.json`).\n"
+        f"- **Capitals:** The model is case sensitive: {scores['all_capitals_unchanged']:.1%} on the test file "
+        "typed all in capitals. The API\n  lowers each line typed mostly in capitals before the model reads it, "
+        f"which scores {scores['all_capitals_as_served']:.1%}."
+    )
+
+
 def main() -> None:
     """Generate the model card markdown file."""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -230,6 +245,7 @@ def main() -> None:
         baseline_metrics=format_baselines(baseline_metrics),
         data_counts=data_counts(),
         onnx_benchmarks=onnx_benchmarks,
+        typing_limits=typing_limits(),
     )
 
     output_path = OUTPUT_DIR / "MODEL_CARD.md"

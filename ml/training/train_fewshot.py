@@ -49,6 +49,12 @@ def load_splits() -> tuple[pd.DataFrame, pd.DataFrame]:
     return train_df, test_df
 
 
+def label_ids(predictions, names: list[str]) -> np.ndarray:
+    """A SetFit model that was given names answers with them."""
+    index = {name: i for i, name in enumerate(names)}
+    return np.array([index[str(p)] for p in predictions])
+
+
 def sample_few_shot(df: pd.DataFrame, n_shots: int, seed: int = SEED) -> pd.DataFrame:
     """Sample n_shots examples per class from a DataFrame."""
     sampled = df.groupby("label", group_keys=False).apply(lambda g: g.sample(n=min(n_shots, len(g)), random_state=seed))
@@ -149,8 +155,7 @@ def main() -> None:
                 trainer.train()
 
                 # Evaluate on full test set
-                y_pred = model.predict(test_df["text"].tolist())
-                y_pred = np.array(y_pred)
+                y_pred = label_ids(model.predict(test_df["text"].tolist()), label_names)
                 y_true = test_df["label"].values
 
                 metrics = compute_metrics(y_true, y_pred)

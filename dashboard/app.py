@@ -936,19 +936,18 @@ def page_explainability() -> None:
 
     # --- Evidently drift report ---
     st.subheader("Evidently Drift Report", anchor=False)
-    st.caption(
-        "The report that ships with the project is a sample: test set predictions against a copy altered "
-        "on purpose, not incoming messages."
-    )
-    report_path = DASHBOARD_DIR / "reports" / "evidently_report.html"
+    report_path = PROJECT_ROOT / "artifacts" / "reports" / "evidently_report.html"
+    if not report_path.exists():
+        report_path = DASHBOARD_DIR / "reports" / "evidently_report.html"
+        st.caption(
+            "The report that ships with the project is a sample: test set predictions against a copy altered "
+            "on purpose, not incoming messages."
+        )
     if report_path.exists():
         st.download_button("Download the report", report_path.read_bytes(), "drift_report.html", "text/html")
         st.iframe(report_path, height=800, alt="Evidently drift report")
     else:
-        st.info(
-            "No drift report yet. Build one with generate_report in monitoring/drift_detection.py, save it as "
-            "dashboard/reports/evidently_report.html, then reload the page."
-        )
+        st.info("No drift report yet. Build one with `python scripts/generate_drift_report.py`, then reload the page.")
 
 
 def page_feedback() -> None:

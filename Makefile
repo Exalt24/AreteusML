@@ -48,7 +48,4 @@ docker-down:
 	docker compose down
 
 clean:
-	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
-	find . -type d -name .pytest_cache -exec rm -rf {} + 2>/dev/null || true
-	find . -type d -name htmlcov -exec rm -rf {} + 2>/dev/null || true
-	rm -rf .coverage coverage.xml
+	uv run python scripts/clean.py
