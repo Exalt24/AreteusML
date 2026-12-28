@@ -2,7 +2,7 @@ services:
   redis:
     image: redis:7-alpine
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -14,13 +14,15 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       # Override defaults for container networking
       REDIS_HOST: redis
       # Disable Postgres - app falls back to SQLite
       POSTGRES_HOST: ""
       MLFLOW_TRACKING_URI: ""
+      # Set these in your shell to turn the admin endpoints on
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     volumes:
       - ./ml/models:/app/ml/models:ro
       - audit-data:/app/data  # keeps the corrections when the container is rebuilt
@@ -40,7 +42,7 @@ services:
       context: .
       dockerfile: dashboard/Dockerfile
     ports:
-      - "8501:8501"
+      - "127.0.0.1:8501:8501"
     environment:
       API_URL: http://api:8000
     volumes:
@@ -55,7 +57,7 @@ services:
     image: prom/prometheus:v3.17.0
     profiles: ["monitoring"]
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
     volumes:
       - ./infrastructure/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     depends_on:
@@ -66,7 +68,7 @@ services:
     image: grafana/grafana:13.4.1
     profiles: ["monitoring"]
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
       GF_SECURITY_ADMIN_PASSWORD: admin
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/api_dashboard.json

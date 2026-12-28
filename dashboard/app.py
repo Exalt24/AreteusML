@@ -508,7 +508,7 @@ def page_model_comparison() -> None:
             st.metric(f"{m['model']} accuracy", f"{m['accuracy'] * 100:.1f}%")
             st.caption(f"F1: {m['f1_macro']:.3f}{latency_text(m['latency_ms'])}")
     st.caption(
-        "ModernBERT accuracy and F1 are the PyTorch model's. The API serves its INT8 ONNX export"
+        "ModernBERT accuracy and F1 are the PyTorch model's. Its time is for the INT8 ONNX export the API serves"
         f"{served_score()}. Times are for one message on one CPU."
     )
 
@@ -694,6 +694,7 @@ def page_inference() -> None:
             noun = "message" if len(messages) == 1 else "messages"
             try:
                 with st.spinner(f"Classifying {len(messages)} {noun}...", show_time=True):
+                    st.session_state["words"] = []  # a click during the next call must not keep old words
                     st.session_state["results"] = classify(messages)
                     st.session_state["words"] = words_behind(messages[0]) if len(messages) == 1 else []
                 st.session_state["run_number"] = st.session_state.get("run_number", 0) + 1
@@ -822,6 +823,22 @@ def label_names() -> list[tuple[int, str]]:
     return list(enumerate(module.LABEL_NAMES))
 
 
+def shap_alt() -> str:
+    """The chart's words, for a screen reader: a picture alone says nothing."""
+    words = load_json(EXPLAINABILITY_DIR / "shap_summary_words.json")
+    if not isinstance(words, list) or not words:
+        return "Bar chart of the words that move predictions most"
+    return f"Bar chart of the words that move predictions most, strongest first: {', '.join(map(str, words))}"
+
+
+def attention_samples() -> dict:
+    """The message and predicted intent behind each attention picture, when the step saved them."""
+    samples = load_json(EXPLAINABILITY_DIR / "attention_samples.json")
+    if not isinstance(samples, list):
+        return {}
+    return {s["file"]: s for s in samples if isinstance(s, dict) and {"file", "message", "intent"} <= s.keys()}
+
+
 def page_explainability() -> None:
     """Explainability page - SHAP, per-class features, attention, drift."""
     st.header("Explainability", anchor=False)
@@ -835,7 +852,7 @@ def page_explainability() -> None:
     st.caption("Computed on the TF-IDF baseline, not on ModernBERT: it shows which words separate the intents.")
     shap_path = EXPLAINABILITY_DIR / "shap_summary.png"
     if shap_path.exists():
-        st.image(str(shap_path), caption="Words that move the predictions most", width="stretch", alt="SHAP word chart")
+        st.image(str(shap_path), caption="Words that move the predictions most", width="stretch", alt=shap_alt())
     else:
         empty_state("word importance chart", SHAP)
 
@@ -876,8 +893,14 @@ def page_explainability() -> None:
             "How ModernBERT's last layer spreads the first token's attention over the word pieces of a few test "
             "messages. Attention is not the same as what decides an answer."
         )
+        samples = attention_samples()
         for number, fpath in enumerate(attention_files, start=1):
-            st.image(fpath, width="stretch", alt=f"Attention heatmap for test message {number}")
+            sample = samples.get(Path(fpath).name)
+            if sample:
+                said = f'"{sample["message"]}", predicted {readable(sample["intent"])}'
+                st.image(fpath, width="stretch", caption=said, alt=f"Attention heatmap for the message {said}")
+            else:
+                st.image(fpath, width="stretch", alt=f"Attention heatmap for test message {number}")
     else:
         empty_state("attention pictures", ATTENTION)
 
@@ -1067,7 +1090,12 @@ if ({to_results}) {{
   const started = Date.now();
   const show = () => {{
     const heading = [...document.querySelectorAll('h3')].find((h) => h.textContent.trim() === 'Prediction');
-    if (heading) heading.scrollIntoView();
+    if (heading) {{
+      // Focus goes with the view, so the next Tab carries on from the results and not from the top.
+      heading.tabIndex = -1;
+      heading.focus({{preventScroll: true}});
+      heading.scrollIntoView();
+    }}
     else if (Date.now() - started < 3000) setTimeout(show, 100);
   }};
   show();

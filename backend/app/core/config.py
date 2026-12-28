@@ -1,5 +1,8 @@
 """Application configuration loaded from environment variables."""
 
+import secrets
+
+from pydantic import Field
 from pydantic_settings import BaseSettings
 
 
@@ -10,7 +13,9 @@ class Settings(BaseSettings):
     api_host: str = "0.0.0.0"
     api_port: int = 8000
     api_workers: int = 1
-    secret_key: str = "change-me-to-a-random-secret-key"
+    # A new random key each start unless one is set, so a token cannot be forged from the source code.
+    secret_key: str = Field(default_factory=lambda: secrets.token_urlsafe(32))
+    admin_password: str = ""  # empty keeps the admin endpoints off
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
 

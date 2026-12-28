@@ -9,6 +9,7 @@ Run with:
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import matplotlib
@@ -130,8 +131,6 @@ def load_label_map() -> dict | None:
     """Attempt to load label mapping from the model config."""
     config_path = MODEL_DIR / "config.json"
     if config_path.exists():
-        import json
-
         with open(config_path) as f:
             config = json.load(f)
         if "id2label" in config:
@@ -149,14 +148,19 @@ def main() -> None:
 
     logger.info(f"Generating attention heatmaps for {len(texts)} samples...")
 
+    samples = []
     for i, text in enumerate(texts):
         attention, tokens, pred_label = extract_attention(model, tokenizer, text)
         save_path = OUTPUT_DIR / f"attention_sample_{i}.png"
         plot_attention_heatmap(tokens, attention, pred_label, label_map, save_path)
+        intent = label_map.get(pred_label, str(pred_label)) if label_map else str(pred_label)
+        samples.append({"file": save_path.name, "message": text, "intent": intent})
         logger.info(
             f"Sample {i}: '{text[:50]}...' -> {label_map.get(pred_label, pred_label) if label_map else pred_label}"
         )
 
+    # What each picture shows, as text.
+    (OUTPUT_DIR / "attention_samples.json").write_text(json.dumps(samples, indent=2), encoding="utf-8")
     logger.success(f"All attention visualizations saved to {OUTPUT_DIR}")
 
 

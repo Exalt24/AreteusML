@@ -1,5 +1,6 @@
 """Model loading with ONNX primary and PyTorch fallback. Singleton pattern."""
 
+import threading
 from datetime import UTC, datetime
 from importlib.util import find_spec
 from pathlib import Path
@@ -13,6 +14,7 @@ from ml.training.labels import LABEL_NAMES
 _model_instance: dict | None = None
 _loaded_at: str | None = None
 _backend: str | None = None
+_load_lock = threading.Lock()
 
 
 def _find_project_root() -> Path:
@@ -66,12 +68,27 @@ def _load_pytorch(model_dir: Path, tokenizer):
     }
 
 
+def _version(model: dict) -> str:
+    """Changes when the file being served changes, so cached answers from an older model are not reused."""
+    path = Path(model["model_path"])
+    try:
+        stat = path.stat()
+    except OSError:
+        return str(path)
+    return f"{path.name}:{stat.st_size}:{stat.st_mtime_ns}"
+
+
 def get_model() -> dict:
     """Get or load the model singleton."""
-    global _model_instance, _loaded_at, _backend
-
     if _model_instance is not None:
         return _model_instance
+
+    with _load_lock:
+        return _model_instance if _model_instance is not None else _load()
+
+
+def _load() -> dict:
+    global _model_instance, _loaded_at, _backend
 
     root = _find_project_root()
     onnx_dir = root / settings.onnx_model_path
@@ -90,14 +107,17 @@ def get_model() -> dict:
 
     # Try ONNX first, fall back to PyTorch
     try:
-        _model_instance = _load_onnx(onnx_dir, tokenizer)
+        model = _load_onnx(onnx_dir, tokenizer)
         _backend = "onnx"
     except Exception as e:
         if not has_pytorch:
-            raise
+            # A damaged or half written file is "no model" to a caller, not a crash.
+            raise OSError(f"The model in {onnx_dir} could not be loaded: {e}") from e
         logger.warning(f"ONNX load failed ({e}), falling back to PyTorch")
-        _model_instance = _load_pytorch(pytorch_dir, tokenizer)
+        model = _load_pytorch(pytorch_dir, tokenizer)
         _backend = "pytorch"
+    model["version"] = _version(model)
+    _model_instance = model
 
     _loaded_at = datetime.now(UTC).isoformat()
     logger.info(f"Model loaded via {_backend} backend")

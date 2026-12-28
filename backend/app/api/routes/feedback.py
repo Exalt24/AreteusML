@@ -1,20 +1,29 @@
 """Feedback endpoints for human-in-the-loop corrections."""
 
+from typing import Annotated
+
 from fastapi import APIRouter, HTTPException, Request
 from loguru import logger
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field
 
 from backend.app.middleware.rate_limit import limiter
 from backend.app.services.audit import get_feedback_stats, log_feedback
+from ml.training.labels import LABEL_NAMES
 
 router = APIRouter()
 
 
+def _whole_characters(text):
+    return text.encode("utf-8", "replace").decode("utf-8") if isinstance(text, str) else text
+
+
 class FeedbackRequest(BaseModel):
-    prediction_id: str = Field(..., description="ID of the prediction to correct")
-    correct_label: int = Field(..., ge=0, description="The correct label")
-    correct_label_name: str | None = Field(None, description="Human-readable label name")
-    comment: str | None = Field(None, max_length=1000)
+    prediction_id: Annotated[str, BeforeValidator(_whole_characters)] = Field(
+        ..., max_length=64, description="ID of the prediction to correct"
+    )
+    correct_label: int = Field(..., ge=0, le=len(LABEL_NAMES) - 1, description="The correct label")
+    correct_label_name: str | None = Field(None, max_length=100, description="Ignored: the name follows the number")
+    comment: Annotated[str | None, BeforeValidator(_whole_characters)] = Field(None, max_length=1000)
 
 
 class FeedbackResponse(BaseModel):
@@ -36,7 +45,7 @@ async def submit_feedback(request: Request, body: FeedbackRequest):
         feedback_id = await log_feedback(
             prediction_id=body.prediction_id,
             correct_label=body.correct_label,
-            correct_label_name=body.correct_label_name,
+            correct_label_name=LABEL_NAMES[body.correct_label],
             comment=body.comment,
         )
     except Exception as e:

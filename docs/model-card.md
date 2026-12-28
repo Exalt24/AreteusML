@@ -121,6 +121,9 @@ Under the EU AI Act framework:
 
 ## How to Use
 
+With a model you trained (`python -m ml.training.train`). The published release holds only the INT8 ONNX
+export, which the API serves.
+
 ```python
 from transformers import pipeline
 

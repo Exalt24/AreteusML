@@ -4,7 +4,9 @@ import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from loguru import logger
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from slowapi import _rate_limit_exceeded_handler
@@ -55,6 +57,14 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request: Request, error: RequestValidationError) -> JSONResponse:
+    """Say what is wrong without sending the input back: it can be very long, or impossible to encode."""
+    detail = [{"loc": list(e["loc"]), "msg": e["msg"], "type": e["type"]} for e in error.errors()]
+    return JSONResponse(status_code=422, content={"detail": detail})
+
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
@@ -74,7 +84,9 @@ async def metrics_middleware(request: Request, call_next):
     start = time.perf_counter()
     response: Response = await call_next(request)
     duration = time.perf_counter() - start
-    endpoint = request.url.path
+    # The route, not the raw address: every made up address would otherwise be kept in memory for good.
+    route = request.scope.get("route")
+    endpoint = getattr(route, "path", "other")
     REQUEST_COUNT.labels(method=request.method, endpoint=endpoint, status=response.status_code).inc()
     REQUEST_LATENCY.labels(method=request.method, endpoint=endpoint).observe(duration)
     return response

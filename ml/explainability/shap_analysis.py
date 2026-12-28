@@ -9,6 +9,7 @@ Run with:
 
 from __future__ import annotations
 
+import json
 import pickle
 from pathlib import Path
 
@@ -98,6 +99,10 @@ def plot_summary(shap_values, feature_names: np.ndarray, path: Path) -> None:
     plt.tight_layout()
     plt.savefig(path, dpi=150, bbox_inches="tight")
     plt.close()
+    # The same words as text, strongest first, for anyone who cannot see the chart.
+    path.with_name(f"{path.stem}_words.json").write_text(
+        json.dumps([str(word) for word in feature_names[top][::-1]]), encoding="utf-8"
+    )
 
 
 def run_shap_analysis(pipeline, X_test: pd.Series, label_names: list[str]) -> None:
@@ -150,8 +155,6 @@ def run_shap_analysis(pipeline, X_test: pd.Series, label_names: list[str]) -> No
         top_features[label_names[c]] = [
             {"feature": str(feature_names[j]), "importance": float(class_shap[j])} for j in top_idx
         ]
-
-    import json
 
     with open(OUTPUT_DIR / "top_features_per_class.json", "w") as f:
         json.dump(top_features, f, indent=2)

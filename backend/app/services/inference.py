@@ -1,14 +1,24 @@
 """Inference service for text classification."""
 
+import threading
 import time
 from dataclasses import dataclass, field
 
 import numpy as np
+from fastapi.concurrency import run_in_threadpool
 
 from backend.app.core.model_loader import get_model
 
 TOP_K = 3
 MAX_EXPLAINED_WORDS = 40
+
+# The fast tokenizer raises "Already borrowed" when two threads use it at once. Model runs are safe side by side.
+_tokenizer_lock = threading.Lock()
+
+
+def _tokenize(tokenizer, text: str, tensors: str):
+    with _tokenizer_lock:
+        return tokenizer(text, return_tensors=tensors, truncation=True, max_length=512, padding=True)
 
 
 @dataclass
@@ -33,7 +43,7 @@ def _probabilities(model_data: dict, text: str) -> np.ndarray:
     """How likely the model thinks each intent is for one message."""
     tokenizer = model_data["tokenizer"]
     if model_data["backend"] == "onnx":
-        inputs = tokenizer(text, return_tensors="np", truncation=True, max_length=512, padding=True)
+        inputs = _tokenize(tokenizer, text, "np")
         session = model_data["session"]
         input_names = [i.name for i in session.get_inputs()]
         ort_inputs = {k: v.astype(np.int64) for k, v in inputs.items() if k in input_names}
@@ -41,7 +51,7 @@ def _probabilities(model_data: dict, text: str) -> np.ndarray:
     else:
         import torch
 
-        inputs = tokenizer(text, return_tensors="pt", truncation=True, max_length=512, padding=True)
+        inputs = _tokenize(tokenizer, text, "pt")
         with torch.no_grad():
             logits = model_data["model"](**inputs).logits.numpy()
     return _softmax(logits[0])
@@ -67,14 +77,18 @@ def _classify(model_data: dict, text: str) -> PredictionResult:
 
 
 async def predict_single(text: str) -> PredictionResult:
-    """Run inference on a single text."""
-    return _classify(get_model(), text)
+    """Run inference on a single text, off the event loop so other requests are still answered."""
+    return await run_in_threadpool(lambda: _classify(get_model(), text))
 
 
 async def predict_batch(texts: list[str]) -> list[PredictionResult]:
-    """Run inference on a batch of texts."""
-    model_data = get_model()
-    return [_classify(model_data, text) for text in texts]
+    """Run inference on a batch of texts, off the event loop: a long batch takes many seconds."""
+
+    def classify_all() -> list[PredictionResult]:
+        model_data = get_model()
+        return [_classify(model_data, text) for text in texts]
+
+    return await run_in_threadpool(classify_all)
 
 
 def explain(text: str) -> dict:

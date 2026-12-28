@@ -10,13 +10,18 @@ curl -X POST http://localhost:8000/predict \
 
 ```json
 {
-  "label": 7,
+  "label": 11,
   "confidence": 0.94,
   "label_name": "card_arrival",
   "prediction_id": "a1b2c3d4e5f6...",
   "latency_ms": 8.7,
   "low_confidence": false,
-  "message": null
+  "message": null,
+  "alternatives": [
+    {"label_name": "card_arrival", "confidence": 0.94},
+    {"label_name": "card_delivery_estimate", "confidence": 0.04},
+    {"label_name": "lost_or_stolen_card", "confidence": 0.01}
+  ]
 }
 ```
 
@@ -57,5 +62,17 @@ Drops one word at a time (the first 40) and reports how much confidence the pred
 ```bash
 curl -X POST http://localhost:8000/feedback \
   -H "Content-Type: application/json" \
-  -d '{"prediction_id": "abc123", "correct_label": 5, "correct_label_name": "card_arrival"}'
+  -d '{"prediction_id": "abc123", "correct_label": 11}'
 ```
+
+## Admin
+
+Off until `ADMIN_PASSWORD` is set (in your shell for Docker Compose, or in `.env`). The user name is `admin`, and five tries a minute are allowed.
+
+```bash
+curl -X POST http://localhost:8000/admin/token \
+  -H "Content-Type: application/json" \
+  -d '{"username": "admin", "password": "your password"}'
+```
+
+`GET /admin/audit` with that token as a `Bearer` header lists up to 500 recent entries.

@@ -1,18 +1,17 @@
 """Admin endpoints for authentication and audit."""
 
-from fastapi import APIRouter, Depends, HTTPException, status
+import secrets
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from loguru import logger
 from pydantic import BaseModel, Field
 
+from backend.app.core.config import settings
 from backend.app.core.security import create_access_token, get_current_user
+from backend.app.middleware.rate_limit import limiter
 from backend.app.services.audit import get_recent_audit_logs
 
 router = APIRouter()
-
-# In production, use a proper user store. This is a placeholder.
-ADMIN_USERS = {
-    "admin": "change-me-in-production",
-}
 
 
 class TokenRequest(BaseModel):
@@ -33,10 +32,13 @@ class AuditEntry(BaseModel):
 
 
 @router.post("/token", response_model=TokenResponse)
-async def generate_token(body: TokenRequest):
-    """Generate JWT token for admin access."""
-    stored_password = ADMIN_USERS.get(body.username)
-    if stored_password is None or stored_password != body.password:
+@limiter.limit("5/minute")
+async def generate_token(request: Request, body: TokenRequest):
+    """Generate JWT token for admin access. Off until ADMIN_PASSWORD is set."""
+    if not settings.admin_password:
+        raise HTTPException(status_code=503, detail="Admin access is off. Set ADMIN_PASSWORD to turn it on.")
+    right = secrets.compare_digest(body.password.encode("utf-8", "replace"), settings.admin_password.encode())
+    if body.username != "admin" or not right:
         logger.warning(f"Failed login attempt for user: {body.username}")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -49,7 +51,7 @@ async def generate_token(body: TokenRequest):
 
 
 @router.get("/audit", response_model=list[AuditEntry])
-async def audit_log(limit: int = 50, user: dict = Depends(get_current_user)):
+async def audit_log(limit: int = Query(50, ge=1, le=500), user: dict = Depends(get_current_user)):
     """Get recent audit log entries. Admin only."""
     entries = await get_recent_audit_logs(limit=limit)
     return [

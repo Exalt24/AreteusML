@@ -7,6 +7,8 @@ Run with:
 from __future__ import annotations
 
 import hashlib
+import os
+import shutil
 import sys
 import tempfile
 import urllib.request
@@ -15,7 +17,32 @@ from pathlib import Path
 
 URL = "https://github.com/Exalt24/AreteusML/releases/download/model-v1/areteusml-int8.zip"
 SHA256 = "a004fe75f3a4caf173d32c6380945a4b80c474fa8585bcb39ad71ae32613cc31"
-TARGET = Path(__file__).resolve().parents[1] / "ml" / "models" / "onnx" / "int8"
+ROOT = Path(__file__).resolve().parents[1]
+TARGET = ROOT / "ml" / "models" / "onnx" / "int8"
+# The dashboard container mounts these. Docker on Linux would create a missing one as root, and training
+# could then not write into it.
+MOUNTED = (ROOT / "artifacts", ROOT / "ml" / "explainability" / "outputs")
+
+
+def make_mounted_folders(folders: tuple[Path, ...] = MOUNTED) -> None:
+    for folder in folders:
+        folder.mkdir(parents=True, exist_ok=True)
+
+
+def unpack(archive: Path, target: Path) -> None:
+    """Unpack beside the target and move the model in last, so a stopped run never leaves half a model."""
+    target.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(dir=target, prefix=".unpack-"))
+    try:
+        with zipfile.ZipFile(archive) as z:
+            for member in z.namelist():
+                if Path(member).name != member:
+                    raise ValueError(f"Unexpected path in the archive: {member}")
+            z.extractall(staging)
+        for file in sorted(staging.iterdir(), key=lambda f: f.name == "model.onnx"):
+            os.replace(file, target / file.name)
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
 
 
 def download(url: str = URL, sha256: str = SHA256, target: Path = TARGET) -> Path:
@@ -30,18 +57,14 @@ def download(url: str = URL, sha256: str = SHA256, target: Path = TARGET) -> Pat
         found = hashlib.sha256(archive.read_bytes()).hexdigest()
         if found != sha256:
             raise ValueError(f"The download does not match the published file (sha256 {found}).")
-        target.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(archive) as z:
-            for member in z.namelist():
-                if Path(member).name != member:
-                    raise ValueError(f"Unexpected path in the archive: {member}")
-            z.extractall(target)
+        unpack(archive, target)
     print(f"Model ready in {target}")
     return target
 
 
 if __name__ == "__main__":
     try:
+        make_mounted_folders()
         download()
     except (OSError, ValueError) as error:
         sys.exit(f"Could not fetch the model: {error}")

@@ -1,0 +1,42 @@
+[
+  {
+    "file": "attention_sample_0.png",
+    "message": "Could you please activate my card",
+    "intent": "activate_my_card"
+  },
+  {
+    "file": "attention_sample_1.png",
+    "message": "how old do i need to be to get an account for myself",
+    "intent": "age_limit"
+  },
+  {
+    "file": "attention_sample_2.png",
+    "message": "Is the top up feature available on the Apple Watch?",
+    "intent": "apple_pay_or_google_pay"
+  },
+  {
+    "file": "attention_sample_3.png",
+    "message": "Do all ATMs take this card?",
+    "intent": "atm_support"
+  },
+  {
+    "file": "attention_sample_4.png",
+    "message": "When traveling, can I auto top-up my card at certain times?",
+    "intent": "automatic_top_up"
+  },
+  {
+    "file": "attention_sample_5.png",
+    "message": "I made a transfer a few hours ago from a UK banking account.  I do not yet see the transfer.  Please check on this for me.",
+    "intent": "balance_not_updated_after_bank_transfer"
+  },
+  {
+    "file": "attention_sample_6.png",
+    "message": "I tried making an update to my balance using cheque just yesterday but it doesn't appear to have worked. Should this not be a faster process? I need you to please check over my account because something has went wrong.",
+    "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+  },
+  {
+    "file": "attention_sample_7.png",
+    "message": "I've tried numerous times to submit a transfer of funds. Why isn't it going through?",
+    "intent": "beneficiary_not_allowed"
+  }
+]

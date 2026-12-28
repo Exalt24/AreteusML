@@ -3,11 +3,14 @@
 import hashlib
 import time
 import uuid
+from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from loguru import logger
-from pydantic import BaseModel, Field
+from prometheus_client import Histogram
+from pydantic import BaseModel, BeforeValidator, Field
 
+from backend.app.core import model_loader
 from backend.app.core.cache import cache_prediction, get_cached_prediction
 from backend.app.middleware.rate_limit import limiter
 from backend.app.services.audit import log_prediction
@@ -22,13 +25,27 @@ router = APIRouter()
 
 CONFIDENCE_THRESHOLD = 0.5
 
+PREDICTION_CONFIDENCE = Histogram(
+    "prediction_confidence",
+    "Confidence of the intent the model chose",
+    buckets=(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99, 1.0),
+)
+
+
+def _whole_characters(text):
+    """Text cut in the middle of an emoji arrives with half a character, which nothing downstream can encode."""
+    return text.encode("utf-8", "replace").decode("utf-8") if isinstance(text, str) else text
+
+
+Message = Annotated[str, BeforeValidator(_whole_characters)]
+
 
 class PredictRequest(BaseModel):
-    text: str = Field(..., min_length=1, max_length=10000, description="Text to classify")
+    text: Message = Field(..., min_length=1, max_length=10000, description="Text to classify")
 
 
 class PredictBatchRequest(BaseModel):
-    texts: list[str] = Field(..., min_items=1, max_items=100, description="Texts to classify")
+    texts: list[Message] = Field(..., min_length=1, max_length=100, description="Texts to classify")
 
 
 class PredictionResponse(BaseModel):
@@ -54,8 +71,13 @@ class BatchPredictionResponse(BaseModel):
     total_latency_ms: float
 
 
-def _text_hash(text: str) -> str:
-    return hashlib.sha256(text.strip().lower().encode()).hexdigest()
+def _cache_key(text: str) -> str:
+    """The model tells capitals apart, so the key does too, and it changes when the model file does."""
+    try:
+        version = model_loader.get_model().get("version", "")
+    except OSError as e:
+        raise _no_model(e) from e
+    return hashlib.sha256(f"{version}\n{text.strip()}".encode()).hexdigest()
 
 
 def _no_model(error: OSError) -> HTTPException:
@@ -68,7 +90,7 @@ def _no_model(error: OSError) -> HTTPException:
 @limiter.limit("100/minute")
 async def predict(request: Request, body: PredictRequest, background_tasks: BackgroundTasks):
     """Single text classification."""
-    cache_key = _text_hash(body.text)
+    cache_key = _cache_key(body.text)
 
     cached = await get_cached_prediction(cache_key)
     if cached is not None:
@@ -98,6 +120,7 @@ async def predict(request: Request, body: PredictRequest, background_tasks: Back
         alternatives=result.alternatives,
     )
 
+    PREDICTION_CONFIDENCE.observe(result.confidence)
     await cache_prediction(cache_key, response.model_dump())
     background_tasks.add_task(log_prediction, body.text, response.model_dump())
     background_tasks.add_task(
@@ -148,8 +171,8 @@ async def predict_batch_endpoint(request: Request, body: PredictBatchRequest, ba
             alternatives=result.alternatives,
         )
         predictions.append(pred)
-        cache_key = _text_hash(text)
-        await cache_prediction(cache_key, pred.model_dump())
+        PREDICTION_CONFIDENCE.observe(result.confidence)
+        await cache_prediction(_cache_key(text), pred.model_dump())
 
     background_tasks.add_task(
         lambda: [log_prediction(t, p.model_dump()) for t, p in zip(body.texts, predictions, strict=False)]

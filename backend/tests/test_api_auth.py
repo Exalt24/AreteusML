@@ -5,6 +5,16 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def _admin_password(monkeypatch):
+    """Admin access is off until a password is set; these tests set one."""
+    from backend.app.core.config import settings
+    from backend.app.middleware.rate_limit import limiter
+
+    monkeypatch.setattr(settings, "admin_password", "change-me-in-production")
+    limiter.reset()
+
+
 @pytest.fixture
 def _mock_audit():
     with patch("backend.app.api.routes.admin.get_recent_audit_logs", new_callable=AsyncMock) as mock:

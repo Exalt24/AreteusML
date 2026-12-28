@@ -159,20 +159,8 @@ div[data-testid="stDataFrame"] td {
 }
 
 /* Tabs */
-.stTabs [data-baseweb="tab-list"] {
-    gap: 0;
-    border-bottom: 1px solid #21262D;
-}
-
-.stTabs [data-baseweb="tab"] {
-    color: #8B949E;
-    border-bottom: 2px solid transparent;
+.stTabs [role="tab"] {
     padding: 8px 16px;
-}
-
-.stTabs [aria-selected="true"] {
-    color: #4FC3F7;
-    border-bottom-color: #4FC3F7;
 }
 
 /* Dividers */
@@ -233,7 +221,7 @@ label[data-focus-visible] {
         overflow-x: hidden;
     }
 
-    .stTabs [data-baseweb="tab-list"] {
+    .stTabs [role="tablist"] {
         flex-wrap: wrap;
     }
 
@@ -266,11 +254,16 @@ label[data-focus-visible] {
     }
 }
 
-/* Input edges that can be seen (3:1 against the page) */
-[data-baseweb="textarea"],
-[data-baseweb="input"],
-[data-baseweb="select"] > div {
+/* Edges that can be seen (3:1 against the page): the dropdown, the checkbox and the menu circles. */
+[data-testid="stSelectbox"] [data-rac][role="group"]:not(:focus-within),
+[data-testid="stCheckbox"] label:has(input:not(:checked)) > span + div,
+[data-testid="stRadio"] label:has(input:not(:checked)) > span + div > div:not([data-testid]) {
     border-color: #6E7681;
+}
+
+/* The tab list clips anything outside it, so the ring is drawn inside the tab. */
+.stTabs [role="tab"]:focus-visible {
+    outline-offset: -2px;
 }
 
 /* Focus rings Streamlit's own styles would otherwise hide */

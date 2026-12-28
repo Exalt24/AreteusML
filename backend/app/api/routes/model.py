@@ -1,6 +1,6 @@
 """Model management endpoints."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from loguru import logger
@@ -72,7 +72,7 @@ async def model_reload(user: dict = Depends(get_current_user)):
     logger.info(f"Model reload requested by {user.get('sub', 'unknown')}")
     try:
         reload_model()
-        return {"status": "reloaded", "timestamp": datetime.utcnow().isoformat()}
+        return {"status": "reloaded", "timestamp": datetime.now(UTC).isoformat()}
     except Exception as e:
         logger.error(f"Model reload failed: {e}")
         raise HTTPException(status_code=500, detail=f"Reload failed: {e}") from e

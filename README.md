@@ -19,7 +19,7 @@ The trained model is published with the repo, so no GPU or training is needed. W
 
 ```bash
 git clone https://github.com/Exalt24/AreteusML && cd AreteusML
-python scripts/download_model.py    # the INT8 model from the model-v1 release, 180 MB
+python3 scripts/download_model.py   # `python` on Windows. The INT8 model from the model-v1 release, 180 MB
 docker compose up --build
 ```
 
@@ -94,6 +94,8 @@ areteusml/
 
 ## Quick Start
 
+Training and serving from source need Linux or Windows; on a Mac use the Docker steps above.
+
 ### Install
 
 ```bash
@@ -155,7 +157,7 @@ The reply carries the intent name, its confidence and a `prediction_id` for feed
 docker compose up --build
 ```
 
-Predictions need a model in `ml/models/`: run `python scripts/download_model.py` for the published one, or train your own. Without one the API starts but answers predictions with 503. Prometheus and Grafana are optional: `docker compose --profile monitoring up` adds them.
+Predictions need a model in `ml/models/`: run `python3 scripts/download_model.py` for the published one, or train your own. Without one the API starts but answers predictions with 503. Prometheus and Grafana are optional: `docker compose --profile monitoring up` adds them.
 
 | Service | URL | Description |
 |---------|-----|-------------|
@@ -235,7 +237,7 @@ Later runs, each written up with its commands and limits in [`docs/llm/more-runs
 | Explainability | SHAP |
 | Hyperparameter Search | Optuna |
 | Package Management | uv |
-| Monitoring | Prometheus, Grafana, SQLite (metrics), AlertManager |
+| Monitoring | Prometheus, Grafana, SQLite (metrics), threshold alerts written to a file |
 | Orchestration | Dagster |
 | Dashboard | Streamlit, Plotly |
 | Data Versioning | DVC |
