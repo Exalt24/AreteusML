@@ -1078,3 +1078,32 @@ def test_only_the_one_process_demo_records_its_own_page_entries(monkeypatch, one
     own = [body for body in written if "areteusPage" in body]
     assert len(own) == (1 if one_process else 0)
     assert not own or 'history.pushState({areteusPage: "Monitoring"}' in own[0]
+
+
+def test_the_hosting_page_is_not_told_about_a_back_press(tmp_path):
+    """The script itself is run, against stand-ins for the two windows."""
+    import shutil
+    import subprocess
+
+    from dashboard import page_scripts
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    assert page_scripts.HOLD_BACK in page_scripts.MENU_FOCUS
+    script = tmp_path / "hold.js"
+    script.write_text(
+        "const sent = [];\n"
+        "const window = { parent: { postMessage: (m) => sent.push(m.type) }, event: undefined };\n"
+        "const history = { state: { areteusPage: 'Overview' } };\n"
+        + page_scripts.HOLD_BACK
+        + "const say = (type, during) => { window.event = during; window.parent.postMessage({ type }); };\n"
+        "say('SET_QUERY_PARAM', { type: 'popstate' });\n"
+        "say('SET_PAGE_TITLE', { type: 'popstate' });\n"
+        "say('SET_QUERY_PARAM', { type: 'click' });\n"
+        "say('SET_QUERY_PARAM', undefined);\n"
+        "console.log(sent.join(','));\n",
+        encoding="utf-8",
+    )
+    run = subprocess.run([node, str(script)], capture_output=True, encoding="utf-8", check=True, timeout=60)  # noqa: S603
+    assert run.stdout.strip() == "SET_PAGE_TITLE,SET_QUERY_PARAM,SET_QUERY_PARAM"
