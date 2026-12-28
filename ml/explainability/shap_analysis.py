@@ -79,6 +79,27 @@ def load_test_data() -> tuple[pd.Series, pd.Series, list[str]]:
     return test_df["text"], test_df["label"], label_names
 
 
+def overall_importance(shap_values) -> np.ndarray:
+    """One figure per word: its mean absolute SHAP value, added up over the intents."""
+    if isinstance(shap_values, list):
+        return np.sum([np.abs(values).mean(axis=0) for values in shap_values], axis=0)
+    mean = np.abs(shap_values).mean(axis=0)
+    return mean.sum(axis=-1) if mean.ndim == 2 else mean
+
+
+def plot_summary(shap_values, feature_names: np.ndarray, path: Path) -> None:
+    """A single colour per word: SHAP's own plot splits each bar into one colour per intent, 77 here."""
+    importance = overall_importance(shap_values)
+    top = np.argsort(importance)[-N_DISPLAY_FEATURES:]  # ascending, so the largest is drawn on top
+    plt.figure(figsize=(10, 7))
+    plt.barh(feature_names[top], importance[top], color="#1f77b4")
+    plt.xlabel("Mean |SHAP value|, added up over the 77 intents")
+    plt.gca().spines[["top", "right"]].set_visible(False)
+    plt.tight_layout()
+    plt.savefig(path, dpi=150, bbox_inches="tight")
+    plt.close()
+
+
 def run_shap_analysis(pipeline, X_test: pd.Series, label_names: list[str]) -> None:
     """Run SHAP analysis and save plots."""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -101,22 +122,7 @@ def run_shap_analysis(pipeline, X_test: pd.Series, label_names: list[str]) -> No
 
     # --- Summary plot (global feature importance) ---
     logger.info("Generating summary plot...")
-    plt.figure(figsize=(12, 8))
-    shap.summary_plot(
-        shap_values,
-        X_dense,
-        feature_names=feature_names,
-        max_display=N_DISPLAY_FEATURES,
-        show=False,
-        plot_type="bar",
-    )
-    # One legend entry per intent would cover the words the chart is about.
-    legend = plt.gca().get_legend()
-    if legend is not None:
-        legend.remove()
-    plt.tight_layout()
-    plt.savefig(OUTPUT_DIR / "shap_summary.png", dpi=150, bbox_inches="tight")
-    plt.close()
+    plot_summary(shap_values, feature_names, OUTPUT_DIR / "shap_summary.png")
     logger.success("Saved shap_summary.png")
 
     # --- Force plots skipped for 77-class model (SHAP force_plot doesn't handle well) ---

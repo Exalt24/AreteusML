@@ -424,7 +424,13 @@ def page_overview() -> None:
         with c2:
             if "eval_accuracy" in history.columns:
                 eval_acc = history.dropna(subset=["eval_accuracy"])
-                fig = px.line(eval_acc, x="epoch", y="eval_accuracy", title="Eval Accuracy")
+                fig = px.line(
+                    eval_acc,
+                    x="epoch",
+                    y="eval_accuracy",
+                    title="Validation accuracy",
+                    labels={"epoch": "Epoch", "eval_accuracy": "Accuracy"},
+                )
                 fig.update_layout(**PLOTLY_LAYOUT, height=350, yaxis_tickformat=".0%")
                 fig.update_traces(line_color="#81C784", mode="lines+markers")
                 st.plotly_chart(fig, width="stretch", alt="Line chart of evaluation accuracy by epoch")
@@ -515,14 +521,30 @@ def page_model_comparison() -> None:
 
     c1, c2 = st.columns(2)
     with c1:
-        fig = px.bar(df, x="model", y="accuracy", title="Accuracy", color="model", color_discrete_sequence=colors)
+        fig = px.bar(
+            df,
+            x="model",
+            y="accuracy",
+            title="Accuracy",
+            color="model",
+            color_discrete_sequence=colors,
+            labels={"model": "", "accuracy": "Accuracy"},
+        )
         fig.update_layout(**PLOTLY_LAYOUT, showlegend=False, yaxis_tickformat=".0%")
         st.plotly_chart(
             fig, width="stretch", alt="Bar chart of Accuracy for each model; the figures are in the cards above"
         )
 
     with c2:
-        fig = px.bar(df, x="model", y="f1_macro", title="F1 Macro", color="model", color_discrete_sequence=colors)
+        fig = px.bar(
+            df,
+            x="model",
+            y="f1_macro",
+            title="F1 Macro",
+            color="model",
+            color_discrete_sequence=colors,
+            labels={"model": "", "f1_macro": "F1 macro"},
+        )
         fig.update_layout(**PLOTLY_LAYOUT, showlegend=False, yaxis_tickformat=".3f")
         st.plotly_chart(
             fig, width="stretch", alt="Bar chart of F1 Macro for each model; the figures are in the cards above"
@@ -844,14 +866,12 @@ def page_explainability() -> None:
     st.subheader("Attention Heatmaps", anchor=False)
     attention_files = sorted(glob.glob(str(EXPLAINABILITY_DIR / "attention_sample_*.png")))
     if attention_files:
-        cols_per_row = 3
-        for row_start in range(0, len(attention_files), cols_per_row):
-            row_files = attention_files[row_start : row_start + cols_per_row]
-            cols = st.columns(cols_per_row)
-            for idx, fpath in enumerate(row_files):
-                with cols[idx]:
-                    name = Path(fpath).stem.replace("_", " ")
-                    st.image(fpath, caption=name, width="stretch", alt=f"Attention heatmap, {name}")
+        st.caption(
+            "How ModernBERT's last layer spreads the first token's attention over the word pieces of a few test "
+            "messages. Attention is not the same as what decides an answer."
+        )
+        for number, fpath in enumerate(attention_files, start=1):
+            st.image(fpath, width="stretch", alt=f"Attention heatmap for test message {number}")
     else:
         empty_state("attention pictures", ATTENTION)
 
