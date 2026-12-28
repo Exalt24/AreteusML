@@ -1,0 +1,9 @@
+{
+ "model": "dpo-control-dpo-plus-term",
+ "rows": 1963,
+ "accuracy": 0.6184,
+ "f1_macro": 0.5964,
+ "not_an_intent_name": 26,
+ "wall_seconds": 60.8,
+ "batch_size": 16
+}
