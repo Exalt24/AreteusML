@@ -1303,3 +1303,27 @@ def test_each_choice_of_order_starts_a_new_table():
         at.selectbox(key="per_class_sort").set_value(order).run()
         assert not at.exception, at.exception
         assert at.session_state["sorts"] == turn
+
+
+def test_a_correction_whose_reply_was_lost_can_be_taken_back(monkeypatch):
+    sent = []
+
+    def post(url, **kw):
+        sent.append(kw["json"]["correct_label"])
+        if len(sent) == 1:
+            raise httpx.ReadTimeout("saved, but the reply never came")
+        return reply({"feedback_id": "f"})
+
+    monkeypatch.setenv("IN_PROCESS_MODEL", "0")
+    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0}))
+    at = run("Feedback")
+    at.session_state["model_said"] = {PID: LABEL_NAMES[0]}
+    at.text_input(key="feedback_id_box").input(PID).run()
+    at.selectbox(key="correct_label_box").set_value((1, LABEL_NAMES[1])).run()
+    click(at, "Submit Feedback")
+    at.selectbox(key="correct_label_box").set_value((0, LABEL_NAMES[0])).run()
+    click(at, "Submit Feedback")
+    assert not at.exception, at.exception
+    assert sent == [1, 0]
+    assert "nothing to correct" not in words(at.warning)
