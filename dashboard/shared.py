@@ -188,7 +188,7 @@ def plain_error(exc: Exception) -> str:
     if in_process() and isinstance(exc, (OSError, ValueError)):  # the download or the model file
         return (
             "The model could not be loaded. Try again in a minute. Running it yourself? "
-            "Delete ml/models/onnx/model.onnx and it is downloaded again."
+            "Delete ml/models/onnx/int8/model.onnx and it is downloaded again."
         )
     if isinstance(exc, httpx.HTTPStatusError):
         code = exc.response.status_code

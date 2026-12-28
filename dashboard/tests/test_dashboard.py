@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import time
 import uuid
 from pathlib import Path
 from types import SimpleNamespace
@@ -1107,3 +1108,39 @@ def test_the_hosting_page_is_not_told_about_a_back_press(tmp_path):
     )
     run = subprocess.run([node, str(script)], capture_output=True, encoding="utf-8", check=True, timeout=60)  # noqa: S603
     assert run.stdout.strip() == "SET_PAGE_TITLE,SET_QUERY_PARAM,SET_QUERY_PARAM"
+
+
+def test_a_csv_with_far_too_many_columns_is_refused_before_it_is_parsed():
+    wide = b"text" + b"," * 100_000 + b"\nhi" + b"," * 100_000 + b"\n"
+    began = time.monotonic()
+    with pytest.raises(ValueError, match="over 200 columns"):
+        intake.read_upload("a.csv", wide)
+    with pytest.raises(ValueError, match="over 200 columns"):
+        intake.read_upload("a.csv", b"text\nhi" + b"," * 100_000 + b"\n")
+    assert time.monotonic() - began < 2
+    assert intake.messages_from_file("a.csv", b"text" + b",c" * 199 + b"\nhi" + b"," * 199 + b"\n") == ["hi"]
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"id;message\n1;card lost\n2;Hi, where is my PIN\n",
+        b"id;message\n1;Hi, where is my PIN\n",
+        b"nr;tekst\n1;card lost\n2;Hi, where is my PIN\n",
+        b"nr\ttekst\n1\tHi, where is my PIN\n",
+    ],
+)
+def test_a_semicolon_or_tab_file_with_commas_in_its_messages_is_named_as_that(data):
+    with pytest.raises(ValueError, match="split by semicolons or tabs"):
+        intake.read_upload("a.csv", data)
+
+
+def test_the_model_advice_names_the_file_the_model_is_loaded_from(monkeypatch):
+    monkeypatch.setattr(shared, "in_process", lambda: True)
+    assert "ml/models/onnx/int8/model.onnx" in shared.plain_error(OSError("damaged"))
+
+
+def test_neither_config_shows_a_visitor_paths_from_the_server():
+    root = Path(__file__).resolve().parents[2]
+    for config in ("dashboard/.streamlit/config.toml", "hosted/.streamlit/config.toml"):
+        assert 'showErrorDetails = "type"' in (root / config).read_text(encoding="utf-8"), config

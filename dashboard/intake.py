@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import csv
 import re
+from io import StringIO
+from itertools import islice
 
 import pandas as pd
 from options import MAX_CHARS, MAX_MESSAGES
@@ -36,6 +39,11 @@ HEADING_WORDS = set(
     ]
 )
 MAX_UPLOAD_BYTES = 2 * 1024 * 1024
+# A file within the byte limit can still name so many columns that reading it stalls every visitor.
+MAX_COLUMNS = 200
+
+
+SPLIT_ADVICE = "That file is split by semicolons or tabs. Save it as a comma separated CSV."
 
 
 def is_heading(line: str) -> bool:
@@ -98,6 +106,23 @@ def _decode(data: bytes) -> str:
         raise ValueError("That file is not plain text. Save it as UTF-8 text or CSV and add it again.") from exc
 
 
+def too_wide(text: str) -> bool:
+    """Whether the heading row or the first row under it has more columns than a message file needs."""
+    rows = (row for row in csv.reader(StringIO(text)) if row)
+    try:
+        return any(len(row) > MAX_COLUMNS for row in islice(rows, 2))
+    except csv.Error:  # a huge cell or a stray quote: the table reader words that one
+        return False
+
+
+def unreadable(text: str, otherwise: str) -> str:
+    """Why a CSV would not parse: a file split by semicolons or tabs is named as that, whatever its commas."""
+    heading = next((line for line in text.splitlines() if line.strip()), "")
+    if "," not in heading and (";" in heading or "\t" in heading):
+        return SPLIT_ADVICE
+    return otherwise
+
+
 def read_upload(name: str, data: bytes) -> tuple[list[str], pd.DataFrame | None]:
     """The messages in a file, and a CSV's other columns for the same rows, so they can be given back."""
     if len(data) > MAX_UPLOAD_BYTES:
@@ -106,8 +131,8 @@ def read_upload(name: str, data: bytes) -> tuple[list[str], pd.DataFrame | None]
         raise ValueError("That is an Excel file. In Excel use Save As, pick CSV UTF-8, and add that file.")
     decoded = _decode(data)
     if name.lower().endswith(".csv"):
-        from io import StringIO
-
+        if too_wide(decoded):
+            raise ValueError(f"That CSV has over {MAX_COLUMNS} columns. Keep the message column, then add it again.")
         try:
             frame = pd.read_csv(StringIO(decoded), dtype=str, keep_default_na=False)
         except pd.errors.EmptyDataError as exc:
@@ -115,15 +140,17 @@ def read_upload(name: str, data: bytes) -> tuple[list[str], pd.DataFrame | None]
                 "That file is empty. Start from the template and put one message on each line under text."
             ) from exc
         except pd.errors.ParserError as exc:
-            raise ValueError(
+            advice = (
                 "That CSV could not be read. Start from the template, put each message that has a comma in double "
                 "quotes, and add it again."
-            ) from exc
+            )
+            raise ValueError(unreadable(decoded, advice)) from exc
         if not isinstance(frame.index, pd.RangeIndex):  # an unquoted comma shifted the columns
-            raise ValueError(
+            advice = (
                 "Some lines in that CSV have a comma outside quotes. Put each message in double quotes, "
                 "or add it as a .txt file."
             )
+            raise ValueError(unreadable(decoded, advice))
         named = {str(c).strip().lower(): c for c in frame.columns}
         others = None
         if "text" in named:
@@ -135,7 +162,7 @@ def read_upload(name: str, data: bytes) -> tuple[list[str], pd.DataFrame | None]
             heading = str(frame.columns[0]).strip()
             values = list(frame.iloc[:, 0].dropna())
             if split_like_a_table(heading, values):
-                raise ValueError("That file is split by semicolons or tabs. Save it as a comma separated CSV.")
+                raise ValueError(SPLIT_ADVICE)
             if not is_heading(heading):
                 values = [heading, *values]  # no heading row: the first line is a message too
         else:
