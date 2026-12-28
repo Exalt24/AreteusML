@@ -426,3 +426,16 @@ button[data-testid="stBaseButton-primary"] kbd * {
 [data-testid="stSidebarCollapseButton"] {
     visibility: visible !important;
 }
+
+/* A phone keeps the menu closed, and an arrow alone does not say there are more pages */
+@media (max-width: 768px) {
+    [data-testid="stExpandSidebarButton"] {
+        width: auto !important;
+    }
+    [data-testid="stExpandSidebarButton"]::after {
+        content: "Menu";
+        margin-left: 0.25rem;
+        color: #FAFAFA;
+        font-size: 0.9rem;
+    }
+}
