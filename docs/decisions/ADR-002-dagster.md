@@ -12,5 +12,4 @@ Use Dagster.
 
 - Asset-centric model maps naturally to ML artifacts (datasets, trained models, metrics) rather than task-centric DAGs
 - Excellent local dev experience with built-in UI, no external scheduler or database needed
-- Type-checked IO managers enforce contracts between pipeline steps, catching integration bugs early
-- Simpler operational footprint than Airflow (no separate webserver, scheduler, worker processes)
+- Less to run locally than Airflow: one command, `dagster dev`, starts the UI and the background daemon

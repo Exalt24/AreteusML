@@ -10,6 +10,8 @@ Press Ctrl+C to stop all services.
 """
 
 import argparse
+import contextlib
+import ctypes
 import os
 import signal
 import socket
@@ -19,6 +21,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from ctypes import wintypes
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -85,6 +88,7 @@ def start_service(name: str) -> subprocess.Popen:
             cwd=str(PROJECT_ROOT),
             stdout=log,
             stderr=subprocess.STDOUT,
+            env={**os.environ, "PYTHONUNBUFFERED": "1"},  # or the last lines are lost when it is stopped
             start_new_session=sys.platform != "win32",
         )
     return proc
@@ -100,10 +104,8 @@ def stop_all():
     for name, proc in processes.items():
         label = SERVICES[name]["label"]
         if proc.poll() is None:
-            if sys.platform == "win32":
-                proc.terminate()
-            else:
-                os.killpg(proc.pid, signal.SIGTERM)
+            with contextlib.suppress(OSError, ProcessLookupError):  # it can end between the check and the kill
+                kill_tree(proc.pid)
             try:
                 proc.wait(timeout=5)
                 print(f"  {label} stopped")
@@ -129,6 +131,27 @@ def kill_tree(pid: int) -> None:
         os.killpg(pid, signal.SIGTERM)  # each service is started as the leader of its own group
 
 
+def started_at(pid: int) -> str:
+    """When a process began, or "" if there is none. Process numbers are reused; this is not."""
+    if sys.platform != "win32":
+        shown = subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True)
+        return shown.stdout.strip()
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    handle = kernel.OpenProcess(0x1000, False, pid)  # query limited information
+    if not handle:
+        return ""
+    times = [wintypes.FILETIME() for _ in range(4)]
+    try:
+        if not kernel.GetProcessTimes(handle, *(ctypes.byref(t) for t in times)):
+            return ""
+    finally:
+        kernel.CloseHandle(handle)
+    return f"{times[0].dwHighDateTime}.{times[0].dwLowDateTime}"
+
+
 def stop_from_pid_file():
     """Stop services started by a previous run using the PID file."""
     if not PID_FILE.exists():
@@ -139,9 +162,13 @@ def stop_from_pid_file():
     print(f"Stopping {len(pids)} processes from previous run...")
 
     for line in pids:
-        name, pid_str = line.split("=", 1)
+        name, rest = line.split("=", 1)
+        pid_str, _, began = rest.partition("@")
         pid = int(pid_str)
         label = SERVICES.get(name, {}).get("label", name)
+        if not began or started_at(pid) != began:
+            print(f"  {label} (PID {pid}) already gone")
+            continue
         try:
             kill_tree(pid)
             print(f"  {label} (PID {pid}) terminated")
@@ -153,7 +180,7 @@ def stop_from_pid_file():
 
 
 def save_pid_file():
-    lines = [f"{name}={proc.pid}" for name, proc in processes.items()]
+    lines = [f"{name}={proc.pid}@{started_at(proc.pid)}" for name, proc in processes.items()]
     PID_FILE.write_text("\n".join(lines), encoding="utf-8")
 
 

@@ -11,6 +11,8 @@ uv run dagster dev -m ml.pipelines.definitions
 `monitoring_job` compares two prediction files, so write them first:
 
 ```bash
+uv run python -m ml.data.load_data        # writes the test split
+uv run python scripts/download_model.py  # the published INT8 model
 uv run python scripts/generate_reference_predictions.py
 uv run python scripts/generate_current_predictions.py
 ```

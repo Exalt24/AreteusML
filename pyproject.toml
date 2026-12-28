@@ -41,6 +41,8 @@ dev = [
     "jupyter==1.1.1",
     "matplotlib==3.11.2",
     "seaborn==0.13.2",
+    # For llm/tests, which skip without it.
+    "peft>=0.19,<1",
 ]
 
 tf = [

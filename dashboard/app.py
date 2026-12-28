@@ -701,6 +701,7 @@ def page_inference() -> None:
 
         if problem:
             st.warning(problem)
+            st.toast(problem, duration="long")  # the warning can be below the screen
             if st.session_state.get("results"):
                 st.caption("The result below is from your last successful run.")
         else:
@@ -721,6 +722,7 @@ def page_inference() -> None:
             except (httpx.HTTPError, ValueError) as exc:
                 logger.error(f"Inference failed: {exc}")
                 st.error(plain_error(exc))
+                st.toast(plain_error(exc), duration="long")
                 st.caption("Your text is still here. Press Predict to try again.")
                 if st.session_state.get("results"):
                     st.caption("The result below is from your last successful run.")
@@ -939,10 +941,10 @@ def page_explainability() -> None:
     report_path = PROJECT_ROOT / "artifacts" / "reports" / "evidently_report.html"
     if not report_path.exists():
         report_path = DASHBOARD_DIR / "reports" / "evidently_report.html"
-        st.caption(
-            "The report that ships with the project is a sample: test set predictions against a copy altered "
-            "on purpose, not incoming messages."
-        )
+    st.caption(
+        "The current data in this report is simulated: test set predictions altered on purpose to show what "
+        "drift looks like, not incoming messages."
+    )
     if report_path.exists():
         st.download_button("Download the report", report_path.read_bytes(), "drift_report.html", "text/html")
         st.iframe(report_path, height=800, alt="Evidently drift report")

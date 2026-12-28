@@ -8,6 +8,8 @@ font = "sans serif"
 
 [server]
 headless = true
+# This machine only. The container passes its own address on the command line.
+address = "127.0.0.1"
 port = 8501
 maxUploadSize = 2
 

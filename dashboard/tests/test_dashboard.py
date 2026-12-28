@@ -604,3 +604,9 @@ def test_downloaded_text_cannot_run_as_a_spreadsheet_formula():
         assert app.spreadsheet_safe(text) == "'" + text
     assert app.spreadsheet_safe("where is my card") == "where is my card"
     assert app.spreadsheet_safe(-0.5) == -0.5
+
+
+def test_a_refused_run_is_also_said_in_a_toast():
+    at = run("Inference")
+    next(b for b in at.button if b.label == "Predict").click().run()
+    assert at.warning and at.toast[0].value == at.warning[0].value

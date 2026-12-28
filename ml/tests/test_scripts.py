@@ -38,11 +38,42 @@ def test_stop_ends_what_a_service_started(tmp_path, monkeypatch):
     proc = subprocess.Popen([sys.executable, "-c", parent], start_new_session=sys.platform != "win32")  # noqa: S603
     try:
         assert wait_for(port, True)
-        (tmp_path / "pids").write_text(f"x={proc.pid}", encoding="utf-8")
+        (tmp_path / "pids").write_text(f"x={proc.pid}@{run_all.started_at(proc.pid)}", encoding="utf-8")
 
         run_all.stop_from_pid_file()
 
         assert wait_for(port, False)
+    finally:
+        proc.kill()
+        proc.wait()
+
+
+def test_stop_leaves_a_stranger_that_reused_the_number(tmp_path, monkeypatch):
+    monkeypatch.setattr(run_all, "PID_FILE", tmp_path / "pids")
+    stranger = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    try:
+        (tmp_path / "pids").write_text(f"x={stranger.pid}@an-earlier-process", encoding="utf-8")
+
+        run_all.stop_from_pid_file()
+
+        time.sleep(0.5)
+        assert stranger.poll() is None
+    finally:
+        stranger.kill()
+        stranger.wait()
+
+
+def test_a_service_log_keeps_what_was_printed_before_it_was_stopped(tmp_path, monkeypatch):
+    monkeypatch.setattr(run_all, "LOG_DIR", tmp_path)
+    talk = "import time; print('served one request'); time.sleep(60)"
+    monkeypatch.setitem(run_all.SERVICES, "x", {"cmd": [sys.executable, "-c", talk], "label": "x", "url": ""})
+    proc = run_all.start_service("x")
+    try:
+        for _ in range(100):
+            if "served one request" in (tmp_path / "x.log").read_text(encoding="utf-8"):
+                break
+            time.sleep(0.1)
+        assert "served one request" in (tmp_path / "x.log").read_text(encoding="utf-8")
     finally:
         proc.kill()
         proc.wait()
