@@ -1,8 +1,10 @@
 """Audit logging service with SQLAlchemy models."""
 
 import json
+import threading
 import uuid
 from datetime import UTC, datetime
+from pathlib import Path
 
 from loguru import logger
 from sqlalchemy import Column, DateTime, Integer, String, Text, create_engine, text
@@ -37,26 +39,39 @@ class FeedbackLog(Base):
 
 
 _engine = None
+_engine_lock = threading.Lock()
+
+
+def _sqlite_path() -> Path:
+    return Path(__file__).resolve().parents[3] / "data" / "audit.db"
+
+
+def _connect():
+    """Postgres when it is configured and answers, otherwise a local SQLite file. Tables included."""
+    if settings.postgres_host:
+        try:
+            engine = create_engine(settings.database_url, pool_pre_ping=True, connect_args={"connect_timeout": 3})
+            with engine.connect() as conn:
+                conn.execute(text("SELECT 1"))
+            Base.metadata.create_all(engine)
+            return engine
+        except Exception as e:
+            logger.warning(f"PostgreSQL not available ({e}), using SQLite for audit logs")
+    path = _sqlite_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    engine = create_engine(f"sqlite:///{path}")
+    Base.metadata.create_all(engine)
+    return engine
 
 
 def _get_engine():
+    """The one engine. A prediction log and a correction can be the first writes at the same moment,
+    so the setup runs once and nothing sees the engine before its tables exist."""
     global _engine
     if _engine is None:
-        try:
-            _engine = create_engine(settings.database_url, pool_pre_ping=True, connect_args={"connect_timeout": 3})
-            # Test connection
-            with _engine.connect() as conn:
-                conn.execute(text("SELECT 1"))
-            Base.metadata.create_all(_engine)
-        except Exception as e:
-            logger.warning(f"PostgreSQL not available ({e}), using SQLite for audit logs")
-            from pathlib import Path
-
-            root = Path(__file__).resolve().parents[3]
-            sqlite_path = root / "data" / "audit.db"
-            sqlite_path.parent.mkdir(parents=True, exist_ok=True)
-            _engine = create_engine(f"sqlite:///{sqlite_path}")
-            Base.metadata.create_all(_engine)
+        with _engine_lock:
+            if _engine is None:
+                _engine = _connect()
     return _engine
 
 

@@ -57,15 +57,15 @@ def test_feedback(client: httpx.Client):
     # First make a prediction to get a prediction_id
     pred_response = client.post("/predict", json={"text": "I want to check my balance"})
     assert pred_response.status_code == 200
-    prediction_id = pred_response.json()["prediction_id"]
+    prediction = pred_response.json()
 
     # Submit feedback for that prediction
     response = client.post(
         "/feedback",
         json={
-            "prediction_id": prediction_id,
-            "correct_label": "balance_not_updated_after_bank_transfer",
-            "is_correct": False,
+            "prediction_id": prediction["prediction_id"],
+            "correct_label": prediction["label"],
+            "correct_label_name": prediction["label_name"],
         },
     )
     assert response.status_code == 200
