@@ -26,21 +26,26 @@ from shared import (
     show_image,
 )
 
+# The frozen encoders scored beside the served model, by their names in the results file.
+ENCODERS = {"mpnet": "all-mpnet-base-v2", "bge-small": "bge-small", "minilm": "all-MiniLM-L6-v2"}
 
-def small_encoder() -> str:
-    """One line on the frozen encoder, read from the comparison's own results file. Empty when it is not there."""
+
+def small_encoders() -> str:
+    """One line on the frozen encoders, read from the comparison's own results file. Empty when it is not there."""
     saved = load_json(PROJECT_ROOT / "results" / "rigor_ablations.json")
     if not isinstance(saved, dict):
         return ""
     try:
-        int8 = saved["cheap"]["bge-small"]["int8"]
-        return (
-            "One more model was tested: a frozen bge-small encoder with a linear classifier on top scored "
-            f"{int8['test']['accuracy']:.1%} at {int8['ms_per_message']:.1f} ms in the same kind of test "
-            "([how it was compared](https://github.com/Exalt24/AreteusML#key-results))."
-        )
+        scored = [(name, saved["cheap"][key]["int8"]) for key, name in ENCODERS.items()]
+        scored.sort(key=lambda row: row[1]["test"]["accuracy"], reverse=True)
+        said = [f"{name} {run['test']['accuracy']:.1%} at {run['ms_per_message']:.1f} ms" for name, run in scored]
     except (TypeError, KeyError, ValueError):
         return ""
+    return (
+        "Three small frozen encoders were also tried, each with a linear classifier on top. In the same kind of "
+        f"test: {said[0]}, {said[1]} and {said[2]} "
+        "([how they were compared](https://github.com/Exalt24/AreteusML#key-results))."
+    )
 
 
 def page_model_comparison() -> None:
@@ -73,7 +78,7 @@ def page_model_comparison() -> None:
     notes.append("Times were measured on a Ryzen 7 9800X3D, so another machine will show others.")
     st.caption(" ".join(notes))
 
-    small = small_encoder()
+    small = small_encoders()
     if small:
         st.caption(small)
 

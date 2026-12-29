@@ -5,8 +5,19 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 
+@pytest.fixture
+def no_stand_in_outlives_its_test():
+    """A stand-in left behind changes what every later test is testing."""
+    from backend.app.core import model_loader
+    from backend.app.services import inference
+
+    real = (model_loader.get_model, inference.get_model)
+    yield
+    assert (model_loader.get_model, inference.get_model) == real, "this test left a stand-in for get_model"
+
+
 @pytest.fixture(autouse=True)
-def alerts_go_to_a_temporary_file(tmp_path, monkeypatch):
+def alerts_go_to_a_temporary_file(no_stand_in_outlives_its_test, tmp_path, monkeypatch):
     """The API appends alerts to a file the repository tracks."""
     from backend.app.api.routes import predict
 
@@ -78,7 +89,7 @@ def mock_redis():
 
 
 @pytest.fixture
-def test_client():
+def test_client(monkeypatch):
     """FastAPI TestClient with all external dependencies mocked."""
     with (
         patch("backend.app.core.model_loader.get_model") as mock_get_model,
@@ -116,6 +127,9 @@ def test_client():
 
         with TestClient(app) as client:
             yield client
+        # A test's own patches come off while the stand-ins above are still in place. Undone later, they
+        # would put a stand-in back for good.
+        monkeypatch.undo()
 
 
 @pytest.fixture

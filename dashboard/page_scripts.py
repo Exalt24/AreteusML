@@ -37,6 +37,21 @@ setTimeout(show, 300, Date.now());
 </script>"""
 
 
+# Run after a row is ticked. A long list leaves its details under a phone's screen, and a swipe on the table
+# scrolls only the table's rows.
+SHOW_PICKED = """<script>/* picked {row} */
+{{
+const show = (started) => {{
+  const details = document.querySelector('.st-key-picked_row');
+  // "nearest" shows the whole block with its button, or its start when a long message is taller than the screen
+  if (details && details.querySelector('button')) details.scrollIntoView({{ block: "nearest" }});
+  else if (Date.now() - started < 2000) setTimeout(show, 100, started);
+}};
+setTimeout(show, 150, Date.now());
+}}
+</script>"""
+
+
 # Run in the browser once per page change. The number makes each script new, so it runs again.
 ARRIVE = """<script>/* turn {turn} */
 // A block of its own: the page keeps every script, so a bare const would clash on the second run.

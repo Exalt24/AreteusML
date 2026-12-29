@@ -22,6 +22,8 @@ import page_scripts
 import pytest
 import shared
 import streamlit as st
+from streamlit.runtime.scriptrunner import get_script_run_ctx
+from streamlit.runtime.scriptrunner_utils.script_requests import RerunData
 from streamlit.testing.v1 import AppTest
 
 from dashboard import app
@@ -1235,3 +1237,157 @@ def test_arrow_keys_on_the_tabs_get_their_focus_back():
 
     assert """[role="tab"][aria-selected="true"]""" in KEEP_FOCUS
     assert "pointerdown" in KEEP_FOCUS
+
+
+@pytest.mark.parametrize("here", [True, False])
+def test_picking_the_models_own_intent_takes_back_a_wrong_correction(monkeypatch, here):
+    sent = []
+    monkeypatch.setenv("IN_PROCESS_MODEL", "1" if here else "0")
+    monkeypatch.setattr(httpx, "post", lambda url, **kw: (sent.append(kw["json"]), reply({"feedback_id": "f"}))[1])
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0}))
+    right, wrong = (0, LABEL_NAMES[0]), (1, LABEL_NAMES[1])
+    at = run("Feedback")
+    at.session_state["results"] = [{"prediction_id": PID, "label": right[0], "label_name": right[1], "text": "a"}]
+    at.session_state["issued"] = {PID}
+    at.text_input(key="feedback_id_box").input(PID).run()
+    at.selectbox(key="correct_label_box").set_value(wrong).run()
+    click(at, "Submit Feedback")
+    assert at.session_state["corrected_to"] == {PID: wrong[1]}
+    at.selectbox(key="correct_label_box").set_value(right).run()
+    click(at, "Submit Feedback")
+    assert not at.exception, at.exception
+    assert at.session_state["corrected_to"] == {}
+    assert "nothing to correct" not in words(at.warning)
+    assert "Back to results" in [b.label for b in at.button]
+    assert len(sent) == (0 if here else 2)
+
+
+def test_an_older_answers_correction_can_be_taken_back(monkeypatch):
+    monkeypatch.setenv("IN_PROCESS_MODEL", "1")
+    at = run("Feedback")
+    at.session_state["issued"] = {PID}
+    at.session_state["model_said"] = {PID: LABEL_NAMES[0]}  # asked for earlier, no longer among the results
+    at.text_input(key="feedback_id_box").input(PID).run()
+    at.selectbox(key="correct_label_box").set_value((1, LABEL_NAMES[1])).run()
+    click(at, "Submit Feedback")
+    at.selectbox(key="correct_label_box").set_value((0, LABEL_NAMES[0])).run()
+    click(at, "Submit Feedback")
+    assert not at.exception, at.exception
+    assert at.session_state["corrected_to"] == {}
+
+
+@pytest.mark.parametrize(
+    ("order", "beside_the_name"),
+    [("Lowest precision first", "precision"), ("Lowest recall first", "recall"), ("Intent name, A to Z", "f1-score")],
+)
+def test_the_column_sorted_by_sits_beside_the_name(order, beside_the_name):
+    at = run("Overview")
+    at.selectbox(key="per_class_sort").set_value(order).run()
+    assert not at.exception, at.exception
+    orders = [list(table.proto.column_order) for table in at.dataframe]
+    per_intent = next(columns for columns in orders if "recall" in columns)
+    assert per_intent[1] == beside_the_name
+    assert sorted(per_intent[1:]) == ["f1-score", "precision", "recall", "support"]
+
+
+def test_a_rows_correction_is_said_and_only_when_there_is_one(monkeypatch):
+    said = []
+    monkeypatch.setattr(answers.st, "session_state", {"corrected_to": {PID: LABEL_NAMES[0]}})
+    monkeypatch.setattr(answers.st, "caption", said.append)
+    answers.show_correction(PID)
+    answers.show_correction("f" * 32)
+    assert said == [f"You corrected this to: {answers.readable(LABEL_NAMES[0])}."]
+
+
+def test_each_choice_of_order_starts_a_new_table():
+    at = run("Overview")
+    for turn, order in enumerate(("Lowest recall first", "Intent name, A to Z"), 1):
+        at.selectbox(key="per_class_sort").set_value(order).run()
+        assert not at.exception, at.exception
+        assert at.session_state["sorts"] == turn
+
+
+def test_a_correction_whose_reply_was_lost_can_be_taken_back(monkeypatch):
+    sent = []
+
+    def post(url, **kw):
+        sent.append(kw["json"]["correct_label"])
+        if len(sent) == 1:
+            raise httpx.ReadTimeout("saved, but the reply never came")
+        return reply({"feedback_id": "f"})
+
+    monkeypatch.setenv("IN_PROCESS_MODEL", "0")
+    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 0}))
+    at = run("Feedback")
+    at.session_state["model_said"] = {PID: LABEL_NAMES[0]}
+    at.text_input(key="feedback_id_box").input(PID).run()
+    at.selectbox(key="correct_label_box").set_value((1, LABEL_NAMES[1])).run()
+    click(at, "Submit Feedback")
+    at.selectbox(key="correct_label_box").set_value((0, LABEL_NAMES[0])).run()
+    click(at, "Submit Feedback")
+    assert not at.exception, at.exception
+    assert sent == [1, 0]
+    assert "nothing to correct" not in words(at.warning)
+
+
+def test_an_earlier_choice_is_sent_again_after_a_lost_reply(monkeypatch):
+    sent = []
+
+    def post(url, **kw):
+        sent.append(kw["json"]["correct_label"])
+        if len(sent) == 2:
+            raise httpx.ReadTimeout("saved, but the reply never came")
+        return reply({"feedback_id": "f"})
+
+    monkeypatch.setenv("IN_PROCESS_MODEL", "0")
+    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 1}))
+    at = run("Feedback")
+    at.text_input(key="feedback_id_box").input(PID).run()
+    for label in (1, 2, 1):
+        at.selectbox(key="correct_label_box").set_value((label, LABEL_NAMES[label])).run()
+        click(at, "Submit Feedback")
+    assert not at.exception, at.exception
+    assert sent == [1, 2, 1]
+    click(at, "Submit Feedback")  # answered now, so the same choice is not sent twice
+    assert sent == [1, 2, 1]
+
+
+def click_during(post):
+    """Another click arriving while `post` waits: Streamlit stops the run as the spinner closes."""
+
+    def waiting(url, **kw):
+        ctx = get_script_run_ctx()
+        ctx.script_requests.request_rerun(
+            RerunData(query_string=ctx.query_string, page_script_hash=ctx.page_script_hash)
+        )
+        return post(url, **kw)
+
+    return waiting
+
+
+@pytest.mark.parametrize("lost", [False, True])
+def test_a_click_during_the_send_does_not_hide_what_was_saved(monkeypatch, lost):
+    sent = []
+
+    def post(url, **kw):
+        sent.append(kw["json"]["correct_label"])
+        if lost and len(sent) == 1:
+            raise httpx.ReadTimeout("saved, but the reply never came")
+        return reply({"feedback_id": "f"})
+
+    monkeypatch.setenv("IN_PROCESS_MODEL", "0")
+    monkeypatch.setattr(httpx, "post", click_during(post))
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: reply({"total_corrections": 1}))
+    at = run("Feedback")
+    at.session_state["model_said"] = {PID: LABEL_NAMES[0]}
+    at.text_input(key="feedback_id_box").input(PID).run()
+    at.selectbox(key="correct_label_box").set_value((1, LABEL_NAMES[1])).run()
+    click(at, "Submit Feedback")
+    monkeypatch.setattr(httpx, "post", post)
+    at.selectbox(key="correct_label_box").set_value((0, LABEL_NAMES[0])).run()
+    click(at, "Submit Feedback")
+    assert not at.exception, at.exception
+    assert sent == [1, 0]
+    assert "nothing to correct" not in words(at.warning)

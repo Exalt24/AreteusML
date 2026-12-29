@@ -53,7 +53,11 @@ async def generate_token(request: Request, body: TokenRequest):
 @router.get("/audit", response_model=list[AuditEntry])
 async def audit_log(limit: int = Query(50, ge=1, le=500), user: dict = Depends(get_current_user)):
     """Get recent audit log entries. Admin only."""
-    entries = await get_recent_audit_logs(limit=limit)
+    try:
+        entries = await get_recent_audit_logs(limit=limit)
+    except Exception as e:
+        logger.error(f"Audit log not read: {e}")
+        raise HTTPException(status_code=503, detail="The audit log could not be read.") from e
     return [
         AuditEntry(
             id=e["id"],

@@ -11,6 +11,7 @@ from intake import spreadsheet_safe, with_file_columns
 from loguru import logger
 from options import API_URL, in_process
 from page_feedback import start_correction
+from page_scripts import SHOW_PICKED
 from shared import (
     confidence_bar_html,
     confidence_word,
@@ -46,6 +47,12 @@ def classify(messages: list[str]) -> list[dict]:
     ):
         raise ValueError("the reply does not hold one prediction per message")
     return [{**row, "text": message} for message, row in zip(messages, rows, strict=True)]
+
+
+def show_correction(prediction_id: str | None) -> None:
+    """What the person said the intent really was, when they did."""
+    if fixed := st.session_state.get("corrected_to", {}).get(prediction_id):
+        st.caption(f"You corrected this to: {readable(fixed)}.")
 
 
 def results_table(rows: list[dict], corrected: dict[str, str] | None = None) -> pd.DataFrame:
@@ -201,8 +208,7 @@ def show_results(rows: list[dict] | None):
         result = rows[0]
         confidence = result.get("confidence", 0.0)
         st.metric("Intent", readable(result.get("label_name", result.get("label", "N/A"))))
-        if fixed := st.session_state.get("corrected_to", {}).get(result.get("prediction_id")):
-            st.caption(f"You corrected this to: {readable(fixed)}.")
+        show_correction(result.get("prediction_id"))
         st.markdown(confidence_bar_html(confidence), unsafe_allow_html=True)
         st.caption(f"Confidence, and {result.get('latency_ms', 0.0):.1f} ms taken.")
         if result.get("low_confidence"):
@@ -260,10 +266,19 @@ def show_results(rows: list[dict] | None):
         chosen = picked.selection.rows
         if chosen:
             row = table.iloc[chosen[0]]
-            st.text(row["message"])
-            st.caption(
-                f"The model said {readable(row['intent'])}, {percent(rows[int(row['row']) - 1].get('confidence', 0.0))} sure."
-            )
-            st.button("Correct this one", on_click=go_correct, args=(table.iloc[chosen[0]]["prediction ID"],))
+            with st.container(key="picked_row"):
+                st.text(row["message"])
+                st.caption(
+                    f"The model said {readable(row['intent'])}, {percent(rows[int(row['row']) - 1].get('confidence', 0.0))} sure."
+                )
+                show_correction(row["prediction ID"])  # its own column is off a phone's screen
+                st.button("Correct this one", on_click=go_correct, args=(table.iloc[chosen[0]]["prediction ID"],))
+            picked_row = f"{st.session_state.get('run_number', 0)}.{chosen[0]}"
+            # Once for each pick: run again on a later press, it pulls the page away from what that press said.
+            if st.session_state.get("shown_row") != picked_row:
+                st.session_state["shown_row"] = picked_row
+                st.html(SHOW_PICKED.format(row=picked_row), unsafe_allow_javascript=True)
+        else:
+            st.session_state.pop("shown_row", None)
     download_table(complete, "predictions.csv", "predictions")
     return words_slot

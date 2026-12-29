@@ -3,14 +3,14 @@
 import json
 import threading
 import uuid
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from datetime import UTC, datetime
 from pathlib import Path
 
 from fastapi.concurrency import run_in_threadpool
 from loguru import logger
-from sqlalchemy import Column, DateTime, Integer, String, Text, create_engine, text
-from sqlalchemy.orm import DeclarativeBase, Session
+from sqlalchemy import Column, DateTime, Integer, String, Text, create_engine, func, text
+from sqlalchemy.orm import DeclarativeBase, Query, Session
 
 from backend.app.core.config import settings
 
@@ -155,32 +155,47 @@ async def log_feedback(
     return await run_in_threadpool(work)
 
 
+def _model_labels(session: Session, wanted: set[str]) -> dict[str, int]:
+    """The intent the model gave each of these predictions: one pass over the log, newest first."""
+    found: dict[str, int] = {}
+    if not wanted:
+        return found
+    logged: Query = session.query(AuditLog.details).filter(AuditLog.action == "prediction").order_by(AuditLog.id.desc())
+    for (details,) in logged.yield_per(1000):
+        prediction = json.loads(details)["prediction"]
+        if (prediction_id := prediction.get("prediction_id")) in wanted:
+            found[prediction_id] = prediction.get("label")
+            if len(found) == len(wanted):
+                break
+    return found
+
+
+def _standing(session: Session) -> list:
+    """The corrections that hold: the latest one for each prediction, unless it only repeats the model's
+    own intent, which confirms the answer or takes an earlier correction back."""
+    latest: Query = session.query(func.max(FeedbackLog.id)).group_by(FeedbackLog.prediction_id)
+    rows: list = (
+        session.query(FeedbackLog.prediction_id, FeedbackLog.correct_label, FeedbackLog.correct_label_name)
+        .filter(FeedbackLog.id.in_(latest))
+        .all()
+    )
+    said = _model_labels(session, {row.prediction_id for row in rows})
+    return [row for row in rows if row.correct_label != said.get(row.prediction_id)]
+
+
 async def get_feedback_stats() -> dict:
     """Get feedback statistics. Raises when they cannot be read."""
 
     def work():
         engine = _get_engine()
         with Session(engine) as session:
-            from sqlalchemy import func
-
-            total = session.query(func.count(FeedbackLog.id)).scalar() or 0
-
-            top_classes = (
-                session.query(
-                    FeedbackLog.correct_label,
-                    FeedbackLog.correct_label_name,
-                    func.count(FeedbackLog.id).label("count"),
-                )
-                .group_by(FeedbackLog.correct_label, FeedbackLog.correct_label_name)
-                .order_by(func.count(FeedbackLog.id).desc())
-                .limit(10)
-                .all()
-            )
-
+            standing = _standing(session)
+            counts = Counter((row.correct_label, row.correct_label_name) for row in standing)
             return {
-                "total_corrections": total,
+                "total_corrections": len(standing),
                 "top_corrected_classes": [
-                    {"label": r[0], "label_name": r[1] or f"class_{r[0]}", "count": r[2]} for r in top_classes
+                    {"label": label, "label_name": name or f"class_{label}", "count": count}
+                    for (label, name), count in counts.most_common(10)
                 ],
             }
 
@@ -188,24 +203,20 @@ async def get_feedback_stats() -> dict:
 
 
 async def get_recent_audit_logs(limit: int = 50) -> list[dict]:
-    """Get recent audit log entries."""
+    """Get recent audit log entries. Raises when they cannot be read: empty would say there are none."""
 
     def work():
-        try:
-            engine = _get_engine()
-            with Session(engine) as session:
-                entries = session.query(AuditLog).order_by(AuditLog.id.desc()).limit(limit).all()
-                return [
-                    {
-                        "id": e.id,
-                        "action": e.action,
-                        "details": e.details,
-                        "created_at": e.created_at.isoformat() if e.created_at else "",
-                    }
-                    for e in entries
-                ]
-        except Exception as e:
-            logger.warning(f"Failed to get audit logs: {e}")
-            return []
+        engine = _get_engine()
+        with Session(engine) as session:
+            entries = session.query(AuditLog).order_by(AuditLog.id.desc()).limit(limit).all()
+            return [
+                {
+                    "id": e.id,
+                    "action": e.action,
+                    "details": e.details,
+                    "created_at": e.created_at.isoformat() if e.created_at else "",
+                }
+                for e in entries
+            ]
 
     return await run_in_threadpool(work)

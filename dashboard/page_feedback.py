@@ -84,16 +84,27 @@ def page_feedback() -> None:
     submit = st.button("Submit Feedback", type="primary")
 
     correction = (prediction_id.strip(), correct_label, comment)
+    # The model's own intent is nothing to correct, unless an earlier correction stands: then it takes that back.
+    # An older run's answer is no longer on screen, so what the model said is kept for every ID handed out.
+    said = match.get("label_name") if match else st.session_state.get("model_said", {}).get(prediction_id.strip())
+    as_answered = correct_label is not None and said is not None and correct_label_name == said
+    standing = st.session_state.get("corrected_to", {}).get(prediction_id.strip())
+    # A send that got no answer may still have been saved, so the model's own intent can follow it.
+    unanswered = prediction_id.strip() in st.session_state.get("unanswered", set())
     if submit and prediction_id.strip() and not PREDICTION_ID.fullmatch(prediction_id.strip()):
         say(st.warning, "That is not a prediction ID. It is 32 letters and numbers; copy it from the Inference page.")
     elif submit and prediction_id.strip() and correct_label is None:
         say(st.warning, "Choose the correct intent first.")
-    elif submit and prediction_id.strip() and match and correct_label_name == match.get("label_name"):
+    elif submit and prediction_id.strip() and as_answered and not standing and not unanswered:
         say(st.warning, "That is what the model already said, so there is nothing to correct.")
+    elif submit and prediction_id.strip() and as_answered and in_process():
+        st.session_state["corrected_to"].pop(prediction_id.strip())
+        say(st.success, "Correction removed, so the model's answer stands.")
     elif (
         submit
         and prediction_id.strip()
         and correction in st.session_state.get("saved", set())
+        and not unanswered  # a later choice may have been saved without saying so
         # Going back to an earlier choice is a change, so only the standing one is refused.
         and st.session_state.get("corrected_to", {}).get(prediction_id.strip())
         == (correct_label_name or str(correct_label))
@@ -115,6 +126,12 @@ def page_feedback() -> None:
     elif submit and prediction_id.strip():
         saved_keys = st.session_state.setdefault("saved", set())
         chosen_intents = st.session_state.setdefault("corrected_to", {})
+        # A click during the send stops this run as the spinner closes, and nothing after that may touch the
+        # session. So the ID counts as unanswered from before the send until a reply says what happened.
+        unsure_ids = st.session_state.setdefault("unanswered", set())
+        sent_id = prediction_id.strip()
+        was_unsure = sent_id in unsure_ids
+        unsure_ids.add(sent_id)
         try:
             with st.spinner("Saving your correction...", show_time=True):
                 resp = httpx.post(
@@ -129,13 +146,18 @@ def page_feedback() -> None:
                 )
                 resp.raise_for_status()
                 saved = read_reply(resp)
-                # Recorded here because a second click stops this run as soon as the spinner closes.
                 saved_keys.add(correction)
-                chosen_intents[prediction_id.strip()] = correct_label_name or str(correct_label)
+                unsure_ids.discard(sent_id)
+                if as_answered:  # the API keeps the latest, which now says the model was right
+                    chosen_intents.pop(prediction_id.strip(), None)
+                else:
+                    chosen_intents[prediction_id.strip()] = correct_label_name or str(correct_label)
             st.success(f"Correction saved. Its ID is {saved.get('feedback_id', 'not given')}.")
             st.toast("Correction saved")
         except (httpx.HTTPError, ValueError) as exc:
             logger.error(f"Feedback failed: {exc}")
+            if isinstance(exc, httpx.HTTPStatusError) and exc.response.is_client_error and not was_unsure:
+                unsure_ids.discard(sent_id)  # refused outright, so nothing new was saved
             unknown = isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code == 422
             no_such = "The API has no prediction with that ID. Copy it from a result on the Inference page."
             say(st.error, no_such if unknown else plain_error(exc))

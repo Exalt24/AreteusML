@@ -247,8 +247,10 @@ label[data-focus-visible] {
     .stApp {
         overflow-x: hidden;
     }
+}
 
-    /* A finger-sized target for each page name */
+/* A finger-sized target for each page name */
+@media (max-width: 640px), (pointer: coarse) {
     section[data-testid="stSidebar"] .stRadio label {
         min-height: 44px;
         align-items: center;
@@ -298,6 +300,8 @@ label[data-focus-visible] {
 [data-testid="stElementToolbar"] button:focus-visible,
 [data-testid="stPlotlyChart"] button:focus-visible,
 [data-testid="stPlotlyChart"] a.modebar-btn:focus-visible,
+[data-testid="stExpandSidebarButton"]:focus-visible,
+[data-testid="stSidebarCollapseButton"] button:focus-visible,
 [data-testid="stMain"]:focus-visible {
     outline: 2px solid var(--accent) !important;
     outline-offset: -2px;
@@ -323,7 +327,7 @@ label[data-focus-visible] {
 }
 
 /* The added file's remove button is big enough to tap */
-@media (max-width: 640px) {
+@media (max-width: 640px), (pointer: coarse) {
     [data-testid="stFileUploader"] button[aria-label^="Remove"] {
         min-width: 44px;
         min-height: 44px;
@@ -415,7 +419,7 @@ button[data-testid="stBaseButton-primary"] kbd * {
     outline-offset: 2px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 640px), (pointer: coarse) {
     [data-testid="stFileUploader"] button {
         min-width: 44px;
         min-height: 44px;
@@ -425,4 +429,23 @@ button[data-testid="stBaseButton-primary"] kbd * {
 /* The button that folds the menu away is there for a keyboard too, not only under the mouse */
 [data-testid="stSidebarCollapseButton"] {
     visibility: visible !important;
+}
+
+/* A phone keeps the menu closed, and an arrow alone does not say there are more pages */
+@media (max-width: 768px) {
+    [data-testid="stExpandSidebarButton"] {
+        width: auto !important;
+        padding-right: 0.4rem !important;
+    }
+    [data-testid="stExpandSidebarButton"]::after {
+        content: "Menu";
+        margin-left: 0.25rem;
+        color: #FAFAFA;
+        font-size: 0.9rem;
+    }
+}
+
+/* Scrolled to, a ticked row's details start below the header bar, not under it */
+.st-key-picked_row {
+    scroll-margin-top: 4rem;
 }

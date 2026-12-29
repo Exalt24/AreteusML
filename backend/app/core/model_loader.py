@@ -132,10 +132,9 @@ def _load() -> dict:
 
 
 def reload_model():
-    """Force reload the model."""
-    global _model_instance
-    _model_instance = None
-    return get_model()
+    """Load the model again. The one being served stays until the new one has loaded."""
+    with _load_lock:
+        return _load()
 
 
 def cleanup_model():
