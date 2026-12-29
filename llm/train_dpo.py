@@ -137,8 +137,8 @@ def main() -> None:
             if a.no_dpo:
                 loss = loss * 0  # the control: supervised only, on the same right answers, steps and settings
             if a.sft_alpha:
-                # DPO alone pushes down the end token after the rejected answer too, and the model stops stopping; the
-                # length-normalised log likelihood of the chosen answer keeps it anchored (the RPO loss).
+                # DPO alone can push down the end token after the rejected answer too, the likely reason plain DPO ran
+                # on (not isolated). The length-normalised log likelihood of the chosen answer anchors it (the RPO loss).
                 loss = loss + a.sft_alpha * (-(pol[:n] / mask[:n].sum(-1)).mean())
             (loss / a.accum).backward()
             acc["loss"] += loss.item()
