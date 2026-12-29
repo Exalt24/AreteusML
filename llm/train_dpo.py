@@ -45,8 +45,8 @@ def pad_batch(seqs: list[tuple[list[int], int]], pad: int, device: str):
     return ids.to(device), att.to(device), mask.to(device)
 
 
-def answer_logprob(model, ids, att, mask) -> torch.Tensor:
-    """Sum of log probabilities of the answer tokens, one value per row.
+def answer_logprob(model, ids, att, mask, skip_end: bool = False) -> torch.Tensor:
+    """Sum of log probabilities of the answer tokens, one value per row. `skip_end` leaves out the closing end token.
 
     The batch is left padded, so only the last `keep` positions are turned into logits (the answers are a few tokens next
     to a prompt of about 800), which is what keeps a 151k-word vocabulary from filling the card.
@@ -56,7 +56,10 @@ def answer_logprob(model, ids, att, mask) -> torch.Tensor:
     logits = model(input_ids=ids, attention_mask=att, position_ids=pos, logits_to_keep=keep).logits[:, :-1].float()
     tgt = ids[:, -keep + 1 :]
     lp = torch.gather(F.log_softmax(logits, dim=-1), 2, tgt.unsqueeze(-1)).squeeze(-1)
-    return (lp * mask[:, -keep + 1 :]).sum(-1)
+    counted = mask[:, -keep + 1 :].clone()
+    if skip_end:  # left padded, so every row's end token is the last column
+        counted[:, -1] = False
+    return (lp * counted).sum(-1)
 
 
 def dpo_loss(pc, pr, rc, rr, beta: float) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
@@ -86,6 +89,11 @@ def main() -> None:
         "--no-dpo",
         action="store_true",
         help="the control run: drop the preference loss and keep only the log likelihood of the chosen answer",
+    )
+    ap.add_argument(
+        "--skip-end-token",
+        action="store_true",
+        help="keep the end token of both answers out of the loss, to test whether it is why plain DPO runs on",
     )
     a = ap.parse_args()
 
@@ -129,17 +137,18 @@ def main() -> None:
             ]
             ids, att, mask = pad_batch(seqs, tok.pad_token_id, "cuda")
             with torch.no_grad(), model.disable_adapter():
-                ref = answer_logprob(model, ids, att, mask)
+                ref = answer_logprob(model, ids, att, mask, a.skip_end_token)
             with torch.autocast("cuda", dtype=torch.bfloat16):
-                pol = answer_logprob(model, ids, att, mask)
+                pol = answer_logprob(model, ids, att, mask, a.skip_end_token)
             n = len(chunk)
             loss, pref_acc, margin = dpo_loss(pol[:n], pol[n:], ref[:n], ref[n:], a.beta)
             if a.no_dpo:
                 loss = loss * 0  # the control: supervised only, on the same right answers, steps and settings
             if a.sft_alpha:
-                # DPO alone can push down the end token after the rejected answer too, the likely reason plain DPO ran
-                # on (not isolated). The length-normalised log likelihood of the chosen answer anchors it (the RPO loss).
-                loss = loss + a.sft_alpha * (-(pol[:n] / mask[:n].sum(-1)).mean())
+                # DPO alone pushes down the end token after the rejected answer too (31% stop probability after the right name,
+                # results-end-token.json) and the right name itself. The length-normalised log likelihood anchors both (RPO loss).
+                length = mask[:n].sum(-1) - int(a.skip_end_token)  # the tokens `pol` actually sums
+                loss = loss + a.sft_alpha * (-(pol[:n] / length).mean())
             (loss / a.accum).backward()
             acc["loss"] += loss.item()
             acc["acc"] += pref_acc.item()

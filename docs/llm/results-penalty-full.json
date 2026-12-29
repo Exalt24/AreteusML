@@ -1,0 +1,223 @@
+{
+ "base": {
+  "what": "1.5B, no training",
+  "with": {
+   "accuracy": 0.4228,
+   "f1_macro": 0.4164,
+   "not_an_intent_name": 226
+  },
+  "without": {
+   "accuracy": 0.4412,
+   "f1_macro": 0.4259,
+   "not_an_intent_name": 83
+  }
+ },
+ "dpo-plain": {
+  "what": "1.5B base, plain DPO",
+  "with": {
+   "accuracy": 0.1024,
+   "f1_macro": 0.1013,
+   "not_an_intent_name": 1349
+  },
+  "without": {
+   "accuracy": 0.1274,
+   "f1_macro": 0.1171,
+   "not_an_intent_name": 1169
+  }
+ },
+ "dpo-term": {
+  "what": "1.5B base, DPO plus the likelihood term",
+  "with": {
+   "accuracy": 0.62,
+   "f1_macro": 0.5977,
+   "not_an_intent_name": 30
+  },
+  "without": {
+   "accuracy": 0.624,
+   "f1_macro": 0.5982,
+   "not_an_intent_name": 6
+  }
+ },
+ "dpo-control": {
+  "what": "1.5B base, right answers only",
+  "with": {
+   "accuracy": 0.6286,
+   "f1_macro": 0.6149,
+   "not_an_intent_name": 49
+  },
+  "without": {
+   "accuracy": 0.6358,
+   "f1_macro": 0.6161,
+   "not_an_intent_name": 7
+  }
+ },
+ "small": {
+  "what": "0.5B, no training",
+  "with": {
+   "accuracy": 0.1931,
+   "f1_macro": 0.2009,
+   "not_an_intent_name": 868
+  },
+  "without": {
+   "accuracy": 0.2369,
+   "f1_macro": 0.2253,
+   "not_an_intent_name": 361
+  }
+ },
+ "synth-all": {
+  "what": "0.5B, every synthetic row",
+  "with": {
+   "accuracy": 0.5293,
+   "f1_macro": 0.5268,
+   "not_an_intent_name": 37
+  },
+  "without": {
+   "accuracy": 0.5323,
+   "f1_macro": 0.5281,
+   "not_an_intent_name": 14
+  }
+ },
+ "real-1000": {
+  "what": "0.5B, 1,000 real rows",
+  "with": {
+   "accuracy": 0.5828,
+   "f1_macro": 0.5675,
+   "not_an_intent_name": 45
+  },
+  "without": {
+   "accuracy": 0.5874,
+   "f1_macro": 0.5692,
+   "not_an_intent_name": 19
+  }
+ },
+ "synth-1000": {
+  "what": "0.5B, 1,000 synthetic rows",
+  "with": {
+   "accuracy": 0.4564,
+   "f1_macro": 0.4462,
+   "not_an_intent_name": 77
+  },
+  "without": {
+   "accuracy": 0.462,
+   "f1_macro": 0.4463,
+   "not_an_intent_name": 28
+  }
+ },
+ "synth-plus-real": {
+  "what": "0.5B, synthetic plus 2 real per intent",
+  "with": {
+   "accuracy": 0.5624,
+   "f1_macro": 0.5545,
+   "not_an_intent_name": 43
+  },
+  "without": {
+   "accuracy": 0.5665,
+   "f1_macro": 0.5553,
+   "not_an_intent_name": 16
+  }
+ },
+ "filtered": {
+  "what": "0.5B, filtered synthetic rows",
+  "with": {
+   "accuracy": 0.5115,
+   "f1_macro": 0.5026,
+   "not_an_intent_name": 123
+  },
+  "without": {
+   "accuracy": 0.5176,
+   "f1_macro": 0.5017,
+   "not_an_intent_name": 52
+  }
+ },
+ "filtered-plus-real": {
+  "what": "0.5B, filtered plus 2 real per intent",
+  "with": {
+   "accuracy": 0.5466,
+   "f1_macro": 0.5408,
+   "not_an_intent_name": 139
+  },
+  "without": {
+   "accuracy": 0.5553,
+   "f1_macro": 0.5442,
+   "not_an_intent_name": 75
+  }
+ },
+ "real-few": {
+  "what": "0.5B, 2 real rows per intent only",
+  "with": {
+   "accuracy": 0.5359,
+   "f1_macro": 0.5556,
+   "not_an_intent_name": 113
+  },
+  "without": {
+   "accuracy": 0.543,
+   "f1_macro": 0.557,
+   "not_an_intent_name": 68
+  }
+ },
+ "tuned": {
+  "what": "1.5B, QLoRA",
+  "with": {
+   "accuracy": 0.6994,
+   "f1_macro": 0.7053,
+   "not_an_intent_name": 61
+  },
+  "without": {
+   "accuracy": 0.7071,
+   "f1_macro": 0.7044,
+   "not_an_intent_name": 7
+  }
+ },
+ "dpo-plain-skip-end": {
+  "what": "1.5B base, plain DPO with the end token left out",
+  "with": {
+   "accuracy": 0.1579,
+   "f1_macro": 0.1265,
+   "not_an_intent_name": 379
+  },
+  "without": {
+   "accuracy": 0.1707,
+   "f1_macro": 0.1292,
+   "not_an_intent_name": 179
+  }
+ },
+ "dpo-tuned": {
+  "what": "1.5B tuned, DPO plus the term",
+  "with": {
+   "accuracy": 0.6857,
+   "f1_macro": 0.6699,
+   "not_an_intent_name": 2
+  },
+  "without": {
+   "accuracy": 0.6862,
+   "f1_macro": 0.6702,
+   "not_an_intent_name": 1
+  }
+ },
+ "seeded-1000": {
+  "what": "0.5B, 1,000 rows written from examples",
+  "with": {
+   "accuracy": 0.4773,
+   "f1_macro": 0.4613,
+   "not_an_intent_name": 119
+  },
+  "without": {
+   "accuracy": 0.4855,
+   "f1_macro": 0.465,
+   "not_an_intent_name": 62
+  }
+ },
+ "seeded-all": {
+  "what": "0.5B, every row written from examples",
+  "with": {
+   "accuracy": 0.6108,
+   "f1_macro": 0.6029,
+   "not_an_intent_name": 41
+  },
+  "without": {
+   "accuracy": 0.6118,
+   "f1_macro": 0.6026,
+   "not_an_intent_name": 31
+  }
+ }
+}

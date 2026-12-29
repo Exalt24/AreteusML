@@ -28,7 +28,9 @@ The Transformers rows use 16 client threads, the SGLang, TensorRT-LLM and vLLM r
 
 `llm/prefs.py` runs a model over 4,000 training rows (never the 1,000 the QLoRA run used, never validation or test rows) and turns every wrong answer into a pair: chosen is the gold intent name, rejected is what the model said, kept as it came out. The base model was right on 42.4% of those rows and gave 2,303 pairs; the tuned model was right on 70.3% and gave 1,188. [`train_dpo.py`](../../llm/train_dpo.py) trains a rank 16 LoRA adapter on 1,000 pairs in a plain PyTorch loop: the policy is the model with the adapter on, the reference is the same weights with the adapter switched off, beta 0.1, learning rate 5e-5, 125 steps of 8 pairs, 219 seconds and 4.2 GB of GPU memory ([`train_log_dpo_base.json`](train_log_dpo_base.json), [`train_log_dpo_tuned.json`](train_log_dpo_tuned.json)). The pairs are in [`preferences-base-model-errors.jsonl`](preferences-base-model-errors.jsonl) and [`preferences-tuned-model-errors.jsonl`](preferences-tuned-model-errors.jsonl).
 
-- Plain DPO broke the model: 5.9% accuracy, and 1,711 of 1,963 answers were not an intent name ([`results-dpo-base-plain.json`](results-dpo-base-plain.json)). The model names a label and then keeps writing more labels, and in most of the saved failures the first label is already wrong. My reading of the run-on is that DPO lowers the probability of the rejected sequence, the end token after a wrong label is part of that sequence, and so the model stopped stopping. The model's own repetition penalty of 1.1 also covers tokens in the prompt, where the end token appears, which may add to it. I did not test the two apart, so this is a likely cause and not a measured one. Training had reported a clean loss (0.14 at step 120) and 97.5% of pairs preferred over the reference, which is why the held-out score is the number to read ([`train_log_dpo_plain.json`](train_log_dpo_plain.json)).
+- Plain DPO broke the model: 5.9% accuracy, and 1,711 of 1,963 answers were not an intent name ([`results-dpo-base-plain.json`](results-dpo-base-plain.json)). The model names a label and then keeps writing more labels, and in most of the saved failures the first label is already wrong. My reading of the run-on is that DPO lowers the probability of the rejected sequence, the end token after a wrong label is part of that sequence, and so the model stopped stopping. The model's own repetition penalty of 1.1 also covers tokens in the prompt, where the end token appears, which may add to it. The next point tests both. Training had reported a clean loss (0.14 at step 120) and 97.5% of pairs preferred over the reference, which is why the held-out score is the number to read ([`train_log_dpo_plain.json`](train_log_dpo_plain.json)).
+- Tested on 2026-12-29: plain DPO again, with the end token left out of both answers' log probabilities (`--skip-end-token`, [`train_log_dpo_plain_skip_end.json`](train_log_dpo_plain_skip_end.json)). Set against plain DPO retrained the same day with the same code (10.2%, 1,349 invalid with the penalty; 12.7% and 1,169 without), it scored 15.8% with 379 invalid with the penalty and 17.1% with 179 without ([`results-penalty-full.json`](results-penalty-full.json)). So the end token in the loss explains most of the unreadable answers and only a little of the lost accuracy. The penalty accounts for a smaller share of both.
+- Two separate things went wrong, measured by [`end_token.py`](../../llm/end_token.py) on 500 test rows for the stop and 200 for the names ([`results-end-token.json`](results-end-token.json)). The first is the stop signal: right after the correct name the untrained model ends its answer with probability 99.7%, after plain DPO 31%, with the end token left out of the loss 99.0%, and with the likelihood term 99.9%. The second is the names themselves. Scoring all 77 names and taking the likeliest, with nothing generated, the untrained model is right on 49% of rows, plain DPO on 22.5%, plain DPO without the end token on 20% and DPO with the term on 63.5%. The mean log probability of the right name fell from -3.6 to -10.2 under plain DPO. So leaving the end token out stops the run-on and does nothing for the choice of name, while the likelihood term holds both.
 - Adding the length-normalised log likelihood of the chosen answer to the loss (`--sft-alpha 1.0`, the RPO loss) fixed that: the base model went from 42.1% to 62.5% with 27 invalid answers.
 - The control answers whether DPO itself did anything. The same loop with the preference loss switched off (`--no-dpo`) trains only on the right answers, with the same pairs, steps and settings. It scored 62.9%, level with the 62.5% of DPO plus the term, so on this task the gain came from the right answers and not from the preference loss ([`results-dpo-control-supervised-only.json`](results-dpo-control-supervised-only.json), [`train_log_dpo_control_supervised-only.json`](train_log_dpo_control_supervised-only.json)). Both arms were then scored the same way, with the server's generator called directly in batches of 16 and not over HTTP: DPO plus the term, retrained for this check, scored 61.8% with 26 invalid answers ([`results-dpo-control-dpo-plus-term.json`](results-dpo-control-dpo-plus-term.json)), and the control 62.9% with 46. A gap of one point is inside what a rerun can move. [`score_direct.py`](../../llm/score_direct.py) does that scoring.
 - On top of the already tuned model the same recipe gave 67.6%, below the 70.2% it started from, though invalid answers fell from 70 to 3. I did not tune beta, the learning rate or the pair count, so I read this as "preference pairs from the model's own mistakes did not beat more supervised data here" and nothing wider.
@@ -48,6 +50,10 @@ python -m llm.evaluate --url http://127.0.0.1:8000 --model dpo-tuned --out docs/
 # the control, scored in this process and not over HTTP
 python -m llm.train_dpo --base Qwen/Qwen2.5-1.5B-Instruct --prefs out/prefs-base.jsonl --out out/dpo-control --no-dpo
 python -m llm.score_direct --base Qwen/Qwen2.5-1.5B-Instruct --adapter out/dpo-control --name dpo-control-supervised-only --out docs/llm/results-dpo-control-supervised-only.json
+
+# where plain DPO breaks: the end token left out of the loss, then the stop probability and all 77 names scored
+python -m llm.train_dpo --base Qwen/Qwen2.5-1.5B-Instruct --prefs out/prefs-base.jsonl --out out/penalty/dpo-plain-skip-end --sft-alpha 0 --skip-end-token
+python -m llm.end_token --base Qwen/Qwen2.5-1.5B-Instruct --model base= --model plain=out/penalty/dpo-plain --model skip=out/penalty/dpo-plain-skip-end --model term=out/penalty/dpo-term --rows 500 --rank-rows 200 --out docs/llm/results-end-token.json
 ```
 
 Limits: one run per setting, 1,000 pairs, no reward model and no online sampling, so this is offline DPO and not an RL loop. The plain DPO row came from the loop before the likelihood term was added, which is the same loop with `--sft-alpha 0`.
@@ -75,7 +81,31 @@ The files are `results-finetuned-sglang.json`, `results-finetuned-sglang-run2.js
 - The quantisation comparison is SGLang's own `--quantization fp8` flag on the same merged model, which stores the weights in 8 bits at load time. The weights take 1.76 GB against 3.03 GB and accuracy moved by 0.1 points, inside run to run noise. Speed did not improve (197.6 against 206.7 requests per second) because a 1.5B model on a 16 GB card is not limited by weight memory at this load. I did not compare AWQ or GPTQ.
 - TensorRT-LLM is NVIDIA's `nvcr.io/nvidia/tensorrt-llm/release:1.3.0rc29` (54 GB) running `trtllm-serve /model --backend pytorch`. That is the PyTorch backend of TensorRT-LLM 1.3, which compiled its FlashInfer sampling kernels for the card on first start (about two minutes in the log). I did not build a separate TensorRT engine with `trtllm-build`, so this row is TensorRT-LLM's runtime and not an ahead-of-time engine. It ran on the RTX 5070 Ti and answered all 1,963 requests.
 - vLLM, run again in the same session as the others, was the fastest: 346.7 requests per second against 286.8 for TensorRT-LLM and 206.7 for SGLang, so on this card and this short classification load the order is vLLM, TensorRT-LLM, SGLang. The first vLLM write-up (328.4) agrees with it.
-- The count of answers that are not an intent name was 70 on vLLM and on the Transformers server but 7 to 9 on SGLang and TensorRT-LLM. The merged model's `generation_config.json` carries `repetition_penalty` 1.1, which vLLM and Hugging Face apply on their own and, going by the counts, the other two did not; label names appear in the prompt, so a repetition penalty pushes the model off them. Starting vLLM with `--generation-config vllm` (ignore the model's file) gave 70.9% with 8 invalid answers at 337.4 requests per second. So the 70.2% and 70.0% rows elsewhere in these docs include that penalty, and so does every Transformers row (base, tuned, DPO, students). It does not cost every model the same. On 400 of the test rows, turning it off moved the untrained 1.5B model from 43.0% to 44.3% and the untrained 0.5B model from 20.0% to 24.5% (`results-penalty-400-*.json`), while the tuned model moved 0.7 points on vLLM. So the untrained rows are held down more than the tuned ones, and the gains over them would be somewhat smaller without the penalty. I did not rerun the full table without it.
+- The count of answers that are not an intent name was 70 on vLLM and on the Transformers server but 7 to 9 on SGLang and TensorRT-LLM. The merged model's `generation_config.json` carries `repetition_penalty` 1.1, which vLLM and Hugging Face apply on their own and, going by the counts, the other two did not; label names appear in the prompt, so a repetition penalty pushes the model off them. Starting vLLM with `--generation-config vllm` (ignore the model's file) gave 70.9% with 8 invalid answers at 337.4 requests per second. So the 70.2% and 70.0% rows elsewhere in these docs include that penalty, and so does every Transformers row (base, tuned, DPO, students). It does not cost every model the same. On 400 of the test rows, turning it off moved the untrained 1.5B model from 43.0% to 44.3% and the untrained 0.5B model from 20.0% to 24.5% (`results-penalty-400-*.json`), while the tuned model moved 0.7 points on vLLM. So the untrained rows are held down more than the tuned ones, and the gains over them would be somewhat smaller without the penalty. The rerun on all 1,963 rows is below.
+
+Dated 2026-12-29, [`penalty.py`](../../llm/penalty.py): each Transformers model scored twice in one process, with its own penalty and with it off ([`results-penalty-full.json`](results-penalty-full.json)). Adapters that were no longer on disk were trained again with the same settings, so the DPO rows are new trainings.
+
+| Model | With the penalty | Without | Invalid answers, with and without |
+|-------|------------------|---------|-----------------------------------|
+| 1.5B, no training | 42.3% | 44.1% | 226 and 83 |
+| 1.5B base, plain DPO | 10.2% | 12.7% | 1349 and 1169 |
+| 1.5B base, DPO plus the likelihood term | 62.0% | 62.4% | 30 and 6 |
+| 1.5B base, right answers only | 62.9% | 63.6% | 49 and 7 |
+| 0.5B, no training | 19.3% | 23.7% | 868 and 361 |
+| 0.5B, every synthetic row | 52.9% | 53.2% | 37 and 14 |
+| 0.5B, 1,000 real rows | 58.3% | 58.7% | 45 and 19 |
+| 0.5B, 1,000 synthetic rows | 45.6% | 46.2% | 77 and 28 |
+| 0.5B, synthetic plus 2 real per intent | 56.2% | 56.6% | 43 and 16 |
+| 0.5B, filtered synthetic rows | 51.1% | 51.8% | 123 and 52 |
+| 0.5B, filtered plus 2 real per intent | 54.7% | 55.5% | 139 and 75 |
+| 0.5B, 2 real rows per intent only | 53.6% | 54.3% | 113 and 68 |
+| 1.5B, QLoRA | 69.9% | 70.7% | 61 and 7 |
+| 1.5B tuned, DPO plus the likelihood term | 68.6% | 68.6% | 2 and 1 |
+| 1.5B base, plain DPO with the end token left out | 15.8% | 17.1% | 379 and 179 |
+| 0.5B, 1,000 rows written from examples | 47.7% | 48.5% | 119 and 62 |
+| 0.5B, every row written from examples | 61.1% | 61.2% | 41 and 31 |
+
+The untrained models are held down the most, by 1.8 points (1.5B) and 4.4 (0.5B). Every working trained model moves by less than a point, so the gains over the untrained rows are about that much smaller than the tables say. Plain DPO moves 2.5 points and stays broken either way. Its retrained adapter scored 10.2% against the 5.9% in section 1, a wider gap than the other repeats.
 
 ```
 docker run --rm --name sglang --gpus all --ipc=host -p 127.0.0.1:8031:30000 -v ./out/merged:/model:ro lmsysorg/sglang:latest python3 -m sglang.launch_server --model-path /model --host 0.0.0.0 --port 30000 --served-model-name finetuned-sglang --dtype bfloat16 --context-length 2048 --mem-fraction-static 0.6
@@ -123,7 +153,7 @@ Limits: in the table above the student has 2.3 times as many rows as the control
 
 ### Synthetic against real rows
 
-Dated 2026-12-29. Seven runs, listed in [`gap.py`](../../llm/gap.py) before any of them was scored, so no recipe was picked by looking at the test rows. Same 0.5B student, same recipe, same 1,963 test rows; the first two repeat the student and the control above.
+Dated 2026-12-29. Nine runs with the same 0.5B student, the same recipe and the same 1,963 test rows; the first two repeat the student and the control above. The first seven were listed in [`gap.py`](../../llm/gap.py) before any was scored. The two seeded runs, the last two rows, were added after those results, as the step they pointed to: the teacher is shown 2 real training messages for each intent (154 in all) and asked for new ones like them.
 
 | Training rows | Rows | Steps | Accuracy | F1 macro | Not an intent name |
 |---------------|------|-------|----------|----------|--------------------|
@@ -134,21 +164,27 @@ Dated 2026-12-29. Seven runs, listed in [`gap.py`](../../llm/gap.py) before any 
 | Synthetic rows the teacher labels the same way a second time | 1,204 | 151 | 51.1% | 50.3% | 125 |
 | Those filtered rows plus 2 real rows for each intent | 1,358 | 170 | 54.7% | 54.1% | 139 |
 | Only the 2 real rows for each intent | 154 | 125 | 53.6% | 55.5% | 117 |
+| Seeded synthetic rows, as many as the real control | 1,000 | 125 | 47.8% | 46.2% | 119 |
+| Every seeded synthetic row | 2,301 | 288 | 61.0% | 60.1% | 41 |
 
 - The two repeats landed within 0.4 points of the first runs, which is the scale to read the other differences against.
 - At equal rows and steps, real text beat synthetic by 12.6 points (58.3% against 45.7%). The 5.4 point gap in the first table understated it, since the synthetic run had 2.3 times the rows.
 - 154 real rows, repeated to fill the same 125 steps, landed level with all 2,302 synthetic rows.
 - Adding those 154 real rows to the synthetic set gained 3.4 points and left it 2.1 short of 1,000 real rows.
 - Asked a second time, the teacher gave the same intent for 1,204 of the 2,302 rows, covering 73 of the 77 intents. Training on only those scored 1.7 points below the full set, on about half the rows and steps, with more answers that are not an intent name. The filter did not make up for the rows it removed.
+- Showing the teacher those 154 rows did the most of anything tried. All 2,301 seeded rows reached 61.0%: 8.2 points over the unseeded set of the same size and 2.7 over 1,000 real rows. The same 154 rows gave 53.6% when the student trained on them directly and 56.2% when they were added to the unseeded set.
+- At equal rows real text still wins: 1,000 seeded rows scored 47.8% against 58.3%, only 2.1 over unseeded. The seeded full set passes the real control on having 2.3 times as many rows.
+- No seeded row is in the test split, and one of the 2,301 also appears in the validation split.
 
 ```
 python -m llm.gap filter    # Ollama with qwen3:14b labels every synthetic row again
 python -m llm.gap build
+python -m llm.synth --model qwen3:14b --examples out/gap/real-few.jsonl --out docs/llm/synthetic-banking77-seeded.jsonl
 python -m llm.gap run       # trains, serves and scores each set, in the training image
 python -m llm.gap report
 ```
 
-The scores are in the `results-gap-*.json` files, the loss logs in `train_log_gap_*.json` and the filtered set in [`synthetic-banking77-teacher-agrees.jsonl`](synthetic-banking77-teacher-agrees.jsonl).
+The scores are in the `results-gap-*.json` files, the loss logs in `train_log_gap_*.json` the filtered set in [`synthetic-banking77-teacher-agrees.jsonl`](synthetic-banking77-teacher-agrees.jsonl) and the seeded set in [`synthetic-banking77-seeded.jsonl`](synthetic-banking77-seeded.jsonl).
 
 ## 4. A mixture of experts model
 

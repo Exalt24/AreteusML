@@ -1,11 +1,14 @@
 """Synthetic training data for the 77 Banking77 intents, written by a larger teacher model served by Ollama.
 
-The teacher sees only the intent name (turned into words) and a style hint, never a real Banking77 row, so a student trained
-on the output has seen no real training text. Each call asks for 10 customer messages as JSON; styles rotate through
-short and casual, detailed, and typo-ridden. Duplicates are dropped. `--score-teacher` also measures the teacher itself on a
-stratified sample of the real test rows, zero shot with the same prompt the students get.
+By default the teacher sees only the intent name (turned into words) and a style hint, never a real Banking77 row, so a
+student trained on the output has seen no real training text. `--examples` changes that: the teacher is shown the given
+real training rows of each intent as samples of how customers write, and a reply that copies one is dropped. Each call asks
+for 10 customer messages as JSON; styles rotate through short and casual, detailed, and typo-ridden. Duplicates are
+dropped. `--score-teacher` also measures the teacher itself on a stratified sample of the real test rows, zero shot with the
+same prompt the students get.
 
     python -m llm.synth --model qwen3:14b --per-style 10 --styles 3 --out out/synth.jsonl
+    python -m llm.synth --model qwen3:14b --examples out/gap/real-few.jsonl --out out/synth-seeded.jsonl
     python -m llm.synth --model qwen3:14b --score-teacher 300 --out out/synth-teacher-score.json
 """
 
@@ -43,13 +46,18 @@ def chat(model: str, messages: list[dict], fmt=None, temperature: float = 0.8, n
         return json.load(r)["message"]["content"]
 
 
-def prompt_for(intent: str, style: str, n: int) -> list[dict]:
+def prompt_for(intent: str, style: str, n: int, examples: tuple[str, ...] = ()) -> list[dict]:
     words = intent.replace("_", " ")
+    shown = ""
+    if examples:
+        quoted = "\n".join(f"- {e}" for e in examples)
+        shown = f"Real messages from customers about this topic, to show how they write. Do not copy them:\n{quoted}\n"
     return [
         {
             "role": "user",
             "content": (
                 f"A customer of a retail bank writes to support. The topic of their message is: {words}.\n"
+                f"{shown}"
                 f"Write {n} different messages from {n} different customers about this topic, each {style}. "
                 "Vary the wording and the situation. Do not mention the topic name itself. "
                 'Answer with JSON only: {"messages": ["...", "..."]}'
@@ -74,11 +82,23 @@ def parse_messages(raw: str) -> list[str]:
     return [m.strip() for m in items if isinstance(m, str) and 8 <= len(m.strip()) <= 400]
 
 
-def generate(model: str, per_style: int, styles: int, out: Path) -> None:
-    rows, seen, t0 = [], set(), time.time()
+def examples_by_intent(path: Path) -> dict[str, tuple[str, ...]]:
+    """The rows of a training file grouped by label, to show the teacher."""
+    grouped: dict[str, list[str]] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            row = json.loads(line)
+            grouped.setdefault(row["label"], []).append(row["text"])
+    return {label: tuple(texts) for label, texts in grouped.items()}
+
+
+def generate(model: str, per_style: int, styles: int, out: Path, examples: dict | None = None) -> None:
+    rows, t0 = [], time.time()
+    seen = {text.strip().lower() for texts in (examples or {}).values() for text in texts}  # a copy is not a new row
     for k, intent in enumerate(LABEL_NAMES):
+        shown = (examples or {}).get(intent, ())
         for style in STYLES[:styles]:
-            for text in parse_messages(chat(model, prompt_for(intent, style, per_style), SCHEMA)):
+            for text in parse_messages(chat(model, prompt_for(intent, style, per_style, shown), SCHEMA)):
                 key = text.lower()
                 if key not in seen:
                     seen.add(key)
@@ -117,12 +137,14 @@ def main() -> None:
     ap.add_argument("--per-style", type=int, default=10)
     ap.add_argument("--styles", type=int, default=3)
     ap.add_argument("--score-teacher", type=int, default=0)
+    ap.add_argument("--examples", help="a training file whose rows are shown to the teacher, grouped by label")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     if a.score_teacher:
         score_teacher(a.model, a.score_teacher, Path(a.out))
     else:
-        generate(a.model, a.per_style, a.styles, Path(a.out))
+        examples = examples_by_intent(Path(a.examples)) if a.examples else None
+        generate(a.model, a.per_style, a.styles, Path(a.out), examples)
 
 
 if __name__ == "__main__":

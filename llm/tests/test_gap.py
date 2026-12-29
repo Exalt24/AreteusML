@@ -46,4 +46,4 @@ def test_few_rows_get_the_same_number_of_steps_as_the_control():
 
 
 def test_every_run_has_a_plain_description():
-    assert len(RUNS) == 7 and all(RUNS.values())
+    assert len(RUNS) == 9 and all(RUNS.values())

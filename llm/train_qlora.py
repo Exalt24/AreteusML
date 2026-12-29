@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import random
 import time
 from pathlib import Path
@@ -75,6 +76,9 @@ def main() -> None:
     )
     a = ap.parse_args()
 
+    # Batches differ in length, and PyTorch's cache grew to 11.7 GB of a 16 GB card until bitsandbytes, which allocates outside it,
+    # ran out at step 20 of one data set. Expandable segments keep the cache near 6 GB. Read at the first CUDA allocation.
+    os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     random.seed(42)
     torch.manual_seed(42)
     tok = AutoTokenizer.from_pretrained(a.base)

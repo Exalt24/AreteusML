@@ -1,7 +1,8 @@
 """Closing the gap between a student trained on synthetic rows and one trained on real rows.
 
 The runs are fixed here before any of them is scored, so no recipe is picked by looking at the test rows. All train the same
-0.5B student the same way and are scored on the same test rows.
+0.5B student the same way and are scored on the same test rows. The two `seeded` runs were added after the first seven had
+been scored, as the step they pointed to; their rows come from `llm.synth --examples out/gap/real-few.jsonl`.
 
     python -m llm.gap filter                 # ask the teacher to label every synthetic row again, keep the ones it agrees with
     python -m llm.gap build                  # write one training file per run to out/gap/
@@ -30,6 +31,7 @@ STUDENT = "Qwen/Qwen2.5-0.5B-Instruct"
 TEACHER = "qwen3:14b"
 SYNTH = Path("docs/llm/synthetic-banking77.jsonl")
 FILTERED = Path("docs/llm/synthetic-banking77-teacher-agrees.jsonl")
+SEEDED = Path("docs/llm/synthetic-banking77-seeded.jsonl")
 WORK = Path("out/gap")
 RESULTS = Path("docs/llm")
 BATCH, ACCUM = 4, 2
@@ -44,6 +46,8 @@ RUNS = {
     "filtered": "synthetic rows the teacher labels the same way a second time",
     "filtered-plus-real": "the filtered rows plus 2 real rows for each intent",
     "real-few": "only those 2 real rows for each intent, for as many steps as the control",
+    "seeded-1000": "1,000 synthetic rows written from 2 real examples per intent",
+    "seeded-all": "every synthetic row written from 2 real examples per intent",
 }
 
 
@@ -100,6 +104,7 @@ def teacher_filter() -> None:
 def build() -> None:
     train_df, _, _ = splits()
     synth, filtered = read_rows(SYNTH), read_rows(FILTERED)
+    seeded = read_rows(SEEDED)
     few = real_few(train_df, REAL_PER_INTENT)
     control = frame_rows(train_df.sample(CONTROL_ROWS, random_state=42))  # the rows `--limit 1000` trains on
     files = {
@@ -110,6 +115,8 @@ def build() -> None:
         "filtered": filtered,
         "filtered-plus-real": filtered + few,
         "real-few": few,
+        "seeded-1000": stratified(seeded, CONTROL_ROWS),
+        "seeded-all": seeded,
     }
     assert list(files) == list(RUNS)
     for name, rows in files.items():

@@ -36,6 +36,7 @@ ROWS = [
     ("base", "1.5B, no training", BIG, None),
     ("tuned", "1.5B, QLoRA", BIG, TUNED),
     ("dpo-plain", "1.5B base, plain DPO", BIG, WORK / "dpo-plain"),
+    ("dpo-plain-skip-end", "1.5B base, plain DPO with the end token left out", BIG, WORK / "dpo-plain-skip-end"),
     ("dpo-term", "1.5B base, DPO plus the likelihood term", BIG, WORK / "dpo-term"),
     ("dpo-control", "1.5B base, right answers only", BIG, WORK / "dpo-control"),
     ("dpo-tuned", "1.5B tuned, DPO plus the term", str(MERGED), WORK / "dpo-tuned"),
@@ -47,14 +48,18 @@ ROWS = [
     ("filtered", "0.5B, filtered synthetic rows", SMALL, GAP / "filtered"),
     ("filtered-plus-real", "0.5B, filtered plus 2 real per intent", SMALL, GAP / "filtered-plus-real"),
     ("real-few", "0.5B, 2 real rows per intent only", SMALL, GAP / "real-few"),
+    ("seeded-1000", "0.5B, 1,000 rows written from examples", SMALL, GAP / "seeded-1000"),
+    ("seeded-all", "0.5B, every row written from examples", SMALL, GAP / "seeded-all"),
 ]
 
 TRAIN = {
     "tuned": [
-        ["llm.train_qlora", "--out", str(TUNED)],
+        # the published run's settings: without --limit this trains on every row, which is a different model
+        ["llm.train_qlora", "--out", str(TUNED), "--limit", "1000", "--bs", "4", "--accum", "2"],
         ["llm.merge", "--base", BIG, "--adapter", str(TUNED), "--out", str(MERGED)],
     ],
     "dpo-plain": [dpo(BIG, PREFS_BASE, WORK / "dpo-plain", "--sft-alpha", "0")],
+    "dpo-plain-skip-end": [dpo(BIG, PREFS_BASE, WORK / "dpo-plain-skip-end", "--sft-alpha", "0", "--skip-end-token")],
     "dpo-term": [dpo(BIG, PREFS_BASE, WORK / "dpo-term")],
     "dpo-control": [dpo(BIG, PREFS_BASE, WORK / "dpo-control", "--no-dpo")],
     "dpo-tuned": [dpo(str(MERGED), PREFS_TUNED, WORK / "dpo-tuned")],
