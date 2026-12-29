@@ -6,4 +6,6 @@ RUN pip install --no-cache-dir \
     pandas pyarrow scikit-learn
 
 WORKDIR /work
-ENV HF_HOME=/hf PYTHONUNBUFFERED=1
+# Without expandable segments, batches of changing length filled a 16 GB card and spilled into system memory:
+# a training step went from under 1 s to about 14 s.
+ENV HF_HOME=/hf PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
