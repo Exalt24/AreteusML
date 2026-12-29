@@ -42,9 +42,9 @@ setTimeout(show, 300, Date.now());
 SHOW_PICKED = """<script>/* picked {row} */
 {{
 const show = (started) => {{
-  const button = [...document.querySelectorAll('[data-testid="stMain"] button')]
-    .find((b) => b.innerText.trim() === "Correct this one");
-  if (button) button.scrollIntoView({{ block: "nearest" }});
+  const details = document.querySelector('.st-key-picked_row');
+  // "nearest" shows the whole block with its button, or its start when a long message is taller than the screen
+  if (details && details.querySelector('button')) details.scrollIntoView({{ block: "nearest" }});
   else if (Date.now() - started < 2000) setTimeout(show, 100, started);
 }};
 setTimeout(show, 150, Date.now());

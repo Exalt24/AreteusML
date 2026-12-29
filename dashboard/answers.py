@@ -266,12 +266,13 @@ def show_results(rows: list[dict] | None):
         chosen = picked.selection.rows
         if chosen:
             row = table.iloc[chosen[0]]
-            st.text(row["message"])
-            st.caption(
-                f"The model said {readable(row['intent'])}, {percent(rows[int(row['row']) - 1].get('confidence', 0.0))} sure."
-            )
-            show_correction(row["prediction ID"])  # its own column is off a phone's screen
-            st.button("Correct this one", on_click=go_correct, args=(table.iloc[chosen[0]]["prediction ID"],))
+            with st.container(key="picked_row"):
+                st.text(row["message"])
+                st.caption(
+                    f"The model said {readable(row['intent'])}, {percent(rows[int(row['row']) - 1].get('confidence', 0.0))} sure."
+                )
+                show_correction(row["prediction ID"])  # its own column is off a phone's screen
+                st.button("Correct this one", on_click=go_correct, args=(table.iloc[chosen[0]]["prediction ID"],))
             picked_row = f"{st.session_state.get('run_number', 0)}.{chosen[0]}"
             # Once for each pick: run again on a later press, it pulls the page away from what that press said.
             if st.session_state.get("shown_row") != picked_row:

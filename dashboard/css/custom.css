@@ -444,3 +444,8 @@ button[data-testid="stBaseButton-primary"] kbd * {
         font-size: 0.9rem;
     }
 }
+
+/* Scrolled to, a ticked row's details start below the header bar, not under it */
+.st-key-picked_row {
+    scroll-margin-top: 4rem;
+}
