@@ -207,7 +207,7 @@ Later runs, each written up with its commands and limits in [`docs/llm/more-runs
 
 - **DPO:** 42.1% to 62.5% on the base model, but a control without the preference loss scored the same, so the gain came from the right answers and not from DPO.
 - **Serving:** SGLang and TensorRT-LLM in Docker; SGLang with fp8 weights used 1.76 GB against 3.03 GB for bf16.
-- **Distillation:** a 0.5B student trained only on 2,302 synthetic messages reached 52.5%, against 19.3% untrained.
+- **Distillation:** a 0.5B student trained only on 2,302 synthetic messages reached 52.5%, against 19.3% untrained. At equal rows and steps real messages still won, 58.3% to 45.7%, and adding 2 real ones per intent to the synthetic set lifted it to 56.2%.
 - **Two GPUs:** PyTorch DistributedDataParallel cut the same training from 107 to 57 seconds.
 - **Also:** a mixture of experts model (OLMoE) and a vision language model reading receipts (Qwen2-VL).
 

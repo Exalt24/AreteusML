@@ -1,0 +1,98 @@
+{
+ "base": "Qwen/Qwen2.5-0.5B-Instruct",
+ "rows": 154,
+ "steps": 125,
+ "log": [
+  {
+   "step": 10,
+   "of": 125,
+   "loss": 0.7752,
+   "seconds": 8,
+   "gpu_gb": 5.2
+  },
+  {
+   "step": 20,
+   "of": 125,
+   "loss": 0.6146,
+   "seconds": 15,
+   "gpu_gb": 5.3
+  },
+  {
+   "step": 30,
+   "of": 125,
+   "loss": 0.4236,
+   "seconds": 21,
+   "gpu_gb": 5.3
+  },
+  {
+   "step": 40,
+   "of": 125,
+   "loss": 0.3057,
+   "seconds": 28,
+   "gpu_gb": 5.3
+  },
+  {
+   "step": 50,
+   "of": 125,
+   "loss": 0.1814,
+   "seconds": 35,
+   "gpu_gb": 5.3
+  },
+  {
+   "step": 60,
+   "of": 125,
+   "loss": 0.1754,
+   "seconds": 41,
+   "gpu_gb": 5.3
+  },
+  {
+   "step": 70,
+   "of": 125,
+   "loss": 0.0636,
+   "seconds": 48,
+   "gpu_gb": 5.3
+  },
+  {
+   "step": 80,
+   "of": 125,
+   "loss": 0.0697,
+   "seconds": 55,
+   "gpu_gb": 5.3
+  },
+  {
+   "step": 90,
+   "of": 125,
+   "loss": 0.0289,
+   "seconds": 61,
+   "gpu_gb": 5.3
+  },
+  {
+   "step": 100,
+   "of": 125,
+   "loss": 0.0189,
+   "seconds": 68,
+   "gpu_gb": 5.3
+  },
+  {
+   "step": 110,
+   "of": 125,
+   "loss": 0.0066,
+   "seconds": 75,
+   "gpu_gb": 5.3
+  },
+  {
+   "step": 120,
+   "of": 125,
+   "loss": 0.0042,
+   "seconds": 81,
+   "gpu_gb": 5.3
+  },
+  {
+   "step": 125,
+   "of": 125,
+   "loss": null,
+   "seconds": 85,
+   "gpu_gb": 5.3
+  }
+ ]
+}

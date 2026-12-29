@@ -1,6 +1,6 @@
 # More LLM runs: DPO, SGLang, TensorRT-LLM, distillation, a mixture of experts, receipts and two GPUs
 
-Seven more runs on top of the QLoRA fine-tune in [README.md](README.md), all on 2026-12-19 on the same local RTX 5070 Ti (16 GB, Windows with Docker Desktop). The text classification rows are scored by `llm/evaluate.py` on the same 1,963 Banking77 test rows (stratified 70/15/15 split, seed 42) with the same prompt, unless a section says otherwise: receipts are a different task, the teacher was scored on 300 rows and two OLMoE rows on 500. An answer that is not one of the 77 intent names counts as wrong and is counted on its own. Each section has the table row, the exact commands and the limits. Two additions are dated 2026-12-28: the DPO control row, and the two-GPU run in section 6, which used a rented machine and its own scoring script. One run of each, so a gap of a point or two between rows is inside what a rerun can move.
+Seven more runs on top of the QLoRA fine-tune in [README.md](README.md), all on 2026-12-19 on the same local RTX 5070 Ti (16 GB, Windows with Docker Desktop). The text classification rows are scored by `llm/evaluate.py` on the same 1,963 Banking77 test rows (stratified 70/15/15 split, seed 42) with the same prompt, unless a section says otherwise: receipts are a different task, the teacher was scored on 300 rows and two OLMoE rows on 500. An answer that is not one of the 77 intent names counts as wrong and is counted on its own. Each section has the table row, the exact commands and the limits. Two additions are dated 2026-12-28: the DPO control row, and the two-GPU run in section 6, which used a rented machine and its own scoring script. The synthetic against real comparison in section 3 is dated 2026-12-29. One run of each, so a gap of a point or two between rows is inside what a rerun can move.
 
 | Run | Model | Accuracy | F1 macro | Not an intent name | Requests per second |
 |-----|-------|----------|----------|--------------------|---------------------|
@@ -119,7 +119,36 @@ python -m llm.serve --base Qwen/Qwen2.5-0.5B-Instruct --port 8000
 python -m llm.evaluate --url http://127.0.0.1:8000 --model base-0.5b --out docs/llm/results-base-0.5b.json --workers 16
 ```
 
-Limits: the student has 2.3 times as many rows as the control, so this is not a matched comparison of synthetic against real text. The teacher's labels are the intent it was asked to write about, with no second pass to check that a message really belongs to it, so some rows are probably mislabelled; I did not measure how many. The teacher score is on a 300 row sample (seed 42) and not the full test set. The student copies the teacher's labels and not its probabilities, so this is data distillation and not logit distillation.
+Limits: in the table above the student has 2.3 times as many rows as the control, so it is not a matched comparison of synthetic against real text; the matched one is below. The teacher's labels are the intent it was asked to write about, so some rows may be mislabelled. The teacher score is on a 300 row sample (seed 42) and not the full test set. The student copies the teacher's labels and not its probabilities, so this is data distillation and not logit distillation.
+
+### Synthetic against real rows
+
+Dated 2026-12-29. Seven runs, listed in [`gap.py`](../../llm/gap.py) before any of them was scored, so no recipe was picked by looking at the test rows. Same 0.5B student, same recipe, same 1,963 test rows; the first two repeat the student and the control above.
+
+| Training rows | Rows | Steps | Accuracy | F1 macro | Not an intent name |
+|---------------|------|-------|----------|----------|--------------------|
+| Every synthetic row | 2,302 | 288 | 52.8% | 52.4% | 37 |
+| Real rows | 1,000 | 125 | 58.3% | 56.8% | 45 |
+| Synthetic rows, as many as the real control | 1,000 | 125 | 45.7% | 44.7% | 74 |
+| Every synthetic row plus 2 real rows for each intent | 2,456 | 307 | 56.2% | 55.5% | 43 |
+| Synthetic rows the teacher labels the same way a second time | 1,204 | 151 | 51.1% | 50.3% | 125 |
+| Those filtered rows plus 2 real rows for each intent | 1,358 | 170 | 54.7% | 54.1% | 139 |
+| Only the 2 real rows for each intent | 154 | 125 | 53.6% | 55.5% | 117 |
+
+- The two repeats landed within 0.4 points of the first runs, which is the scale to read the other differences against.
+- At equal rows and steps, real text beat synthetic by 12.6 points (58.3% against 45.7%). The 5.4 point gap in the first table understated it, since the synthetic run had 2.3 times the rows.
+- 154 real rows, repeated to fill the same 125 steps, landed level with all 2,302 synthetic rows.
+- Adding those 154 real rows to the synthetic set gained 3.4 points and left it 2.1 short of 1,000 real rows.
+- Asked a second time, the teacher gave the same intent for 1,204 of the 2,302 rows, covering 73 of the 77 intents. Training on only those scored 1.7 points below the full set, on about half the rows and steps, with more answers that are not an intent name. The filter did not make up for the rows it removed.
+
+```
+python -m llm.gap filter    # Ollama with qwen3:14b labels every synthetic row again
+python -m llm.gap build
+python -m llm.gap run       # trains, serves and scores each set, in the training image
+python -m llm.gap report
+```
+
+The scores are in the `results-gap-*.json` files, the loss logs in `train_log_gap_*.json` and the filtered set in [`synthetic-banking77-teacher-agrees.jsonl`](synthetic-banking77-teacher-agrees.jsonl).
 
 ## 4. A mixture of experts model
 

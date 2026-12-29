@@ -1,0 +1,56 @@
+{
+ "model": "gap-synth-all",
+ "rows": 1963,
+ "accuracy": 0.5283,
+ "f1_macro": 0.5245,
+ "not_an_intent_name": 37,
+ "wall_seconds": 51.2,
+ "requests_per_second": 38.33,
+ "completion_tokens_per_second": 154.6,
+ "latency_p50_s": 0.268,
+ "latency_p95_s": 0.394,
+ "workers": 16,
+ "shots": 0,
+ "examples_wrong": [
+  {
+   "text": "I would like to dispute a payment I didnt make",
+   "gold": "direct_debit_payment_not_recognised",
+   "answer": "request_refund"
+  },
+  {
+   "text": "When I try and to buy something using my card it keeps getting declined.",
+   "gold": "declined_transfer",
+   "answer": "card_payment_not_recognised"
+  },
+  {
+   "text": "Can I have a new card shipped to China?",
+   "gold": "card_about_to_expire",
+   "answer": "country_support"
+  },
+  {
+   "text": "How long do transfers to international banks take? I made one to france a couple of days ago, but it's still not there.",
+   "gold": "balance_not_updated_after_bank_transfer",
+   "answer": "transfer_timing"
+  },
+  {
+   "text": "Do i have to wait to get the pin or can i set up a pin",
+   "gold": "get_physical_card",
+   "answer": "change_pin"
+  },
+  {
+   "text": "How do I add my card to the app once I get it?",
+   "gold": "card_linking",
+   "answer": "add_card_to_app"
+  },
+  {
+   "text": "Where is my PIN number located?",
+   "gold": "get_physical_card",
+   "answer": "passcode_forgotten"
+  },
+  {
+   "text": "My card payment's cancelled",
+   "gold": "reverted_card_payment?",
+   "answer": "cancel_transfer"
+  }
+ ]
+}
