@@ -115,6 +115,9 @@ python -m llm.evaluate --url http://127.0.0.1:8031 --model finetuned-sglang --ou
 # fp8 weights: the same command with --quantization fp8
 docker run --rm --name trtllm --gpus all --ipc host --ulimit memlock=-1 --ulimit stack=67108864 -p 127.0.0.1:8061:8000 -v ./out/merged:/model:ro nvcr.io/nvidia/tensorrt-llm/release:1.3.0rc29 trtllm-serve /model --host 0.0.0.0 --port 8000 --backend pytorch
 python -m llm.evaluate --url http://127.0.0.1:8061 --model /model --out docs/llm/results-finetuned-trtllm.json --workers 32
+# vLLM without the model's own repetition penalty (the results-finetuned-vllm-no-generation-config files)
+docker run -d --name vllm --gpus all -p 127.0.0.1:8013:8000 -v ./out/merged:/model:ro vllm/vllm-openai:latest --model /model --served-model-name finetuned-vllm --dtype bfloat16 --max-model-len 2048 --gpu-memory-utilization 0.6 --generation-config vllm
+
 # the repetition penalty check: 1.5B and 0.5B, each at 1.1 and 1.0
 python -m llm.score_direct --base Qwen/Qwen2.5-1.5B-Instruct --limit 400 --repetition-penalty 1.0 --name base-1.5b --out docs/llm/results-penalty-400-1.5b-1.0.json
 ```
