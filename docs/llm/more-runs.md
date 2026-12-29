@@ -107,6 +107,8 @@ Dated 2026-12-29, [`penalty.py`](../../llm/penalty.py): each Transformers model 
 
 The untrained models are held down the most, by 1.8 points (1.5B) and 4.4 (0.5B). Every working trained model moves by less than a point, so the gains over the untrained rows are about that much smaller than the tables say. Plain DPO moves 2.5 points and stays broken either way. Its retrained adapter scored 10.2% against the 5.9% in section 1, a wider gap than the other repeats.
 
+The QLoRA adapter trained again for this check was also merged and served on vLLM 0.35.0 with its penalty on: 69.7% on the 1,963 rows with 64 answers that are not an intent name, against 70.0% and 70 for the first adapter ([`results-finetuned-vllm-rerun.json`](results-finetuned-vllm-rerun.json), [server log](logs/vllm-0.35.0-rerun.log)).
+
 ```
 docker run --rm --name sglang --gpus all --ipc=host -p 127.0.0.1:8031:30000 -v ./out/merged:/model:ro lmsysorg/sglang:latest python3 -m sglang.launch_server --model-path /model --host 0.0.0.0 --port 30000 --served-model-name finetuned-sglang --dtype bfloat16 --context-length 2048 --mem-fraction-static 0.6
 python -m llm.evaluate --url http://127.0.0.1:8031 --model finetuned-sglang --out docs/llm/results-finetuned-sglang.json --workers 32
