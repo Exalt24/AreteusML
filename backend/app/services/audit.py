@@ -203,24 +203,20 @@ async def get_feedback_stats() -> dict:
 
 
 async def get_recent_audit_logs(limit: int = 50) -> list[dict]:
-    """Get recent audit log entries."""
+    """Get recent audit log entries. Raises when they cannot be read: empty would say there are none."""
 
     def work():
-        try:
-            engine = _get_engine()
-            with Session(engine) as session:
-                entries = session.query(AuditLog).order_by(AuditLog.id.desc()).limit(limit).all()
-                return [
-                    {
-                        "id": e.id,
-                        "action": e.action,
-                        "details": e.details,
-                        "created_at": e.created_at.isoformat() if e.created_at else "",
-                    }
-                    for e in entries
-                ]
-        except Exception as e:
-            logger.warning(f"Failed to get audit logs: {e}")
-            return []
+        engine = _get_engine()
+        with Session(engine) as session:
+            entries = session.query(AuditLog).order_by(AuditLog.id.desc()).limit(limit).all()
+            return [
+                {
+                    "id": e.id,
+                    "action": e.action,
+                    "details": e.details,
+                    "created_at": e.created_at.isoformat() if e.created_at else "",
+                }
+                for e in entries
+            ]
 
     return await run_in_threadpool(work)

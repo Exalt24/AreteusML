@@ -68,3 +68,12 @@ def test_the_database_is_used_off_the_event_loop(monkeypatch, call):
     loop_thread = asyncio.run(run())
 
     assert used_by and used_by[0] != loop_thread
+
+
+def test_an_audit_log_that_cannot_be_read_is_not_an_empty_one(test_client, auth_headers, monkeypatch):
+    def no_database():
+        raise OSError("locked")
+
+    monkeypatch.setattr(audit, "_get_engine", no_database)
+    reply = test_client.get("/admin/audit", headers=auth_headers)
+    assert reply.status_code == 503, reply.text

@@ -176,6 +176,9 @@ def explain_prediction(request: Request, body: PredictRequest):
 @limiter.limit("20/minute")
 async def predict_batch_endpoint(request: Request, body: PredictBatchRequest, background_tasks: BackgroundTasks):
     """Batch text classification."""
+    # Taken before the model runs, so a reload in the middle cannot file old answers under the new model.
+    keys = [_cache_key(text) for text in body.texts]
+
     start = time.perf_counter()
     try:
         results = await predict_batch(body.texts)
@@ -184,12 +187,12 @@ async def predict_batch_endpoint(request: Request, body: PredictBatchRequest, ba
     total_latency = (time.perf_counter() - start) * 1000
 
     predictions = []
-    for text, result in zip(body.texts, results, strict=False):
+    for key, result in zip(keys, results, strict=False):
         pred = _answer(result, uuid.uuid4().hex, result.latency_ms)
         predictions.append(pred)
         remember(pred.prediction_id)
         PREDICTION_CONFIDENCE.observe(result.confidence)
-        await cache_prediction(_cache_key(text), pred.model_dump())
+        await cache_prediction(key, pred.model_dump())
 
     background_tasks.add_task(
         lambda: [log_prediction(t, p.model_dump()) for t, p in zip(body.texts, predictions, strict=False)]
