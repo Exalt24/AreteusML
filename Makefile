@@ -1,4 +1,4 @@
-.PHONY: install dev lint test train serve demo clean docker-up docker-down
+.PHONY: install dev lint test train train-notebook serve demo clean docker-up docker-down
 
 install:
 	uv sync
@@ -25,6 +25,10 @@ train-baseline:
 
 train:
 	uv run python -m ml.training.train
+
+# the one file Kaggle version of the training run, on a local GPU; writes out/notebook/
+train-notebook:
+	uv run python notebooks/kaggle_train.py
 
 mlops-run:
 	uv run --extra tf python -m ml.mlops.run --out docs/mlops/results.json

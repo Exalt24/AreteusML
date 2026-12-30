@@ -138,7 +138,7 @@ def show_confused_pairs() -> None:
 def notebook_state(what: str) -> None:
     """For the two files only the training notebook writes."""
     st.info(
-        f"No {what} yet. These come from notebooks/kaggle_train.py: run it as a Kaggle notebook, copy "
+        f"No {what} yet. These come from notebooks/kaggle_train.py: run it with make train-notebook or on Kaggle, copy "
         "test_metrics.json, training_history.csv, test_confusion_matrix.png and test_per_class_report.csv "
         "into artifacts/modernbert, then reload the page."
     )

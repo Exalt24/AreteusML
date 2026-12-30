@@ -110,7 +110,9 @@ Trains SVM, Logistic Regression, and Random Forest with TF-IDF features. Results
 uv run python -m ml.training.train
 ```
 
-Fine-tunes `answerdotai/ModernBERT-base` with class-weighted cross-entropy loss. On a card with 12 GB or more it uses batches of 16; below that it uses batches of 2 with gradient checkpointing and the Adafactor optimizer to use less memory. The published run took under 6 minutes on an RTX 5070 Ti. Model saved to `ml/models/production/`, metrics to `artifacts/modernbert/`.
+Fine-tunes `answerdotai/ModernBERT-base`. From 12 GB of GPU memory up it uses batches of 16, below that 2 with gradient checkpointing and the Adafactor optimizer to use less memory. The published run took under 6 minutes on an RTX 5070 Ti. Model saved to `ml/models/production/`, metrics to `artifacts/modernbert/`.
+
+`make train-notebook` runs the one-file Kaggle version, [`notebooks/kaggle_train.py`](notebooks/kaggle_train.py), into `out/notebook/`.
 
 ### Export to ONNX
 
@@ -126,7 +128,7 @@ Exports to ONNX format with INT8 dynamic quantization. Output in `ml/models/onnx
 uv run uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-[`docs/dagster.md`](docs/dagster.md) covers running the same steps as Dagster assets.
+[`docs/dagster.md`](docs/dagster.md) runs these steps as Dagster assets.
 
 ## API Usage
 
@@ -136,7 +138,7 @@ curl -X POST http://localhost:8000/predict \
   -d '{"text": "I want to know when my card will arrive"}'
 ```
 
-The reply carries the intent name, its confidence and a `prediction_id` for feedback. Batch, model info, health and feedback calls are in [`docs/api.md`](docs/api.md).
+The reply has the intent, its confidence and a `prediction_id` for feedback. Batch, model info, health and feedback calls are in [`docs/api.md`](docs/api.md).
 
 ## Docker Deployment
 
@@ -145,7 +147,7 @@ python3 scripts/download_model.py   # first, so Docker does not create the model
 docker compose up --build
 ```
 
-Predictions need a model in `ml/models/`: the published one above, or your own from training. Without one the API starts but answers predictions with 503. Prometheus and Grafana are optional: `docker compose --profile monitoring up` adds them.
+Predictions need a model in `ml/models/`: the published one above, or your own from training. Without one the API starts but answers predictions with 503. Prometheus and Grafana are optional: `--profile monitoring` adds them.
 
 | Service | URL | Description |
 |---------|-----|-------------|
@@ -155,7 +157,7 @@ Predictions need a model in `ml/models/`: the published one above, or your own f
 | Prometheus | http://localhost:9090 | Metrics collection (`monitoring` profile) |
 | Grafana | http://localhost:3000 | Monitoring dashboards, admin/admin (`monitoring` profile) |
 
-To run the dashboard alone: `uv run streamlit run dashboard/app.py`. It classifies one message, up to 100 lines, or a `.txt` or `.csv` file (with the API running), takes corrections and downloads its tables as CSV. Without your own reports it shows the published ones from `results/`. Its tests are `uv run --extra dev pytest dashboard/tests`.
+To run the dashboard alone: `uv run streamlit run dashboard/app.py`. It classifies one message, up to 100 lines, or a `.txt` or `.csv` file (with the API running), takes corrections and downloads its tables as CSV. Without your own reports it shows the published ones from `results/`. Tests: `uv run --extra dev pytest dashboard/tests`.
 
 One process with no API, for a free host: `uv run streamlit run hosted/streamlit_app.py`.
 

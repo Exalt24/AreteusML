@@ -1,6 +1,7 @@
 """
 AreteusML - ModernBERT Fine-tuning on Banking77
-Run this on Kaggle with GPU T4 enabled.
+The whole training run in one file: paste it into a Kaggle notebook with a T4, or run it on your own GPU with
+`make train-notebook` from the project folder (results go to out/notebook/; ARETEUSML_OUTPUT picks another folder).
 
 Setup:
 1. Create new Kaggle notebook
@@ -37,6 +38,10 @@ from sklearn.metrics import (
     recall_score,
 )
 from sklearn.utils.class_weight import compute_class_weight
+
+# transformers would otherwise fetch compute kernels from the Hub between epochs, and a rate limit there stops the run
+os.environ.setdefault("USE_HUB_KERNELS", "NO")
+
 from transformers import (
     AutoModelForSequenceClassification,
     AutoTokenizer,
@@ -49,7 +54,10 @@ from transformers import (
 SEED = 42
 MODEL_NAME = "answerdotai/ModernBERT-base"
 MAX_LENGTH = 64
-OUTPUT_DIR = Path("/kaggle/working/areteusml_artifacts")
+ON_KAGGLE = os.path.isdir("/kaggle/working")
+OUTPUT_DIR = Path(
+    os.environ.get("ARETEUSML_OUTPUT") or ("/kaggle/working/areteusml_artifacts" if ON_KAGGLE else "out/notebook")
+)
 MODEL_DIR = OUTPUT_DIR / "model"
 CHECKPOINT_DIR = OUTPUT_DIR / "checkpoints"
 
@@ -275,7 +283,8 @@ training_args = TrainingArguments(
     save_only_model=True,
     seed=SEED,
     report_to="none",
-    dataloader_num_workers=2,
+    # Windows starts workers by re-running the file, which this top to bottom script cannot survive
+    dataloader_num_workers=0 if os.name == "nt" else 2,
 )
 
 # ---- Train ----
@@ -397,5 +406,5 @@ for f in sorted(OUTPUT_DIR.rglob("*")):
         size_mb = f.stat().st_size / 1024**2
         print(f"  {f.relative_to(OUTPUT_DIR)} ({size_mb:.1f} MB)")
 print(f"{'=' * 50}")
-print("\nDownload the 'model/' folder and place it at:")
-print("  AreteusML/ml/models/production/")
+print(f"\nPut the model in {MODEL_DIR} at ml/models/production/, and the test_* files and training_history.csv")
+print("in artifacts/modernbert/ for the dashboard to show them.")
