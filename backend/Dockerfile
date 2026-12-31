@@ -1,5 +1,5 @@
 # Stage 1: Builder - install dependencies
-FROM python:3.12-slim AS builder
+FROM python:3.15-slim AS builder
 
 COPY --from=ghcr.io/astral-sh/uv:0.11.29 /uv /usr/local/bin/uv
 
@@ -12,7 +12,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-default-groups --no-install-project
 
 # Stage 2: Runtime - lean image
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 RUN groupadd --gid 1000 app && \
     useradd --uid 1000 --gid app --shell /bin/bash --create-home app
