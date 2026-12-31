@@ -138,7 +138,7 @@ curl -X POST http://localhost:8000/predict \
   -d '{"text": "I want to know when my card will arrive"}'
 ```
 
-The reply has the intent, its confidence and a `prediction_id` for feedback. Other calls are in [`docs/api.md`](docs/api.md). A VB.NET and SQL Server client is in [`vbnet/`](vbnet/README.md).
+The reply has the intent, its confidence and a `prediction_id` for feedback. Other calls are in [`docs/api.md`](docs/api.md). VB.NET with SQL Server: [`vbnet/`](vbnet/README.md).
 
 ## Docker Deployment
 
