@@ -101,3 +101,7 @@ mlflow.db
 
 # written by scripts/run_all.py while services run
 .run_all.pid
+
+# .NET build output
+vbnet/**/bin/
+vbnet/**/obj/

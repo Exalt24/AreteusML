@@ -140,6 +140,8 @@ curl -X POST http://localhost:8000/predict \
 
 The reply has the intent, its confidence and a `prediction_id` for feedback. Batch, model info, health and feedback calls are in [`docs/api.md`](docs/api.md).
 
+[`vbnet/`](vbnet/README.md) is a VB.NET job that reads support messages from SQL Server, calls the batch endpoint and writes each intent back, with xUnit tests.
+
 ## Docker Deployment
 
 ```bash
